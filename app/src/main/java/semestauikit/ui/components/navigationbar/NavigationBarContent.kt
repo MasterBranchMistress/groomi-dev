@@ -1,0 +1,45 @@
+package com.semestalabs.semestauikit.ui.components.navigationbar
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import semestauikit.ui.navigation.NavigationBarWithIconOnlyScreenNav
+import semestauikit.ui.navigation.NavigationBarWithTextAndIconScreenNav
+
+
+@Composable
+fun NavigationBarContent(navHostController: NavHostController) {
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier
+            .padding(24.dp)
+    ) {
+        OutlinedButton(
+            onClick = {
+                navHostController.navigate(NavigationBarWithIconOnlyScreenNav)
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = "Icon Only")
+        }
+
+        OutlinedButton(
+            onClick = {
+                navHostController.navigate(NavigationBarWithTextAndIconScreenNav)
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(text = "With Text & Icon")
+        }
+
+    }
+}
+
