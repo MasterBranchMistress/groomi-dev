@@ -6,7 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
-import com.semestalabs.semestauikit.ui.templates.newsapp.ui.screen.MainScreen
+import semestauikit.ui.templates.newsapp.ui.screen.MainScreen
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.screen.NewsDetailScreen
 import com.semestalabs.semestauikit.utils.fadeInTransition
 import com.semestalabs.semestauikit.utils.slideInTransition

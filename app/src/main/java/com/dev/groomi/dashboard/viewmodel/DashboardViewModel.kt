@@ -20,9 +20,6 @@ data class DashboardUiState(
     val firstName: String = "",
     val lastName: String = "",
     val email: String = "",
-    val searchQuery: String = "",
-    val isSearchExpanded: Boolean = false,
-    val searchResults: List<String> = emptyList(),
     val error: String? = null
 )
 
@@ -63,29 +60,6 @@ class DashboardViewModel @Inject constructor(
             }
         }
     }
-    fun onSearchQueryChanged(query: String) {
-        _uiState.update {
-            it.copy(searchQuery = query)
-        }
-    }
 
-    fun onSearchExpandedChange(expanded: Boolean) {
-        _uiState.update {
-            it.copy(isSearchExpanded = expanded)
-        }
-    }
-
-    fun onSearchSubmitted(query: String) {
-        val normalizedQuery=  query.trim()
-        val results = GroomiSearchData.search(normalizedQuery)
-
-        _uiState.update {
-            it.copy(
-                searchQuery = query,
-                searchResults = results,
-                isSearchExpanded = false
-            )
-        }
-    }
 }
 

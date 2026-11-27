@@ -1,57 +1,137 @@
 package com.dev.groomi.dashboard.ui
 
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgeDefaults
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import com.dev.groomi.dashboard.dto.job_summary.fake_data.fakeUpcomingJobs
-import com.dev.groomi.dashboard.viewmodel.DashboardUiState
-import com.dev.groomi.shared.ui.layouts.GroomiScreenAuthenticated
-import com.dev.groomi.ui.theme.FontSize.Subtitle
-import com.dev.groomi.ui.theme.FontSize.Title
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.dev.groomi.R
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.NewsHomeAppBar
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.NewsHomeNavigationBar
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
+import semestauikit.ui.templates.newsapp.ui.screen.AccountActions
+import semestauikit.ui.templates.newsapp.ui.screen.BookmarkActions
+import semestauikit.ui.templates.newsapp.ui.screen.DiscoverActions
+import semestauikit.ui.templates.newsapp.ui.screen.HomeActions
 
 @Composable
-fun DashboardScreen(
-    uiState: DashboardUiState,
-    onSearchQueryChanged: (String) -> Unit,
-    onSearchSubmitted: (String) -> Unit,
-    onSearchExpandedChange: (Boolean) -> Unit
-) {
-    GroomiScreenAuthenticated(
-        searchResults = uiState.searchResults,
-        searchQuery = uiState.searchQuery,
-        onSearchQueryChanged = onSearchQueryChanged,
-        onSearchSubmitted = onSearchSubmitted,
-        onSearchExpandedChange = onSearchExpandedChange,
-        snackbarHostState = null,
-        content = {
-            Text(
-                text = "Welcome back, ${uiState.firstName}! 👋",
-                fontSize = Title,
-                textAlign = TextAlign.Left
-            )
+fun DashboardScreen() {
 
-            Text(
-                text = "Today's Breakdown",
-                fontSize = Subtitle,
-                textAlign = TextAlign.Left,
-                color = Color.Gray
-            )
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    var title by rememberSaveable { mutableStateOf("Today's Work Schedule") }
 
-            DashboardCarouselHero()
-            DashboardJobSummary(jobs = fakeUpcomingJobs)
+    Scaffold(
+        topBar = {
+            NewsHomeAppBar(
+                title = title,
+                actions = {
+                    when (selectedTabIndex) {
+                        0 -> HomeActions()
+                        1 -> DiscoverActions()
+                        2 -> BookmarkActions()
+                        3 -> AccountActions()
+                        else -> HomeActions()
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            NewsHomeNavigationBar(
+                selectedTabIndex = selectedTabIndex,
+                onTabClicked = { selected ->
+                    selectedTabIndex = selected
+                    title = when (selectedTabIndex) {
+                        0 -> "News App"
+                        1 -> "Discover"
+                        2 -> "Bookmark"
+                        3 -> "Account"
+                        else -> "News App"
+                    }
+                }
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.surface
+    ) { innerPadding ->
+
+        Box(modifier = Modifier.padding(innerPadding)) {
+            when(selectedTabIndex) {
+                0 -> UserDashboard()
+
+            }
         }
-    )
+
+    }
 }
 
-@Preview(showBackground = true)
 @Composable
-private fun DashboardScreenPreview() {
-    DashboardScreen(
-        uiState = DashboardUiState(firstName = "Test"),
-        onSearchQueryChanged = {},
-        onSearchSubmitted = {},
-        onSearchExpandedChange = {}
-    )
+fun DashboardActions() {
+    IconButton(onClick = {}) {
+
+        BadgedBox(
+            badge = {
+                Badge(
+                    containerColor = BadgeDefaults.containerColor,
+                    contentColor = contentColorFor(BadgeDefaults.containerColor)
+                )
+            }
+        ) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.notifications_24px),
+                contentDescription = "Notification",
+            )
+        }
+    }
 }
+
+@Composable
+fun DashActions() {
+
+}
+
+@Composable
+fun DashBookmarkActions() {
+    IconButton(onClick = {}) {
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.edit_24px),
+            contentDescription = "Edit",
+        )
+    }
+}
+
+@Composable
+fun UserAccountActions() {
+    IconButton(onClick = {}) {
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.more_vert_24px),
+            contentDescription = "More",
+        )
+    }
+}
+
+
+
+
+
+@PreviewLightDark
+@Composable
+private fun HomeScreenPreview() {
+    SemestaNewsAppTheme {
+        DashboardScreen()
+    }
+}
+

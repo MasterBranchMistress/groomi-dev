@@ -34,10 +34,7 @@ fun OwnerSummaryRoute(
     OwnerSummaryScreen(
         dashboardUiState = dashboardUiState,
         ownerSummaryUiState = ownerSummaryUiState,
-        snackbarHostState = snackbarHostState,
-        onSearchQueryChanged = dashViewModel::onSearchQueryChanged,
-        onSearchSubmitted = dashViewModel::onSearchSubmitted,
-        onSearchExpandedChange = dashViewModel::onSearchExpandedChange
+        snackbarHostState = snackbarHostState
     )
 }
 

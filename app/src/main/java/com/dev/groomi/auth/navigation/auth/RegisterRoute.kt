@@ -8,9 +8,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.dev.groomi.auth.ui.RegisterScreen
 import com.dev.groomi.auth.viewmodel.RegisterViewModel
 import com.dev.groomi.shared.navigation.Screen
+import com.dev.groomi.auth.ui.RegisterScreen
 import kotlinx.coroutines.launch
 
 @Composable

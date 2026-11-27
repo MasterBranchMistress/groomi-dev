@@ -8,9 +8,9 @@ import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.dev.groomi.dashboard.ui.DashboardScreen
+
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
-import com.dev.groomi.shared.ui.layouts.GroomiScreenAuthenticated
+import com.dev.groomi.dashboard.ui.DashboardScreen
 
 @Composable
 fun DashboardRoute(
@@ -26,9 +26,5 @@ fun DashboardRoute(
         viewModel.loadUserDashboard()
     }
     DashboardScreen(
-        uiState = uiState,
-        onSearchQueryChanged = viewModel::onSearchQueryChanged,
-        onSearchSubmitted = viewModel::onSearchSubmitted,
-        onSearchExpandedChange = viewModel::onSearchExpandedChange
     )
 }

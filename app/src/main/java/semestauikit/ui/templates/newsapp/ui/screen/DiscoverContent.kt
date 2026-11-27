@@ -17,7 +17,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
-import com.semestalabs.semestauikit.ui.templates.newsapp.data.categories
+import semestauikit.ui.templates.newsapp.data.categories
 import com.semestalabs.semestauikit.ui.templates.newsapp.data.newsList
 import com.semestalabs.semestauikit.ui.templates.newsapp.navigation.NewsDetailScreenNav
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.NewsCategoryContent

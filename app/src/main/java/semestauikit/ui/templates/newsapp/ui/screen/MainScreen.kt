@@ -1,4 +1,4 @@
-package com.semestalabs.semestauikit.ui.templates.newsapp.ui.screen
+package semestauikit.ui.templates.newsapp.ui.screen
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -25,6 +25,10 @@ import androidx.navigation.compose.rememberNavController
 import com.dev.groomi.R
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.NewsHomeAppBar
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.NewsHomeNavigationBar
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.screen.AccountContent
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.screen.BookmarkContent
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.screen.DiscoverContent
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.screen.HomeContent
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 
 @Composable

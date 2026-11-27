@@ -15,8 +15,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.semestalabs.semestauikit.ui.templates.newsapp.data.NewsCategory
-import com.semestalabs.semestauikit.ui.templates.newsapp.data.categories
+import semestauikit.ui.templates.newsapp.data.NewsCategory
+import semestauikit.ui.templates.newsapp.data.categories
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 
 @Composable

@@ -1,4 +1,4 @@
-package com.semestalabs.semestauikit.ui.templates.newsapp.data
+package semestauikit.ui.templates.newsapp.data
 
 data class NewsCategory(
     val emoji: String,
@@ -8,31 +8,26 @@ data class NewsCategory(
 val categories = listOf(
     NewsCategory(
         emoji = "\uD83E\uDD1D\uD83C\uDFFB",
-        name = "Politics"
+        name = "Completed"
     ),
     NewsCategory(
         emoji = "\uD83D\uDCBC",
-        name = "Business"
+        name = "Delayed"
     ),
     NewsCategory(
         emoji = "\uD83C\uDFC0",
-        name = "Sports"
+        name = "Late"
     ),
     NewsCategory(
         emoji = "\uD83D\uDDA5\uFE0F",
-        name = "Technology"
+        name = "Cancelled"
     ),
     NewsCategory(
         emoji = "\uD83D\uDE97",
-        name = "Automotive"
+        name = "Pending"
     ),
     NewsCategory(
         emoji = "\uD83E\uDDED",
-        name = "Travel"
-    ),
-    NewsCategory(
-        emoji = "\uD83C\uDFB8",
-        name = "Entertainment"
-    ),
-
+        name = "Favorites"
+    )
 )

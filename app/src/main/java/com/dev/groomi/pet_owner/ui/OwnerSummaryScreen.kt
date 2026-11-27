@@ -15,24 +15,18 @@ fun OwnerSummaryScreen(
     dashboardUiState: DashboardUiState,
     ownerSummaryUiState: OwnerSummaryUiState,
     snackbarHostState: SnackbarHostState,
-    onSearchQueryChanged: (String) -> Unit,
-    onSearchSubmitted: (String) -> Unit,
-    onSearchExpandedChange: (Boolean) -> Unit
 
 
 ) {
     GroomiScreenAuthenticated(
-        searchResults = dashboardUiState.searchResults,
-        searchQuery = dashboardUiState.searchQuery,
-        onSearchQueryChanged = onSearchQueryChanged,
-        onSearchSubmitted = onSearchSubmitted,
-        onSearchExpandedChange = onSearchExpandedChange,
         snackbarHostState = snackbarHostState,
-        content = {
-            OwnerSummaryCard(ownerSummaryUiState = ownerSummaryUiState,
-                onEditClick = {},
-                onDeleteClick = {},
-                onMessageClick = {})
+        searchQuery = TODO(),
+        searchResults = TODO(),
+        onSearchQueryChanged = TODO(),
+        onSearchSubmitted = TODO(),
+        onSearchExpandedChange = TODO(),
+        content ={
+            OwnerSummaryScreen(dashboardUiState, ownerSummaryUiState, snackbarHostState)
         }
     )
 }
@@ -44,9 +38,6 @@ private fun OwnerSummaryScreenPreview() {
         dashboardUiState = DashboardUiState(),
         ownerSummaryUiState = OwnerSummaryUiState(ownerFirstName = "Jimmie", ownerLastName = "Smith", ownerEmail = "j.smith@customer.com", ownerPhoneNumber = "777-777-7777", ownerPhotoUrl = "https://images.unsplash.com/photo-1594283255808-ee728c775ba6?q=80&w=749&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"),
         snackbarHostState = SnackbarHostState(),
-        onSearchQueryChanged = {},
-        onSearchSubmitted = {},
-        onSearchExpandedChange = {},
     )
 }
 

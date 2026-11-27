@@ -1,10 +1,11 @@
 package com.dev.groomi.auth.repository.register
 
-import androidx.datastore.core.IOException
+
 import com.dev.groomi.auth.api.AuthenticationApi
 import com.dev.groomi.auth.dto.register.RegisterRequest
 import com.dev.groomi.shared.utils.parseErrorMessage
 import retrofit2.HttpException
+import java.io.IOException
 import javax.inject.Inject
 
 class RegisterRepository @Inject constructor(private val api: AuthenticationApi):
