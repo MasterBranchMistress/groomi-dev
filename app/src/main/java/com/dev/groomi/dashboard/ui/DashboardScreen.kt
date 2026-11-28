@@ -1,137 +1,51 @@
 package com.dev.groomi.dashboard.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgeDefaults
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.dev.groomi.R
-import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.NewsHomeAppBar
-import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.NewsHomeNavigationBar
+import androidx.compose.ui.tooling.preview.Preview
+import com.dev.groomi.shared.ui.layouts.GroomiMainScreen
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
-import semestauikit.ui.templates.newsapp.ui.screen.AccountActions
-import semestauikit.ui.templates.newsapp.ui.screen.BookmarkActions
-import semestauikit.ui.templates.newsapp.ui.screen.DiscoverActions
-import semestauikit.ui.templates.newsapp.ui.screen.HomeActions
 
 @Composable
-fun DashboardScreen() {
-
-    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-    var title by rememberSaveable { mutableStateOf("Today's Work Schedule") }
-
-    Scaffold(
-        topBar = {
-            NewsHomeAppBar(
-                title = title,
-                actions = {
-                    when (selectedTabIndex) {
-                        0 -> HomeActions()
-                        1 -> DiscoverActions()
-                        2 -> BookmarkActions()
-                        3 -> AccountActions()
-                        else -> HomeActions()
-                    }
-                }
-            )
-        },
-        bottomBar = {
-            NewsHomeNavigationBar(
-                selectedTabIndex = selectedTabIndex,
-                onTabClicked = { selected ->
-                    selectedTabIndex = selected
-                    title = when (selectedTabIndex) {
-                        0 -> "News App"
-                        1 -> "Discover"
-                        2 -> "Bookmark"
-                        3 -> "Account"
-                        else -> "News App"
-                    }
-                }
-            )
-        },
-        containerColor = MaterialTheme.colorScheme.surface
-    ) { innerPadding ->
-
-        Box(modifier = Modifier.padding(innerPadding)) {
-            when(selectedTabIndex) {
-                0 -> UserDashboard()
-
-            }
-        }
-
-    }
-}
-
-@Composable
-fun DashboardActions() {
-    IconButton(onClick = {}) {
-
-        BadgedBox(
-            badge = {
-                Badge(
-                    containerColor = BadgeDefaults.containerColor,
-                    contentColor = contentColorFor(BadgeDefaults.containerColor)
+fun DashboardScreen(
+    onAppointmentClick: (String) -> Unit,
+    onViewSchedule: () -> Unit,
+    onAddPet: () -> Unit,
+    onAddCustomer: () -> Unit,
+    onAddAppointment: () -> Unit
+) {
+    SemestaNewsAppTheme(darkTheme = true) {
+        GroomiMainScreen(
+            dashboardContent = {
+                UserDashboard(
+                    onAppointmentClick = onAppointmentClick,
+                    onViewSchedule = onViewSchedule,
+                    onAddAppointment = onAddAppointment,
+                    onAddCustomer = onAddCustomer,
+                    onAddPet = onAddPet
                 )
-            }
-        ) {
-            Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.notifications_24px),
-                contentDescription = "Notification",
-            )
-        }
-    }
-}
-
-@Composable
-fun DashActions() {
-
-}
-
-@Composable
-fun DashBookmarkActions() {
-    IconButton(onClick = {}) {
-        Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.edit_24px),
-            contentDescription = "Edit",
+            },
+//        scheduleContent = {
+//            ScheduleScreen()
+//        },
+//        customersContent = {
+//            CustomersScreen()
+//        },
+//        accountContent = {
+//            AccountScreen()
+//        }
         )
     }
 }
 
-@Composable
-fun UserAccountActions() {
-    IconButton(onClick = {}) {
-        Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.more_vert_24px),
-            contentDescription = "More",
-        )
-    }
-}
-
-
-
-
-
-@PreviewLightDark
+@Preview
 @Composable
 private fun HomeScreenPreview() {
-    SemestaNewsAppTheme {
-        DashboardScreen()
-    }
+    DashboardScreen(
+        onAppointmentClick = { },
+        onViewSchedule = { },
+        onAddPet = { },
+        onAddCustomer = { },
+        onAddAppointment = { }
+    )
 }
 

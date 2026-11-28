@@ -1,104 +1,78 @@
+
 package com.dev.groomi.dashboard.ui
 
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import semestauikit.ui.templates.newsapp.data.categories
-import com.semestalabs.semestauikit.ui.templates.newsapp.data.newsList
-import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.HeadlineNewsCard
-import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.NewsCategoryFilterContent
-import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.NewsListItem
-import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.TitleSection
-import com.semestalabs.semestauikit.ui.templates.newsapp.ui.component.TrendingNewsContent
+import com.dev.groomi.dashboard.dto.dashboard_summary.DashboardSummary
+import com.dev.groomi.dashboard.ui.Metrics.BusinessOverview
+import com.dev.groomi.dashboard.ui.RecentActivity.RecentActivity
+import com.dev.groomi.dashboard.ui.quick_actions.QuickActions
+import com.dev.groomi.dashboard.ui.schedule.DailySchedule
+import com.dev.groomi.ui.theme.GroomiTheme
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 
 @Composable
 fun UserDashboard(
     modifier: Modifier = Modifier,
+    onAppointmentClick: (String) -> Unit = {},
+    onViewSchedule: () -> Unit = {},
+    onAddAppointment: () -> Unit = {},
+    onAddCustomer: () -> Unit = {},
+    onAddPet: () -> Unit = {}
 ) {
-
-    val headlineNews = newsList[1]
-
-    val categoryList = listOf("All").plus(categories.map { it.name })
-
-    var selectedCategory by remember { mutableStateOf("All") }
-
-    val latestNews by remember { mutableStateOf(newsList.takeLast(5)) }
-    val trendingNews by remember { mutableStateOf(newsList.take(5)) }
+    val dashboard = DashboardSummary()
 
     LazyColumn(
-        modifier = modifier.background(color = MaterialTheme.colorScheme.surface),
-        state = rememberLazyListState()) {
+        modifier = modifier
+            .fillMaxSize(),
+        contentPadding = PaddingValues(
+            horizontal = 16.dp,
+            vertical = 20.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
 
         item {
-            HeadlineNewsCard(
-                news = headlineNews,
-                modifier = Modifier.padding(16.dp),
+            BusinessOverview(
+                metrics = dashboard.metrics
             )
         }
 
         item {
-            TitleSection(
-                title = "Upcoming Jobs",
-                modifier = Modifier.padding(horizontal = 16.dp)
+            DailySchedule(
+                appointments = dashboard.appointments,
+                onAppointmentClick = onAppointmentClick,
+                onViewAllClick = onViewSchedule
             )
-            TrendingNewsContent(
-                modifier = Modifier.padding(bottom = 16.dp),
-                trendingNews = trendingNews,
-                onTrendingNewsClicked = {
-
-                })
         }
 
         item {
-            NewsCategoryFilterContent(
-                categoryList = categoryList,
-                selectedCategory = selectedCategory
-            ) { selected ->
-                selectedCategory = selected
-            }
+            QuickActions (
+                onAddAppointment = onAddAppointment,
+                onAddCustomer = onAddCustomer,
+                onAddPet = onAddPet
+            )
         }
 
-        itemsIndexed(latestNews) { index, item ->
-            NewsListItem(
-                news = item,
-                onNewsClicked = {
-                })
-
-            if (index != latestNews.lastIndex) {
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.padding(start = 112.dp)
-                )
-
-            }
+        item {
+            RecentActivity(
+                activities = dashboard.activities
+            )
         }
-
     }
-
 }
 
-
-
-@PreviewLightDark
+@Preview
 @Composable
-private fun HomeContentPreview() {
-    SemestaNewsAppTheme {
+private fun UserDashboardPreview() {
+    GroomiTheme(darkTheme = true) {
         UserDashboard()
     }
-
 }
-

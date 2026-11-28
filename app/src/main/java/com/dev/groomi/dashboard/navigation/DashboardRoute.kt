@@ -26,5 +26,10 @@ fun DashboardRoute(
         viewModel.loadUserDashboard()
     }
     DashboardScreen(
+        onAppointmentClick = {},
+        onViewSchedule = {},
+        onAddPet = {},
+        onAddCustomer = {},
+        onAddAppointment = {}
     )
 }

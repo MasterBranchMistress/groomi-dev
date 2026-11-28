@@ -1,113 +1,128 @@
 package com.dev.groomi.shared.ui.layouts
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.dev.groomi.shared.ui.components.footers.GroomiFooter
-import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
-import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
-import com.dev.groomi.shared.ui.components.headers.DashboardHeader
-import com.dev.groomi.shared.ui.components.messaging.GroomiChatButton
-import com.dev.groomi.shared.ui.components.search.GroomiSearchBar
-import com.dev.groomi.ui.theme.Spacing
-
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 
-@Composable
-fun GroomiScreenAuthenticated(
-    snackbarHostState: SnackbarHostState? = null,
-    content: @Composable ColumnScope.() -> Unit,
-    searchQuery: String,
-    searchResults: List<String>,
-    onSearchQueryChanged: (String) -> Unit,
-    onSearchSubmitted: (String) -> Unit,
-    onSearchExpandedChange: (Boolean) -> Unit,
+enum class GroomiDestination(
+    val title: String,
+    val label: String
 ) {
+    DASHBOARD("My Dashboard", "Home"),
+    SCHEDULE("Schedule", "Schedule"),
+    CUSTOMERS("Customers", "Customers"),
+    ACCOUNT("My Account", "Account")
+}
 
-    var isSearchExpanded by rememberSaveable {
-        mutableStateOf(false)
-    }
-
-    val toggleSearchBar = {
-        isSearchExpanded = !isSearchExpanded
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GroomiMainScreen(
+    dashboardContent: @Composable () -> Unit,
+//    scheduleContent: @Composable () -> Unit,
+//    customersContent: @Composable () -> Unit,
+//    accountContent: @Composable () -> Unit
+) {
+    var selectedTab by rememberSaveable {
+        mutableStateOf(GroomiDestination.DASHBOARD)
     }
 
     Scaffold(
         topBar = {
-            Column {
-                DashboardHeader("My Dashboard",
-                    "See Today's Itinerary",
-                    onSearchClick = toggleSearchBar,
-                    isSearchActive = isSearchExpanded)
-                if(isSearchExpanded){
-                    GroomiSearchBar(
-                        query = searchQuery,
-                        onQueryChange = onSearchQueryChanged,
-                        onSearch = onSearchSubmitted,
-                        searchResults = searchResults,
-                        expanded = true,
-                        onExpandedChange = onSearchExpandedChange,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+            TopAppBar(
+                title = {
+                    Text(selectedTab.title)
+                },
+                actions = {
+                    when (selectedTab) {
+                        GroomiDestination.DASHBOARD -> {
+                            IconButton(onClick = {}) {
+                                Icon(
+                                    imageVector = Icons.Outlined.AccountCircle,
+                                    contentDescription = "Notifications"
+                                )
+                            }
+                        }
+
+                        GroomiDestination.SCHEDULE -> {
+                            IconButton(onClick = {}) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CalendarMonth,
+                                    contentDescription = "Schedule actions"
+                                )
+                            }
+                        }
+
+                        GroomiDestination.CUSTOMERS -> Unit
+                        GroomiDestination.ACCOUNT -> Unit
+                    }
                 }
-            }
-        },
-        snackbarHost = {
-            GroomiSnackbarHost(hostState = snackbarHostState)
+            )
         },
         bottomBar = {
-            if(!isSearchExpanded){
-                Surface(
-                    modifier = Modifier.navigationBarsPadding()
-                ) {
-                    GroomiFooter(
-                        onTodayScheduleClick = {},
-                        onCloseAndDebriefClick = {}
-                    )
-                }
+            NavigationBar {
+                NavigationBarItem(
+                    selected = selectedTab == GroomiDestination.DASHBOARD,
+                    onClick = {
+                        selectedTab = GroomiDestination.DASHBOARD
+                    },
+                    icon = {
+                        Icon(Icons.Outlined.Dashboard, contentDescription = null)
+                    },
+                    label = { Text("Home") }
+                )
+
+                NavigationBarItem(
+                    selected = selectedTab == GroomiDestination.SCHEDULE,
+                    onClick = {
+                        selectedTab = GroomiDestination.SCHEDULE
+                    },
+                    icon = {
+                        Icon(Icons.Outlined.CalendarMonth, contentDescription = null)
+                    },
+                    label = { Text("Schedule") }
+                )
+
+                NavigationBarItem(
+                    selected = selectedTab == GroomiDestination.CUSTOMERS,
+                    onClick = {
+                        selectedTab = GroomiDestination.CUSTOMERS
+                    },
+                    icon = {
+                        Icon(Icons.Outlined.People, contentDescription = null)
+                    },
+                    label = { Text("Customers") }
+                )
+
+                NavigationBarItem(
+                    selected = selectedTab == GroomiDestination.ACCOUNT,
+                    onClick = {
+                        selectedTab = GroomiDestination.ACCOUNT
+                    },
+                    icon = {
+                        Icon(Icons.Outlined.AccountCircle, contentDescription = null)
+                    },
+                    label = { Text("Account") }
+                )
             }
-        }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            GroomiScreenBackground()
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(Spacing.lg)
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Top,
-                content = content
-            )
-
-            GroomiChatButton(
-                onClick = {},
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 16.dp, bottom = 16.dp)
-            )
+        },
+        containerColor = MaterialTheme.colorScheme.surface
+    ) { innerPadding ->
+        Box(modifier = Modifier.padding(innerPadding)) {
+            when (selectedTab) {
+                GroomiDestination.DASHBOARD -> dashboardContent()
+//                GroomiDestination.SCHEDULE -> scheduleContent()
+//                GroomiDestination.CUSTOMERS -> customersContent()
+//                GroomiDestination.ACCOUNT -> accountContent()
+                else -> {}
+            }
         }
     }
 }

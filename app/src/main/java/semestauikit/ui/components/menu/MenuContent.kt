@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.semestalabs.semestauikit.ui.components.TitleView
 import com.semestalabs.semestauikit.ui.components.menu.basic.BasicMenuInIconButtonView
-import com.semestalabs.semestauikit.ui.components.menu.exposed.ExposedMenuInTextFieldView
+import semestauikit.ui.components.menu.exposed.ExposedMenuInTextFieldView
 
 
 @Composable

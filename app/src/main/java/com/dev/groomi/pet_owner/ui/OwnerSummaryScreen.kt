@@ -1,14 +1,12 @@
 package com.dev.groomi.pet_owner.ui
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
-import com.dev.groomi.pet_owner.ui.components.OwnerSummaryCard
 import com.dev.groomi.pet_owner.viewmodel.OwnerSummaryUiState
-import com.dev.groomi.shared.ui.components.cards.SummaryCard
-import com.dev.groomi.shared.ui.components.cards.SummaryDetail
-import com.dev.groomi.shared.ui.layouts.GroomiScreenAuthenticated
+
 
 @Composable
 fun OwnerSummaryScreen(
@@ -18,17 +16,7 @@ fun OwnerSummaryScreen(
 
 
 ) {
-    GroomiScreenAuthenticated(
-        snackbarHostState = snackbarHostState,
-        searchQuery = TODO(),
-        searchResults = TODO(),
-        onSearchQueryChanged = TODO(),
-        onSearchSubmitted = TODO(),
-        onSearchExpandedChange = TODO(),
-        content ={
-            OwnerSummaryScreen(dashboardUiState, ownerSummaryUiState, snackbarHostState)
-        }
-    )
+    Text("Hello World")
 }
 
 @Preview(showBackground = true)
