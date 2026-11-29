@@ -25,7 +25,8 @@ fun UserDashboard(
     onViewSchedule: () -> Unit = {},
     onAddAppointment: () -> Unit = {},
     onAddCustomer: () -> Unit = {},
-    onAddPet: () -> Unit = {}
+    onAddPet: () -> Unit = {},
+    onCustomerSelected: (String) -> Unit = {}
 ) {
     val dashboard = DashboardSummary()
 
@@ -34,7 +35,6 @@ fun UserDashboard(
             .fillMaxSize(),
         contentPadding = PaddingValues(
             horizontal = 16.dp,
-            vertical = 20.dp
         ),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {

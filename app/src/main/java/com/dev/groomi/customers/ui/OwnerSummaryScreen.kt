@@ -1,11 +1,11 @@
-package com.dev.groomi.pet_owner.ui
+package com.dev.groomi.customers.ui
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
-import com.dev.groomi.pet_owner.viewmodel.OwnerSummaryUiState
+import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
 
 
 @Composable

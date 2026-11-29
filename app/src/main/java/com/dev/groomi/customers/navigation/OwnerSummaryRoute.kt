@@ -1,4 +1,4 @@
-package com.dev.groomi.pet_owner.navigation
+package com.dev.groomi.customers.navigation
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -10,8 +10,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
-import com.dev.groomi.pet_owner.ui.OwnerSummaryScreen
-import com.dev.groomi.pet_owner.viewmodel.OwnerSummaryViewModel
+import com.dev.groomi.customers.ui.OwnerSummaryScreen
+import com.dev.groomi.customers.viewmodel.OwnerSummaryViewModel
 
 @Composable
 fun OwnerSummaryRoute(

@@ -1,0 +1,22 @@
+package com.dev.groomi.customers.api
+
+import com.dev.groomi.customers.dto.owner_summary.read.GetAllCustomersRequest
+import com.dev.groomi.customers.dto.owner_summary.read.GetAllCustomersResponse
+import com.dev.groomi.customers.dto.owner_summary.read.OwnerSummaryRequest
+import com.dev.groomi.customers.dto.owner_summary.read.OwnerSummaryResponse
+import com.dev.groomi.shared.network.ApiResponse
+import retrofit2.http.Body
+import retrofit2.http.POST
+
+interface OwnerApi {
+
+    @POST("customer/read-customer")
+    suspend fun readPetOwner(
+        @Body request: OwnerSummaryRequest
+    ): ApiResponse<OwnerSummaryResponse>
+
+    @POST("customer/all-customers")
+    suspend fun readAllPetOwners(
+        @Body request: GetAllCustomersRequest
+    ): ApiResponse<GetAllCustomersResponse>
+}

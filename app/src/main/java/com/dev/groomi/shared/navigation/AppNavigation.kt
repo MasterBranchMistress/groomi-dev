@@ -13,7 +13,7 @@ import com.dev.groomi.auth.navigation.auth.RegisterRoute
 import com.dev.groomi.auth.navigation.auth.RegisterSuccessRoute
 import com.dev.groomi.auth.navigation.auth.ResetPasswordRoute
 import com.dev.groomi.auth.navigation.auth.SuccessfulAccountVerificationRoute
-import com.dev.groomi.auth.ui.RegisterSuccessScreen
+import com.dev.groomi.customers.navigation.CustomerListRoute
 import com.dev.groomi.dashboard.navigation.DashboardRoute
 
 

@@ -1,10 +1,12 @@
-package com.dev.groomi.pet_owner.viewmodel
+package com.dev.groomi.customers.viewmodel
 
-import com.dev.groomi.pet_owner.repository.OwnerRepository
+import com.dev.groomi.customers.repository.OwnerRepository
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dev.groomi.pet_owner.repository.ReadOwnerResult
+import com.dev.groomi.customers.dto.owner_summary.read.OwnerSummaryResponse
+import com.dev.groomi.customers.repository.ReadAllOwnersResult
+import com.dev.groomi.customers.repository.ReadOwnerResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,7 +38,18 @@ class OwnerSummaryViewModel @Inject constructor(
 
     fun loadPetOwnerInformation() {
         viewModelScope.launch {
-            when (val result = repository.readPetOwner(uiState.value.ownerId, uiState.value.groomerToken)) {
+            val ownerId = uiState.value.ownerId
+
+            if (ownerId == null) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = "Pet owner ID is missing."
+                    )
+                }
+                return@launch
+            }
+            when (val result = repository.readPetOwner(ownerId, uiState.value.groomerToken)) {
                 is ReadOwnerResult.Success -> {
                     val owner = result.data.data
                     _uiState.update {
@@ -46,7 +59,7 @@ class OwnerSummaryViewModel @Inject constructor(
                             ownerLastName = owner.lastName,
                             ownerEmail = owner.email,
                             ownerPhoneNumber = owner.phoneNumber,
-                            ownerPhotoUrl = owner.petOwnerPhotoUrl,
+                            ownerPhotoUrl = owner.photoUrl,
                             error = ""
                         )
                     }
@@ -61,12 +74,6 @@ class OwnerSummaryViewModel @Inject constructor(
                     }
                 }
             }
-        }
-    }
-
-    private fun setLoadingState(isLoading: Boolean) {
-        _uiState.update {
-            it.copy(isLoading = isLoading)
         }
     }
 }

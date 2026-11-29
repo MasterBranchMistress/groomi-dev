@@ -1,4 +1,4 @@
-package com.dev.groomi.pet_owner.ui.components
+package com.dev.groomi.customers.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.dev.groomi.pet_owner.viewmodel.OwnerSummaryUiState
+import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
 import com.dev.groomi.shared.ui.components.buttons.GroomiTextButton
 import com.dev.groomi.shared.ui.components.cards.SummaryCard
 import com.dev.groomi.shared.ui.components.cards.SummaryDetail

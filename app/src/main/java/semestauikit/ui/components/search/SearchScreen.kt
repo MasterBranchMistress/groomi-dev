@@ -1,4 +1,4 @@
-package com.semestalabs.semestauikit.ui.components.search
+package semestauikit.ui.components.search
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -44,7 +44,6 @@ import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 
 @Composable
 fun SearchScreen() {
-
     SemestaUIKitTheme {
         Scaffold(
             topBar = { SearchBarView() },

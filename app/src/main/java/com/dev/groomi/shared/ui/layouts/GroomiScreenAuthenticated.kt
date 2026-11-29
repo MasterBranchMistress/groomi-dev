@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 
 enum class GroomiDestination(
     val title: String,
@@ -27,7 +28,7 @@ enum class GroomiDestination(
 fun GroomiMainScreen(
     dashboardContent: @Composable () -> Unit,
 //    scheduleContent: @Composable () -> Unit,
-//    customersContent: @Composable () -> Unit,
+    customersContent: @Composable () -> Unit,
 //    accountContent: @Composable () -> Unit
 ) {
     var selectedTab by rememberSaveable {
@@ -119,7 +120,7 @@ fun GroomiMainScreen(
             when (selectedTab) {
                 GroomiDestination.DASHBOARD -> dashboardContent()
 //                GroomiDestination.SCHEDULE -> scheduleContent()
-//                GroomiDestination.CUSTOMERS -> customersContent()
+                GroomiDestination.CUSTOMERS -> customersContent()
 //                GroomiDestination.ACCOUNT -> accountContent()
                 else -> {}
             }
