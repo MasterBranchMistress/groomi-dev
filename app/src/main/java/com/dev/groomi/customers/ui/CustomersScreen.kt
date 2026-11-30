@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,13 +19,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.customers.ui.components.CustomerCardView
 import com.dev.groomi.customers.viewmodel.AllCustomersUiState
+import com.dev.groomi.shared.GroomiErrorScreen
 import com.dev.groomi.shared.ui.components.search.GroomiSearchBar
+import java.util.UUID
 
 
 @Composable
 fun CustomersScreen(
     customersUiState: AllCustomersUiState,
-    onCustomerSelected: (String) -> Unit,
+    onCustomerSelected: (UUID) -> Unit,
 ) {
     var searchQuery by rememberSaveable {
         mutableStateOf("")
@@ -77,14 +80,26 @@ fun CustomersScreen(
 
                 if (filteredCustomers.isEmpty()) {
                     item {
-                        Text(
-                            text = if (searchQuery.isNotBlank()) {
-                                "No customers match your search."
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (searchQuery.isNotBlank()) {
+                                Text(
+                                    text = "No customers match your search.",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             } else {
-                                "No customers found."
-                            },
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+                                Text(
+                                    text = "No customers found. Add your first customer to get started.",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 } else {
                     items(
@@ -97,9 +112,7 @@ fun CustomersScreen(
                             email = customer.email,
                             phoneNumber = customer.phoneNumber,
                             photoUrl = customer.photoUrl,
-                            onClick = {
-                                onCustomerSelected(customer.id.toString())
-                            }
+                            onClick = {onCustomerSelected(customer.id)}
                         )
                     }
                 }

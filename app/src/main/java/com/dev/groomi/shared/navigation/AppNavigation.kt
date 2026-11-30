@@ -2,9 +2,11 @@ package com.dev.groomi.shared.navigation
 
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.dev.groomi.auth.navigation.auth.ForgotPasswordRoute
 import com.dev.groomi.auth.navigation.auth.LoginRoute
@@ -14,13 +16,36 @@ import com.dev.groomi.auth.navigation.auth.RegisterSuccessRoute
 import com.dev.groomi.auth.navigation.auth.ResetPasswordRoute
 import com.dev.groomi.auth.navigation.auth.SuccessfulAccountVerificationRoute
 import com.dev.groomi.customers.navigation.CustomerListRoute
+import com.dev.groomi.customers.navigation.OwnerSummaryRoute
 import com.dev.groomi.dashboard.navigation.DashboardRoute
+import java.util.UUID
 
 
 @Composable
 fun AppNavigation(){
     val navController =  rememberNavController()
     NavHost(navController =  navController, startDestination = Screen.Login.route){
+        composable(
+            route = Screen.Customer.route,
+            arguments = listOf(
+                navArgument("customerId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val customerId = UUID.fromString(
+                backStackEntry.arguments?.getString("customerId")
+            )
+
+            OwnerSummaryRoute(
+                navController = navController,
+                customerId = customerId
+            )
+        }
+        composable(Screen.Customers.route){
+            CustomerListRoute(navController)
+        }
         composable(Screen.Login.route){
             LoginRoute(navController)
         }

@@ -2,13 +2,11 @@ package com.dev.groomi.dashboard.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
-import com.dev.groomi.customers.navigation.CustomerListRoute
+import com.dev.groomi.customers.ui.CustomersScreen
 import com.dev.groomi.customers.viewmodel.AllCustomersUiState
-import com.dev.groomi.shared.navigation.Screen
 import com.dev.groomi.shared.ui.layouts.GroomiMainScreen
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
+import java.util.UUID
 
 @Composable
 fun DashboardScreen(
@@ -18,7 +16,7 @@ fun DashboardScreen(
     onAddPet: () -> Unit,
     onAddCustomer: () -> Unit,
     onAddAppointment: () -> Unit,
-    onCustomerSelected: (String) -> Unit,
+    onCustomerSelected: (UUID) -> Unit
 ) {
     SemestaNewsAppTheme() {
         GroomiMainScreen(
@@ -28,7 +26,6 @@ fun DashboardScreen(
                     onViewSchedule = onViewSchedule,
                     onAddAppointment = onAddAppointment,
                     onAddCustomer = onAddCustomer,
-                    onCustomerSelected = onCustomerSelected,
                     onAddPet = onAddPet
                 )
             },
@@ -36,7 +33,10 @@ fun DashboardScreen(
 //            ScheduleScreen()
 //        },
         customersContent = {
-            CustomerListRoute()
+            CustomersScreen(
+                customersUiState = customersUiState,
+                onCustomerSelected = onCustomerSelected
+                )
         },
 //        accountContent = {
 //            AccountScreen()
@@ -54,8 +54,8 @@ private fun HomeScreenPreview() {
         onAddPet = { },
         onAddCustomer = { },
         onAddAppointment = { },
-        onCustomerSelected = {},
-        customersUiState = AllCustomersUiState()
+        customersUiState = AllCustomersUiState(),
+        onCustomerSelected = {}
     )
 }
 

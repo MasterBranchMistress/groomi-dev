@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -47,6 +48,7 @@ import com.dev.groomi.shared.ui.components.buttons.GroomiButton
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.shared.ui.components.inputs.text.GroomiInputFieldType
 import com.dev.groomi.shared.ui.components.inputs.text.GroomiTextField
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 
 
@@ -63,10 +65,8 @@ fun RegisterScreen(
     uiState: RegisterUiState,
     snackbarHostState: SnackbarHostState
 ) {
-    var confirmPasswordVisible by remember {mutableStateOf(false)}
-    var passwordVisible by remember { mutableStateOf(false) }
 
-    SemestaUIKitTheme {
+    SemestaNewsAppTheme(false) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             snackbarHost = {
@@ -96,6 +96,29 @@ fun RegisterScreen(
                         .fillMaxWidth()
                         .padding(16.dp)
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = ImageVector.vectorResource(R.drawable.verified_24px),
+                            contentDescription = "App Logo",
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier
+                                .size(26.dp)
+                                .padding(end = 6.dp)
+                        )
+                        Text(
+                            text = "Groomr.",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+
+
+
                     Text(
                         text = "Create an Account",
                         style = MaterialTheme.typography.headlineSmall,
@@ -135,6 +158,7 @@ fun RegisterScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                     ) {
+
                         Text(
                             text = buildAnnotatedString {
                                 withStyle(

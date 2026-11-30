@@ -36,7 +36,7 @@ sealed class Screen(val route: String) {
 
     object Settings : Screen("settings")
 
-    object  Customers: Screen("all-customers")
+    object  Customers: Screen("customers")
 
-    object Customer: Screen("all-customers/{customerId}")
+    object Customer : Screen("customer/{customerId}")
 }

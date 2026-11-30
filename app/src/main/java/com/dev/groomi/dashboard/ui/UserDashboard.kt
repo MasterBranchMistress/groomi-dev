@@ -17,6 +17,7 @@ import com.dev.groomi.dashboard.ui.quick_actions.QuickActions
 import com.dev.groomi.dashboard.ui.schedule.DailySchedule
 import com.dev.groomi.ui.theme.GroomiTheme
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
+import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 
 @Composable
 fun UserDashboard(
@@ -26,7 +27,6 @@ fun UserDashboard(
     onAddAppointment: () -> Unit = {},
     onAddCustomer: () -> Unit = {},
     onAddPet: () -> Unit = {},
-    onCustomerSelected: (String) -> Unit = {}
 ) {
     val dashboard = DashboardSummary()
 
@@ -72,7 +72,7 @@ fun UserDashboard(
 @Preview
 @Composable
 private fun UserDashboardPreview() {
-    GroomiTheme(darkTheme = true) {
+    SemestaUIKitTheme {
         UserDashboard()
     }
 }

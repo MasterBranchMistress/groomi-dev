@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.ui.unit.dp
 
 enum class GroomiDestination(
@@ -46,7 +47,7 @@ fun GroomiMainScreen(
                         GroomiDestination.DASHBOARD -> {
                             IconButton(onClick = {}) {
                                 Icon(
-                                    imageVector = Icons.Outlined.AccountCircle,
+                                    imageVector = Icons.Outlined.Notifications,
                                     contentDescription = "Notifications"
                                 )
                             }

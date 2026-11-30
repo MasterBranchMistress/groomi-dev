@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.dev.groomi.shared.navigation.AppNavigation
 import com.dev.groomi.ui.theme.GroomiTheme
+import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -18,7 +19,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            GroomiTheme {
+            SemestaUIKitTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background ) { }
                 AppNavigation()
             }

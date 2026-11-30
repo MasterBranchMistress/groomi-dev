@@ -36,20 +36,9 @@ class OwnerSummaryViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(OwnerSummaryUiState())
     val uiState: StateFlow<OwnerSummaryUiState> = _uiState.asStateFlow()
 
-    fun loadPetOwnerInformation() {
+    fun loadPetOwnerInformation(customerId: UUID) {
         viewModelScope.launch {
-            val ownerId = uiState.value.ownerId
-
-            if (ownerId == null) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = "Pet owner ID is missing."
-                    )
-                }
-                return@launch
-            }
-            when (val result = repository.readPetOwner(ownerId, uiState.value.groomerToken)) {
+            when (val result = repository.readPetOwner(customerId, uiState.value.groomerToken)) {
                 is ReadOwnerResult.Success -> {
                     val owner = result.data.data
                     _uiState.update {

@@ -4,6 +4,7 @@ import android.content.Context
 import com.dev.groomi.auth.api.AuthenticationApi
 import com.dev.groomi.dashboard.api.DashboardApi
 import com.dev.groomi.customers.api.OwnerApi
+import com.dev.groomi.pets.api.PetApi
 import com.dev.groomi.shared.local.auth.AuthInterceptor
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.network.NetworkConstants
@@ -75,5 +76,9 @@ object NetworkModule {
     ): OwnerApi =
         retrofit.create(OwnerApi::class.java)
 
-
+    @Provides
+    @Singleton
+    fun providePetApi(
+        retrofit: Retrofit
+    ): PetApi = retrofit.create(PetApi::class.java)
 }
