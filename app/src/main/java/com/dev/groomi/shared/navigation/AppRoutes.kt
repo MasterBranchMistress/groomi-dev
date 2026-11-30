@@ -39,4 +39,7 @@ sealed class Screen(val route: String) {
     object  Customers: Screen("customers")
 
     object Customer : Screen("customer/{customerId}")
+    object AddCustomer: Screen("create-customer")
+
+    object AddCustomerSuccess: Screen("create-customer-success")
 }

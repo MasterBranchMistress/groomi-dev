@@ -129,7 +129,7 @@ fun PetCard(
                         onClick = onEditPet
                     ) {
                         Text(
-                            text = "View Pet",
+                            text = "View",
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
@@ -137,7 +137,7 @@ fun PetCard(
                         onClick = onPetSelected
                     ) {
                         Text(
-                            text = "Edit Pet",
+                            text = "Edit",
                             style = MaterialTheme.typography.labelLarge
                         )
                     }

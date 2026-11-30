@@ -1,5 +1,7 @@
 package com.dev.groomi.customers.api
 
+import com.dev.groomi.customers.dto.owner_summary.add.AddCustomerRequest
+import com.dev.groomi.customers.dto.owner_summary.add.AddCustomerResponse
 import com.dev.groomi.customers.dto.owner_summary.read.GetAllCustomersRequest
 import com.dev.groomi.customers.dto.owner_summary.read.GetAllCustomersResponse
 import com.dev.groomi.customers.dto.owner_summary.read.OwnerSummaryRequest
@@ -19,4 +21,11 @@ interface OwnerApi {
     suspend fun readAllPetOwners(
         @Body request: GetAllCustomersRequest
     ): ApiResponse<GetAllCustomersResponse>
+
+    @POST("customer/create-customer")
+    suspend fun addCustomer(
+        @Body request: AddCustomerRequest
+    ): ApiResponse<AddCustomerResponse>
+
+
 }

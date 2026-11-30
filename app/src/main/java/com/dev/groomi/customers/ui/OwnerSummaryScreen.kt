@@ -33,6 +33,7 @@ import com.dev.groomi.pets.dto.PetSpecies
 import com.dev.groomi.pets.dto.ReadPetResponse
 import com.dev.groomi.pets.ui.sections.CustomerPetsSection
 import com.dev.groomi.pets.viewmodel.OwnerPetsUistate
+import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 import java.math.BigDecimal
@@ -51,7 +52,7 @@ fun OwnerSummaryScreen(
     onAddPetClick: () -> Unit = {},
     petsUiState: OwnerPetsUistate,
 ) {
-    SemestaNewsAppTheme() {
+    SemestaNewsAppTheme(darkTheme = false) {
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
@@ -81,7 +82,7 @@ fun OwnerSummaryScreen(
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ) { innerPadding ->
-
+            GroomiScreenBackground()
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()

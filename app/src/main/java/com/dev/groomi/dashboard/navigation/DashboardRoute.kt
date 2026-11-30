@@ -34,7 +34,7 @@ fun DashboardRoute(
         onViewSchedule = {},
         onAddPet = {},
         onAddCustomer = {
-            navController.navigate(Screen.Customers.route)
+            navController.navigate(Screen.AddCustomer.route)
         },
         onAddAppointment = {},
         customersUiState = customersUiState,

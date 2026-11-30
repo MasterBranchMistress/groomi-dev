@@ -27,7 +27,7 @@ fun QuickActions(onAddAppointment: () -> Unit, onAddCustomer: () -> Unit, onAddP
                 label =
                     "Customer", modifier = Modifier.weight(1f), onClick = onAddCustomer
             )
-            QuickActionButton (label = "Pet", modifier = Modifier.weight(1f), onClick = onAddPet)
+            QuickActionButton (label = "Add Pet", modifier = Modifier.weight(1f), onClick = onAddPet)
         }
     }
 }

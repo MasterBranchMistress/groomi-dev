@@ -44,6 +44,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.R
 import com.dev.groomi.auth.viewmodel.RegisterUiState
+import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.buttons.GroomiButton
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.shared.ui.components.inputs.text.GroomiInputFieldType
@@ -75,7 +76,7 @@ fun RegisterScreen(
 
 
         ) { innerPadding ->
-
+            GroomiScreenBackground()
             Column(
                 modifier = Modifier
                     .background(
@@ -147,12 +148,52 @@ fun RegisterScreen(
                         .padding(16.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    GroomiTextField(value = uiState.firstName, onValueChange = onFirstNameChange, label = "First Name", errorMessage = uiState.firstNameError, leadingIcon = ImageVector.vectorResource(R.drawable.account_circle_24px), keyboardOptions = KeyboardOptions( keyboardType = KeyboardType.Text ),)
-                    GroomiTextField(value = uiState.lastName, onValueChange = onLastNameChange, label = "Last Name", errorMessage = uiState.lastNameError, leadingIcon = ImageVector.vectorResource(R.drawable.account_circle_24px), keyboardOptions = KeyboardOptions( keyboardType = KeyboardType.Text ))
-                    GroomiTextField(value = uiState.email, onValueChange = onEmailChange, label = "Email", errorMessage = uiState.emailError, leadingIcon = ImageVector.vectorResource(R.drawable.mail_24px), keyboardOptions = KeyboardOptions( keyboardType = KeyboardType.Email ))
-                    GroomiTextField(value = uiState.phoneNumber, onValueChange = onPhoneNumberChange, label = "Phone", errorMessage = uiState.phoneNumberError, leadingIcon = ImageVector.vectorResource(R.drawable.call_24px), keyboardOptions = KeyboardOptions( keyboardType = KeyboardType.Phone ))
-                    GroomiTextField(value = uiState.password, onValueChange = onPasswordChange, label = "Password", errorMessage = uiState.passwordError, type = GroomiInputFieldType.PASSWORD)
-                    GroomiTextField(value = uiState.confirmPassword, onValueChange = onConfirmPasswordChange, label = "Confirm Password", errorMessage = uiState.passwordError, type = GroomiInputFieldType.PASSWORD)
+                    GroomiTextField(
+                        value = uiState.firstName,
+                        onValueChange = onFirstNameChange,
+                        label = "First Name",
+                        errorMessage = uiState.firstNameError,
+                        leadingIcon = ImageVector.vectorResource(R.drawable.account_circle_24px),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                    )
+                    GroomiTextField(
+                        value = uiState.lastName,
+                        onValueChange = onLastNameChange,
+                        label = "Last Name",
+                        errorMessage = uiState.lastNameError,
+                        leadingIcon = ImageVector.vectorResource(R.drawable.account_circle_24px),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
+                    )
+                    GroomiTextField(
+                        value = uiState.email,
+                        onValueChange = onEmailChange,
+                        label = "Email",
+                        errorMessage = uiState.emailError,
+                        leadingIcon = ImageVector.vectorResource(R.drawable.mail_24px),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                    )
+                    GroomiTextField(
+                        value = uiState.phoneNumber,
+                        onValueChange = onPhoneNumberChange,
+                        label = "Phone",
+                        errorMessage = uiState.phoneNumberError,
+                        leadingIcon = ImageVector.vectorResource(R.drawable.call_24px),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                    )
+                    GroomiTextField(
+                        value = uiState.password,
+                        onValueChange = onPasswordChange,
+                        label = "Password",
+                        errorMessage = uiState.passwordError,
+                        type = GroomiInputFieldType.PASSWORD
+                    )
+                    GroomiTextField(
+                        value = uiState.confirmPassword,
+                        onValueChange = onConfirmPasswordChange,
+                        label = "Confirm Password",
+                        errorMessage = uiState.passwordError,
+                        type = GroomiInputFieldType.PASSWORD
+                    )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -235,7 +276,7 @@ fun RegisterScreen(
 
 @Preview(showBackground = true)
 @Composable
-private fun RegisterScreenPreview(){
+private fun RegisterScreenPreview() {
     RegisterScreen(
         uiState = RegisterUiState(),
         onLoginClick = {},

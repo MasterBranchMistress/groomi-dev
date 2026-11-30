@@ -49,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.R
 import com.dev.groomi.auth.viewmodel.AuthenticationUiState
+import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.buttons.GroomiButton
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.shared.ui.components.inputs.text.GroomiInputFieldType
@@ -74,7 +75,7 @@ fun LoginScreen(
         }
 
         ) { innerPadding ->
-
+            GroomiScreenBackground()
             Column(
                 modifier = Modifier
                     .fillMaxHeight()

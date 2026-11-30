@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.dev.groomi.customers.ui.CustomersScreen
 import com.dev.groomi.customers.viewmodel.AllCustomersUiState
+import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.layouts.GroomiMainScreen
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import java.util.UUID
@@ -18,7 +19,8 @@ fun DashboardScreen(
     onAddAppointment: () -> Unit,
     onCustomerSelected: (UUID) -> Unit
 ) {
-    SemestaNewsAppTheme() {
+    SemestaNewsAppTheme(darkTheme = false) {
+        GroomiScreenBackground()
         GroomiMainScreen(
             dashboardContent = {
                 UserDashboard(

@@ -10,7 +10,7 @@ object Dimensions {
 
     val TopBarHeight = 64.dp
 
-    val ButtonCornerRadius = 4.dp
+    val ButtonCornerRadius = 16.dp
 
     val ButtonWidth = 12.dp
 

@@ -1,0 +1,48 @@
+package com.dev.groomi.customers.navigation
+
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
+import com.dev.groomi.customers.ui.AddCustomerScreen
+import com.dev.groomi.customers.viewmodel.AddCustomerUiState
+import com.dev.groomi.customers.viewmodel.AddCustomerViewModel
+import com.dev.groomi.shared.navigation.Screen
+import kotlinx.coroutines.launch
+
+@Composable
+fun AddCustomerRoute(
+    navController: NavController,
+) {
+    val viewModel: AddCustomerViewModel = hiltViewModel()
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    AddCustomerScreen(
+        onFirstNameChange = viewModel::onFirstNameChange,
+        onLastNameChange = viewModel::onLastNameChange,
+        onEmailChange = viewModel::onEmailChange,
+        onPhoneNumberChange = viewModel::onPhoneNumberChange,
+        onPhotoUrlChange = viewModel::onPhotoUrlChange,
+        uiState = uiState,
+        onSubmit = {
+            viewModel.addCustomer({navController.navigate(Screen.AddCustomerSuccess.route)},
+                { error ->
+                    scope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = error
+                        )
+                    }
+                }
+            )
+        },
+        onCancel = { navController.popBackStack() },
+
+    )
+}
+

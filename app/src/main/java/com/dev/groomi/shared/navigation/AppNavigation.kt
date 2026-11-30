@@ -15,8 +15,11 @@ import com.dev.groomi.auth.navigation.auth.RegisterRoute
 import com.dev.groomi.auth.navigation.auth.RegisterSuccessRoute
 import com.dev.groomi.auth.navigation.auth.ResetPasswordRoute
 import com.dev.groomi.auth.navigation.auth.SuccessfulAccountVerificationRoute
+import com.dev.groomi.customers.navigation.AddCustomerRoute
+import com.dev.groomi.customers.navigation.AddCustomerSuccessRoute
 import com.dev.groomi.customers.navigation.CustomerListRoute
 import com.dev.groomi.customers.navigation.OwnerSummaryRoute
+import com.dev.groomi.customers.ui.AddCustomerScreen
 import com.dev.groomi.dashboard.navigation.DashboardRoute
 import java.util.UUID
 
@@ -42,6 +45,12 @@ fun AppNavigation(){
                 navController = navController,
                 customerId = customerId
             )
+        }
+        composable(Screen.AddCustomer.route){
+            AddCustomerRoute(navController)
+        }
+        composable(Screen.AddCustomerSuccess.route){
+            AddCustomerSuccessRoute(navController)
         }
         composable(Screen.Customers.route){
             CustomerListRoute(navController)
