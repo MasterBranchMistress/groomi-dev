@@ -1,5 +1,7 @@
 package com.dev.groomi.customers.dto.owner_summary.add
 
+import android.net.Uri
+
 data class AddCustomerRequest(
     val firstName: String,
     val lastName: String,

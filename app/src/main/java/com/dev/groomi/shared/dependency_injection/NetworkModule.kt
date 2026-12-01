@@ -5,6 +5,7 @@ import com.dev.groomi.auth.api.AuthenticationApi
 import com.dev.groomi.dashboard.api.DashboardApi
 import com.dev.groomi.customers.api.OwnerApi
 import com.dev.groomi.pets.api.PetApi
+import com.dev.groomi.shared.aws.api.AwsApi
 import com.dev.groomi.shared.local.auth.AuthInterceptor
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.network.NetworkConstants
@@ -81,4 +82,10 @@ object NetworkModule {
     fun providePetApi(
         retrofit: Retrofit
     ): PetApi = retrofit.create(PetApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAwsApi(
+        retrofit: Retrofit
+    ): AwsApi = retrofit.create(AwsApi::class.java)
 }

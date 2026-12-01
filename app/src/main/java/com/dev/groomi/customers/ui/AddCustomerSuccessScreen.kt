@@ -55,7 +55,7 @@ fun AddCustomerSuccessScreen(
     onViewCustomersClick: () -> Unit,
     onAddAnotherCustomerClick: () -> Unit
 ) {
-    SemestaNewsAppTheme {
+    SemestaNewsAppTheme(darkTheme = false) {
         Scaffold(
             topBar = {
                 TopAppBar(

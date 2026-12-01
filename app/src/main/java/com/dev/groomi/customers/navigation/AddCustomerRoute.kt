@@ -1,5 +1,6 @@
 package com.dev.groomi.customers.navigation
 
+import android.util.Log
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,11 +19,13 @@ import kotlinx.coroutines.launch
 fun AddCustomerRoute(
     navController: NavController,
 ) {
-    val viewModel: AddCustomerViewModel = hiltViewModel()
+    val parentEntry = remember(navController.currentBackStackEntry) {
+        navController.getBackStackEntry("add-customer")
+    }
+    val viewModel: AddCustomerViewModel = hiltViewModel(parentEntry)
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
     AddCustomerScreen(
         onFirstNameChange = viewModel::onFirstNameChange,
         onLastNameChange = viewModel::onLastNameChange,
@@ -31,7 +34,9 @@ fun AddCustomerRoute(
         onPhotoUrlChange = viewModel::onPhotoUrlChange,
         uiState = uiState,
         onSubmit = {
-            viewModel.addCustomer({navController.navigate(Screen.AddCustomerSuccess.route)},
+            viewModel.addCustomer({
+                Log.d("GROOMI_CUSTOMER", "Current state before navigation: $uiState")
+                navController.navigate(Screen.AddCustomerSuccess.route)},
                 { error ->
                     scope.launch {
                         snackbarHostState.showSnackbar(

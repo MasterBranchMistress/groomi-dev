@@ -1,12 +1,19 @@
 package com.dev.groomi.customers.repository
 
+import android.content.Context
+import android.net.Uri
 import android.util.Log
 import com.dev.groomi.customers.api.OwnerApi
 import com.dev.groomi.customers.dto.owner_summary.add.AddCustomerRequest
 import com.dev.groomi.customers.dto.owner_summary.read.GetAllCustomersRequest
 import com.dev.groomi.customers.dto.owner_summary.read.OwnerSummaryRequest
+import com.dev.groomi.shared.aws.api.AwsApi
+import com.dev.groomi.shared.aws.helpers.createImagePart
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
+import dagger.hilt.android.qualifiers.ApplicationContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.HttpException
 import java.io.IOException
 import java.util.UUID
@@ -14,7 +21,9 @@ import javax.inject.Inject
 
 class OwnerRepository @Inject constructor(
     private val api: OwnerApi,
-    private val tokenManager: TokenManager
+    private val awsApi: AwsApi,
+    private val tokenManager: TokenManager,
+    @param:ApplicationContext private val context: Context
 ) : OwnerRepositoryInterface {
 
     override suspend fun readPetOwner(
@@ -22,8 +31,9 @@ class OwnerRepository @Inject constructor(
     ): ReadOwnerResult {
         return try {
             val response = api.readPetOwner(
-                OwnerSummaryRequest(ownerId
-                    , tokenManager.getToken().toString())
+                OwnerSummaryRequest(
+                    ownerId, tokenManager.getToken().toString()
+                )
             )
             ReadOwnerResult.Success(response)
         } catch (error: HttpException) {
@@ -38,8 +48,9 @@ class OwnerRepository @Inject constructor(
     }
 
     override suspend fun readAllPetOwners(): ReadAllOwnersResult {
-        return try{
-            val response =  api.readAllPetOwners(GetAllCustomersRequest(tokenManager.getToken().toString()))
+        return try {
+            val response =
+                api.readAllPetOwners(GetAllCustomersRequest(tokenManager.getToken().toString()))
             println("Customers received: ${response.data.customers.size}")
             ReadAllOwnersResult.Success(response)
         } catch (error: HttpException) {
@@ -57,18 +68,59 @@ class OwnerRepository @Inject constructor(
         lastName: String,
         email: String,
         phoneNumber: String,
-        photoUrl: String
+        photoUrl: Uri
     ): AddCustomerResult {
-        return try{
-            val response = api.addCustomer(AddCustomerRequest(firstName, lastName, email, phoneNumber, photoUrl, tokenManager.getToken().toString()))
+        return try {
+            Log.d("GROOMI_CUSTOMER", "Starting customer creation")
+            Log.d("GROOMI_CUSTOMER", "Selected photo URI: $photoUrl")
+
+            val uploadedPhotoUrl = when (val uploadResult = uploadPhoto(photoUrl)) {
+                is UploadPhotoResult.Success -> {
+                    uploadResult.data.url
+                }
+
+                is UploadPhotoResult.Failure -> {
+                    return AddCustomerResult.Failure(uploadResult.error)
+                }
+            }
+
+            val request = AddCustomerRequest(
+                firstName,
+                lastName,
+                email,
+                phoneNumber,
+                uploadedPhotoUrl,
+                tokenManager.getToken().toString()
+            )
+
+            val response = api.addCustomer(request)
+
             AddCustomerResult.Success(response)
+
         } catch (error: HttpException) {
+
             val errorResponse = parseErrorMessage(error)
-            error.printStackTrace()
             AddCustomerResult.Failure(errorResponse)
+
         } catch (error: IOException) {
+
             AddCustomerResult.Failure(
                 "Network Unavailable. Check your internet connection and try again."
+            )
+        }
+    }
+
+    override suspend fun uploadPhoto(uri: Uri): UploadPhotoResult {
+        return try {
+            val filePart = createImagePart(context, uri)
+            val folder = "profile-photo".toRequestBody("text/plain".toMediaType())
+            val response = awsApi.uploadPhoto(filePart, folder)
+            UploadPhotoResult.Success(response)
+        } catch (error: HttpException) {
+            UploadPhotoResult.Failure(parseErrorMessage(error))
+        } catch (error: IOException) {
+            UploadPhotoResult.Failure(
+                "Unable to upload photo. Check your internet connection."
             )
         }
     }

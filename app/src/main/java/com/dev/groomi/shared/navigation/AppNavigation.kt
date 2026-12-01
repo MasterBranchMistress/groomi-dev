@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
@@ -46,11 +47,17 @@ fun AppNavigation(){
                 customerId = customerId
             )
         }
-        composable(Screen.AddCustomer.route){
-            AddCustomerRoute(navController)
-        }
-        composable(Screen.AddCustomerSuccess.route){
-            AddCustomerSuccessRoute(navController)
+        navigation(
+            startDestination = Screen.AddCustomer.route,
+            route = "add-customer"
+        ) {
+            composable(Screen.AddCustomer.route) {
+                AddCustomerRoute(navController)
+            }
+
+            composable(Screen.AddCustomerSuccess.route) {
+                AddCustomerSuccessRoute(navController)
+            }
         }
         composable(Screen.Customers.route){
             CustomerListRoute(navController)

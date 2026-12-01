@@ -1,5 +1,6 @@
 package com.dev.groomi.customers.viewmodel
 
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dev.groomi.customers.repository.AddCustomerResult
@@ -56,8 +57,7 @@ class AddCustomerViewModel @Inject constructor(
     }
     fun onPhotoUrlChange(photoUrl: String?) {
         _uiState.update {
-            it.copy(photoUrl = photoUrl ?:
-            "https://images.unsplash.com/vector-1766996683718-48b622d11a2d?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+            it.copy(photoUrl = photoUrl.toString(),
                 error = "")
         }
     }
@@ -76,17 +76,12 @@ class AddCustomerViewModel @Inject constructor(
                     uiState.value.lastName,
                     uiState.value.email,
                     uiState.value.phoneNumber,
-                    uiState.value.photoUrl
+                    uiState.value.photoUrl.toUri()
                 )) {
                     is AddCustomerResult.Success -> {
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                firstName = "",
-                                lastName = "",
-                                email = "",
-                                phoneNumber = "",
-                                photoUrl = "",
                                 error = ""
                             )
                         }
