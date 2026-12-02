@@ -71,8 +71,6 @@ class OwnerRepository @Inject constructor(
         photoUrl: Uri
     ): AddCustomerResult {
         return try {
-            Log.d("GROOMI_CUSTOMER", "Starting customer creation")
-            Log.d("GROOMI_CUSTOMER", "Selected photo URI: $photoUrl")
 
             val uploadedPhotoUrl = when (val uploadResult = uploadPhoto(photoUrl)) {
                 is UploadPhotoResult.Success -> {
@@ -82,6 +80,16 @@ class OwnerRepository @Inject constructor(
                 is UploadPhotoResult.Failure -> {
                     return AddCustomerResult.Failure(uploadResult.error)
                 }
+            }
+            val allFieldsAreValid = firstName.isNotBlank() &&
+                    lastName.isNotBlank() &&
+                    email.isNotBlank() &&
+                    phoneNumber.isNotBlank()
+
+            if (!allFieldsAreValid) {
+                return AddCustomerResult.Failure(
+                    "One or More Fields are missing. " +
+                            "Check the form and try again.")
             }
 
             val request = AddCustomerRequest(

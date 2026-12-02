@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.dev.groomi.customers.ui.components.CustomerCardView
 import com.dev.groomi.customers.viewmodel.AllCustomersUiState
 import com.dev.groomi.shared.GroomiErrorScreen
+import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.search.GroomiSearchBar
 import java.util.UUID
 
@@ -29,6 +30,7 @@ fun CustomersScreen(
     customersUiState: AllCustomersUiState,
     onCustomerSelected: (UUID) -> Unit,
 ) {
+    GroomiScreenBackground()
     var searchQuery by rememberSaveable {
         mutableStateOf("")
     }

@@ -61,6 +61,12 @@ class AddCustomerViewModel @Inject constructor(
                 error = "")
         }
     }
+
+    fun resetForm(){
+        _uiState.update {
+            it.copy(firstName = "", lastName = "", email = "", phoneNumber = "", photoUrl = "")
+        }
+    }
     fun addCustomer(
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit

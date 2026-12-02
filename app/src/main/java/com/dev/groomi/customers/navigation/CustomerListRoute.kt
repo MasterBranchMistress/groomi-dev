@@ -24,8 +24,7 @@ fun CustomerListRoute(
     CustomersScreen(
         customersUiState = customersUiState,
         onCustomerSelected = {
-            customerId -> navController.navigate(
-            "${Screen.Customer.route}/$customerId")
+            customerId -> navController.navigate("customer/$customerId")
         }
     )
 }

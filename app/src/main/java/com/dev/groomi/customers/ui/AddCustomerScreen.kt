@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,6 +30,7 @@ import com.dev.groomi.customers.viewmodel.AddCustomerUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.buttons.GroomiButton
 import com.dev.groomi.shared.ui.components.buttons.GroomiTextButton
+import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.shared.ui.components.images.ImageUploader
 import com.dev.groomi.shared.ui.components.inputs.text.GroomiTextField
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
@@ -44,12 +46,16 @@ fun AddCustomerScreen(
     onPhotoUrlChange: (String?) -> Unit,
     uiState: AddCustomerUiState,
     onSubmit: () -> Unit,
-    onCancel: () -> Unit
+    onCancel: () -> Unit,
+    snackbarHostState: SnackbarHostState
 ) {
 
     SemestaNewsAppTheme(darkTheme = false) {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.surface
+            snackbarHost = {
+                GroomiSnackbarHost(hostState = snackbarHostState)
+            },
+                    containerColor = MaterialTheme.colorScheme.surface
         ) { innerPadding ->
             GroomiScreenBackground()
             Box(
@@ -181,7 +187,8 @@ private fun AddCustomerScreenPreview() {
             onPhotoUrlChange = {},
             uiState = AddCustomerUiState(),
             onSubmit = {},
-            onCancel = {}
+            onCancel = {},
+            snackbarHostState = SnackbarHostState()
         )
     }
 }

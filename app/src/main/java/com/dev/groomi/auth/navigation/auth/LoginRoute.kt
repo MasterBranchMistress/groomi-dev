@@ -23,18 +23,26 @@ fun LoginRoute(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     LoginScreen(
-        uiState =  authenticationUiState,
-        onEmailChange =  viewModel::onEmailChange,
-        onPasswordChange =  viewModel::onPasswordChange,
-        snackbarHostState =  snackbarHostState,
+        uiState = authenticationUiState,
+        onEmailChange = viewModel::onEmailChange,
+        onPasswordChange = viewModel::onPasswordChange,
+        snackbarHostState = snackbarHostState,
         onLoginClick = {
-            viewModel.onLoginClick(onSuccess = {navController.navigate(Screen.Dashboard.route)}, onFailure = { error ->
-                scope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = error
-                    )
+            viewModel.onLoginClick(
+                onSuccess = {
+                    navController.navigate(Screen.Dashboard.route) {
+                        popUpTo(Screen.Login.route) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                },
+                onFailure = { error ->
+                    scope.launch {
+                        snackbarHostState.showSnackbar(message = error)
+                    }
                 }
-            })
+            )
         },
         onRegisterClick = {
             navController.navigate(Screen.Register.route)

@@ -1,16 +1,12 @@
 package com.dev.groomi.customers.navigation
 
-import android.annotation.SuppressLint
-import android.util.Log
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.dev.groomi.customers.ui.AddCustomerSuccessScreen
-import com.dev.groomi.customers.viewmodel.AddCustomerUiState
 import com.dev.groomi.customers.viewmodel.AddCustomerViewModel
 import com.dev.groomi.shared.navigation.Screen
 
@@ -24,23 +20,24 @@ fun AddCustomerSuccessRoute(
 
     val viewModel: AddCustomerViewModel = hiltViewModel(parentEntry)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    Log.d(
-        "GROOMI_NAV",
-        "Current route: ${navController.currentBackStackEntry?.destination?.route}"
-    )
-    Log.d(
-        "GROOMI_NAV",
-        "Previous route: ${navController.previousBackStackEntry?.destination?.route}"
-    )
 
     AddCustomerSuccessScreen(
         uiState = uiState,
-        onBackClick = { navController.popBackStack() },
+        onBackClick = {
+            viewModel.resetForm()
+            navController.popBackStack() },
         onViewCustomersClick = {
-            navController.navigate(Screen.Customers.route)
+            viewModel.resetForm()
+            navController.navigate(Screen.Customers.route) {
+                popUpTo(Screen.AddCustomer.route) {
+                    inclusive = true
+                }
+                launchSingleTop = true
+            }
         },
         onAddAnotherCustomerClick = {
-            navController.navigate(Screen.AddCustomer.route)
+            viewModel.resetForm()
+            navController.popBackStack()
         }
     )
 }

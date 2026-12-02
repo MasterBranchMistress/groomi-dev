@@ -34,9 +34,14 @@ fun AddCustomerRoute(
         onPhotoUrlChange = viewModel::onPhotoUrlChange,
         uiState = uiState,
         onSubmit = {
-            viewModel.addCustomer({
-                Log.d("GROOMI_CUSTOMER", "Current state before navigation: $uiState")
-                navController.navigate(Screen.AddCustomerSuccess.route)},
+            viewModel.addCustomer(
+                {
+                    navController.navigate(Screen.AddCustomerSuccess.route) {
+                        popUpTo(Screen.AddCustomer.route) {
+                            inclusive = false
+                        }
+                    }
+                },
                 { error ->
                     scope.launch {
                         snackbarHostState.showSnackbar(
@@ -46,8 +51,15 @@ fun AddCustomerRoute(
                 }
             )
         },
-        onCancel = { navController.popBackStack() },
-
+        onCancel = {
+            navController.navigate(Screen.Dashboard.route) {
+                popUpTo(Screen.AddCustomer.route) {
+                    inclusive = true
+                }
+                launchSingleTop = true
+            }
+        },
+        snackbarHostState = snackbarHostState,
     )
 }
 
