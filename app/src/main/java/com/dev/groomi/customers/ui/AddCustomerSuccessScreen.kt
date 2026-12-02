@@ -1,4 +1,3 @@
-
 package com.dev.groomi.customers.ui
 
 import androidx.compose.foundation.BorderStroke
@@ -131,26 +130,54 @@ fun AddCustomerSuccessScreen(
                             )
                         )
 
-                        AsyncImage(
-                            model = uiState.photoUrl,
-                            contentDescription = "Customer profile photo",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(120.dp)
-                                .clip(CircleShape)
-                                .border(
-                                    BorderStroke(4.dp, Amethyst),
-                                    CircleShape
-                                )
-                                .padding(4.dp)
-                                .border(
-                                    BorderStroke(
-                                        4.dp,
-                                        MaterialTheme.colorScheme.surface
-                                    ),
-                                    CircleShape
-                                )
-                        )
+                        if (uiState.photoUrl.isNotBlank()) {
+                            AsyncImage(
+                                model = uiState.photoUrl,
+                                contentDescription = "Customer profile photo",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(120.dp)
+                                    .clip(CircleShape)
+                                    .border(
+                                        BorderStroke(4.dp, Amethyst),
+                                        CircleShape
+                                    )
+                                    .padding(4.dp)
+                                    .border(
+                                        BorderStroke(
+                                            4.dp,
+                                            MaterialTheme.colorScheme.surface
+                                        ),
+                                        CircleShape
+                                    )
+                            )
+
+
+                        } else {
+                            AsyncImage(
+                                model = "https://images.unsplash.com/vector-1749124647885-49713a8d2750?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+                                contentDescription = "Customer profile photo",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(120.dp)
+                                    .clip(CircleShape)
+                                    .border(
+                                        BorderStroke(4.dp, Amethyst),
+                                        CircleShape
+                                    )
+                                    .padding(4.dp)
+                                    .border(
+                                        BorderStroke(
+                                            4.dp,
+                                            MaterialTheme.colorScheme.surface
+                                        ),
+                                        CircleShape
+                                    )
+                            )
+
+
+                        }
+
 
                         HorizontalDivider(
                             thickness = 1.dp,

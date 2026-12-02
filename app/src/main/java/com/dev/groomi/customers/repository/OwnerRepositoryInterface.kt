@@ -2,6 +2,7 @@ package com.dev.groomi.customers.repository
 
 import android.net.Uri
 import com.dev.groomi.customers.dto.owner_summary.add.AddCustomerResponse
+import com.dev.groomi.customers.dto.owner_summary.delete.DeleteCustomerResponse
 import com.dev.groomi.customers.dto.owner_summary.read.GetAllCustomersResponse
 import com.dev.groomi.customers.dto.owner_summary.read.OwnerSummaryResponse
 import com.dev.groomi.shared.aws.dto.UploadPhotoResponse
@@ -32,6 +33,15 @@ sealed interface AddCustomerResult{
     ): AddCustomerResult
 }
 
+sealed interface  DeleteCustomerResult{
+    data class Success(
+        val data: ApiResponse<DeleteCustomerResponse>
+    ): DeleteCustomerResult
+    data class Failure(
+        val error: String
+    ): DeleteCustomerResult
+}
+
 sealed interface UploadPhotoResult{
     data class Success(
         val data: UploadPhotoResponse
@@ -54,5 +64,7 @@ interface OwnerRepositoryInterface {
     suspend fun uploadPhoto(
         uri: Uri
     ): UploadPhotoResult
+
+    suspend fun deletePetOwner(ownerId: UUID): DeleteCustomerResult
 }
 

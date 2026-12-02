@@ -2,6 +2,8 @@ package com.dev.groomi.customers.api
 
 import com.dev.groomi.customers.dto.owner_summary.add.AddCustomerRequest
 import com.dev.groomi.customers.dto.owner_summary.add.AddCustomerResponse
+import com.dev.groomi.customers.dto.owner_summary.delete.DeleteCustomerRequest
+import com.dev.groomi.customers.dto.owner_summary.delete.DeleteCustomerResponse
 import com.dev.groomi.customers.dto.owner_summary.read.GetAllCustomersRequest
 import com.dev.groomi.customers.dto.owner_summary.read.GetAllCustomersResponse
 import com.dev.groomi.customers.dto.owner_summary.read.OwnerSummaryRequest
@@ -26,6 +28,11 @@ interface OwnerApi {
     suspend fun addCustomer(
         @Body request: AddCustomerRequest
     ): ApiResponse<AddCustomerResponse>
+
+    @POST("customer/delete-customer")
+    suspend fun deleteCustomer(
+        @Body request: DeleteCustomerRequest
+    ): ApiResponse<DeleteCustomerResponse>
 
 
 }

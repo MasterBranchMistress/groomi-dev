@@ -76,7 +76,6 @@ fun RegisterScreen(
 
 
         ) { innerPadding ->
-            GroomiScreenBackground()
             Column(
                 modifier = Modifier
                     .background(
@@ -139,7 +138,6 @@ fun RegisterScreen(
                             .padding(bottom = 16.dp)
                     )
                 }
-
                 Column(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier

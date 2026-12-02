@@ -32,7 +32,7 @@ fun DashboardRoute(
     DashboardScreen(
         onAppointmentClick = {},
         onViewSchedule = {},
-        onAddPet = {},
+        onViewMessages = {},
         onAddCustomer = {
             navController.navigate(Screen.AddCustomer.route)
         },

@@ -26,7 +26,7 @@ fun UserDashboard(
     onViewSchedule: () -> Unit = {},
     onAddAppointment: () -> Unit = {},
     onAddCustomer: () -> Unit = {},
-    onAddPet: () -> Unit = {},
+    onViewMessages: () -> Unit = {},
 ) {
     val dashboard = DashboardSummary()
 
@@ -57,7 +57,7 @@ fun UserDashboard(
             QuickActions (
                 onAddAppointment = onAddAppointment,
                 onAddCustomer = onAddCustomer,
-                onAddPet = onAddPet
+                onViewMessages = onViewMessages
             )
         }
 
