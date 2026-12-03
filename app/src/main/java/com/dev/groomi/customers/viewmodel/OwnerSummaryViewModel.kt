@@ -25,7 +25,8 @@ data class OwnerSummaryUiState(
     val ownerPhoneNumber: String = "",
     val ownerEmail: String = "",
     val ownerPhotoUrl: String = "",
-    val error: String = ""
+    val error: String = "",
+    val confirmDeleteModalOpen: Boolean = false
 )
 
 @HiltViewModel
@@ -63,6 +64,21 @@ class OwnerSummaryViewModel @Inject constructor(
                     }
                 }
             }
+        }
+    }
+
+    fun openDeleteCustomerModal() {
+        _uiState.update {
+            it.copy(
+                confirmDeleteModalOpen =
+                    true
+            )
+        }
+    }
+
+    fun dismissCustomerModal(){
+        _uiState.update {
+            it.copy(confirmDeleteModalOpen = false)
         }
     }
 }

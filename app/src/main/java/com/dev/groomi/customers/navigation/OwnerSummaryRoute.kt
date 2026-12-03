@@ -28,10 +28,11 @@ fun OwnerSummaryRoute(
     OwnerSummaryScreen(
         ownerSummaryUiState = ownerSummaryUiState,
         petsUiState = petsUiState,
-        onBackClick = {navController.popBackStack()},
+        onBackClick = { navController.popBackStack() },
         onEditCustomerClick = {},
         onBookAppointmentClick = {},
         onAddPetClick = {},
+        onDeleteCustomerClick = viewModel::openDeleteCustomerModal,
     )
 }
 

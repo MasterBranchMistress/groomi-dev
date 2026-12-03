@@ -1,5 +1,7 @@
 package com.dev.groomi.customers.ui.modals
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,11 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,25 +24,26 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import com.dev.groomi.customers.ui.components.DeleteItemCustomerRow
+import com.dev.groomi.customers.ui.components.DeleteItemPetRow
+import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
+import com.dev.groomi.pets.dto.PetGender
+import com.dev.groomi.pets.dto.PetSpecies
+import com.dev.groomi.pets.dto.ReadPetResponse
+import com.dev.groomi.pets.viewmodel.OwnerPetsUistate
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
-
-data class DeleteItem(
-    val name: String,
-    val photoUrl: String? = null,
-    val description: String? = null
-)
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.util.UUID
 
 @Composable
 fun ConfirmDeleteCustomerDialog(
-    customer: DeleteItem,
-    pets: List<DeleteItem>,
+    customer: OwnerSummaryUiState,
+    pets: OwnerPetsUistate,
     onDismiss: () -> Unit,
     onConfirmDelete: () -> Unit
 ) {
@@ -78,7 +81,7 @@ fun ConfirmDeleteCustomerDialog(
                 )
 
                 Text(
-                    text = "Deleting ${customer.name} will permanently remove this customer and their associated pets. This action cannot be undone.",
+                    text = "Deleting ${customer.ownerFirstName} will permanently remove this customer and their associated pets. This action cannot be undone.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -93,28 +96,23 @@ fun ConfirmDeleteCustomerDialog(
                     fontWeight = FontWeight.SemiBold
                 )
 
-                DeleteItemRow(
+                DeleteItemCustomerRow(
                     item = customer,
-                    label = "Customer"
+                    label = customer.ownerEmail + " - " + customer.ownerPhoneNumber
                 )
 
-                if (pets.isNotEmpty()) {
+                if (pets.isLoading) {
+                    CircularProgressIndicator()
+                } else if (pets.pets.isNotEmpty()) {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        pets.forEach { pet ->
-                            DeleteItemRow(
-                                item = pet,
-                                label = "Pet"
-                            )
+                        pets.pets.forEach { pet ->
+                            DeleteItemPetRow(item = pet)
                         }
                     }
                 } else {
-                    Text(
-                        text = "No associated pets",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text("No associated pets")
                 }
 
                 HorizontalDivider()
@@ -139,43 +137,8 @@ fun ConfirmDeleteCustomerDialog(
     }
 }
 
-@Composable
-private fun DeleteItemRow(
-    item: DeleteItem,
-    label: String
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AsyncImage(
-            model = item.photoUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-        )
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Text(
-                text = item.name,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Text(
-                text = item.description ?: label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
 private fun ConfirmDeleteCustomerDialogPreview() {
@@ -187,26 +150,53 @@ private fun ConfirmDeleteCustomerDialogPreview() {
             color = MaterialTheme.colorScheme.background
         ) {
             ConfirmDeleteCustomerDialog(
-                customer = DeleteItem(
-                    name = "Sarah Johnson",
-                    photoUrl = "https://groomr-assets.s3.us-east-2.amazonaws.com/profile-photo/e949ea6f-b924-4d20-b9e3-27698ad60b41.jpg"
+                customer = OwnerSummaryUiState(
+                    ownerFirstName = "Sarah Johnson",
+                    ownerEmail = "sjohnson@pethappy.net",
+                    ownerPhoneNumber = "727-555-8236",
+                    ownerPhotoUrl = "https://groomr-assets.s3.us-east-2.amazonaws.com/profile-photo/e949ea6f-b924-4d20-b9e3-27698ad60b41.jpg"
                 ),
-                pets = listOf(
-                    DeleteItem(
-                        photoUrl = "https://images.unsplash.com/photo-1763718205007-fb085a276026?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-                        name = "Max",
-                        description = "DOG • Golden Retriever"
+                pets = OwnerPetsUistate(
+                    isLoading = false,
+                    pets = listOf(
+                        ReadPetResponse(
+                            photoUrl = "https://images.unsplash.com/photo-1763718205007-fb085a276026?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+                            name = "Max",
+                            id = UUID.randomUUID(),
+                            customerId = UUID.randomUUID(),
+                            species = PetSpecies.DOG,
+                            breed = "Corgi",
+                            gender = PetGender.UNKNOWN,
+                            dob = LocalDate.now(),
+                            weight = BigDecimal.TEN,
+                            notes = ""
+                        ),
+                        ReadPetResponse(
+                            photoUrl = "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=1143&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+                            name = "Bella",
+                            id = UUID.randomUUID(),
+                            customerId = UUID.randomUUID(),
+                            species = PetSpecies.DOG,
+                            breed = "Poodle",
+                            gender = PetGender.UNKNOWN,
+                            dob = LocalDate.now(),
+                            weight = BigDecimal.TEN,
+                            notes = ""
+
+                        ),
+                        ReadPetResponse(
+                            photoUrl = "https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?q=80&w=688&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+                            name = "Charlie",
+                            id = UUID.randomUUID(),
+                            customerId = UUID.randomUUID(),
+                            species = PetSpecies.DOG,
+                            breed = "English Bulldog",
+                            gender = PetGender.UNKNOWN,
+                            dob = LocalDate.now(),
+                            weight = BigDecimal.TEN,
+                            notes = ""
+                        )
                     ),
-                    DeleteItem(
-                        photoUrl = "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?q=80&w=1143&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-                        name = "Bella",
-                        description = "CAT • Persian"
-                    ),
-                    DeleteItem(
-                        photoUrl = "https://images.unsplash.com/photo-1530281700549-e82e7bf110d6?q=80&w=688&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-                        name = "Charlie",
-                        description = "DOG • Beagle"
-                    )
                 ),
                 onDismiss = {},
                 onConfirmDelete = {}

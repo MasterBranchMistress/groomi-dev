@@ -73,17 +73,17 @@ class OwnerRepository @Inject constructor(
     ): AddCustomerResult {
         return try {
         var uploadedPhotoUrl = "https://images.unsplash.com/photo-1772371272179-3ecc656fc677?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
-            if(!photoUrl.path.isNullOrBlank()){
-                 uploadedPhotoUrl = when (val uploadResult = uploadPhoto(photoUrl)) {
-                    is UploadPhotoResult.Success -> {
-                        uploadResult.data.url
-                    }
+        if(!photoUrl.path.isNullOrBlank()){
+             uploadedPhotoUrl = when (val uploadResult = uploadPhoto(photoUrl)) {
+                is UploadPhotoResult.Success -> {
+                    uploadResult.data.url
+                }
 
-                    is UploadPhotoResult.Failure -> {
-                        return AddCustomerResult.Failure(uploadResult.error)
-                    }
+                is UploadPhotoResult.Failure -> {
+                    return AddCustomerResult.Failure(uploadResult.error)
                 }
             }
+        }
             val allFieldsAreValid = firstName.isNotBlank() &&
                     lastName.isNotBlank() &&
                     email.isNotBlank() &&
