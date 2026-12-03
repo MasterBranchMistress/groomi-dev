@@ -42,4 +42,5 @@ sealed class Screen(val route: String) {
     object AddCustomer: Screen("create-customer")
 
     object AddCustomerSuccess: Screen("create-customer-success")
+    object DeleteCustomerSuccess: Screen("delete-customer-success")
 }

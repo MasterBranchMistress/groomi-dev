@@ -4,6 +4,6 @@ import java.util.UUID
 
 
 data class DeleteCustomerRequest(
-    val ownerId: UUID,
+    val ownerId: UUID?,
     val groomerToken: String
 )

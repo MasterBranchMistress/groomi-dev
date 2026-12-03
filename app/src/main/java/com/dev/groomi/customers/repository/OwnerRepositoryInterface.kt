@@ -5,6 +5,8 @@ import com.dev.groomi.customers.dto.owner_summary.add.AddCustomerResponse
 import com.dev.groomi.customers.dto.owner_summary.delete.DeleteCustomerResponse
 import com.dev.groomi.customers.dto.owner_summary.read.GetAllCustomersResponse
 import com.dev.groomi.customers.dto.owner_summary.read.OwnerSummaryResponse
+import com.dev.groomi.customers.dto.owner_summary.update.Customer
+import com.dev.groomi.customers.dto.owner_summary.update.UpdateCustomerResponse
 import com.dev.groomi.shared.aws.dto.UploadPhotoResponse
 import com.dev.groomi.shared.network.ApiResponse
 import java.util.UUID
@@ -50,6 +52,14 @@ sealed interface UploadPhotoResult{
         val error: String
     ): UploadPhotoResult
 }
+sealed interface UpdateCustomerResult{
+    data class Success(
+        val data: ApiResponse<UpdateCustomerResponse>
+    ): UpdateCustomerResult
+    data class Failure(
+        val error: String
+    ): UpdateCustomerResult
+}
 interface OwnerRepositoryInterface {
     suspend fun readPetOwner(ownerId: UUID, groomerToken: String): ReadOwnerResult
     suspend fun readAllPetOwners(): ReadAllOwnersResult
@@ -65,6 +75,16 @@ interface OwnerRepositoryInterface {
         uri: Uri
     ): UploadPhotoResult
 
-    suspend fun deletePetOwner(ownerId: UUID): DeleteCustomerResult
+    suspend fun deletePetOwner(ownerId: UUID?): DeleteCustomerResult
+
+    suspend fun updatePetOwner(
+        customerId: UUID,
+        firstName: String,
+        lastName: String,
+        email: String,
+        phoneNumber: String,
+        photoUrl: Uri,
+        originalPhoto: String
+    ): UpdateCustomerResult
 }
 

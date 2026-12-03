@@ -2,12 +2,13 @@ package com.dev.groomi.customers.repository
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import com.dev.groomi.customers.api.OwnerApi
 import com.dev.groomi.customers.dto.owner_summary.add.AddCustomerRequest
 import com.dev.groomi.customers.dto.owner_summary.delete.DeleteCustomerRequest
 import com.dev.groomi.customers.dto.owner_summary.read.GetAllCustomersRequest
 import com.dev.groomi.customers.dto.owner_summary.read.OwnerSummaryRequest
+import com.dev.groomi.customers.dto.owner_summary.update.Customer
+import com.dev.groomi.customers.dto.owner_summary.update.UpdateCustomerRequest
 import com.dev.groomi.shared.aws.api.AwsApi
 import com.dev.groomi.shared.aws.helpers.createImagePart
 import com.dev.groomi.shared.local.auth.TokenManager
@@ -136,7 +137,7 @@ class OwnerRepository @Inject constructor(
         }
     }
 
-    override suspend fun deletePetOwner(ownerId: UUID): DeleteCustomerResult {
+    override suspend fun deletePetOwner(ownerId: UUID?): DeleteCustomerResult {
         return try{
             val response =  api.deleteCustomer(DeleteCustomerRequest(ownerId, tokenManager.getToken().toString()))
             DeleteCustomerResult.Success(response)
@@ -144,6 +145,56 @@ class OwnerRepository @Inject constructor(
             DeleteCustomerResult.Failure("couldn't delete this customer. They may not exist or someone else may have deleted this record already. $error")
         } catch(error: IOException){
             DeleteCustomerResult.Failure("Network unavailable. Please check your internet connection. $error")
+        }
+    }
+
+    override suspend fun updatePetOwner(
+        customerId: UUID,
+        firstName: String,
+        lastName: String,
+        email: String,
+        phoneNumber: String,
+        photoUrl: Uri,
+        originalPhoto: String
+    ): UpdateCustomerResult {
+        return try {
+            val uploadedPhotoUrl: String = if(!photoUrl.path.isNullOrBlank()){
+                when (val uploadResult = uploadPhoto(photoUrl)) {
+                    is UploadPhotoResult.Success -> {
+                        uploadResult.data.url
+                    }
+
+                    is UploadPhotoResult.Failure -> {
+                        return UpdateCustomerResult.Failure(uploadResult.error)
+                    }
+                }
+            } else {
+                originalPhoto
+            }
+
+            val request = UpdateCustomerRequest(
+                ownerId = customerId,
+                customer = Customer(
+                    firstName = firstName,
+                    lastName = lastName,
+                    email = email,
+                    phoneNumber = phoneNumber,
+                    photoUrl = uploadedPhotoUrl
+                ),
+                groomerToken = tokenManager.getToken().toString()
+            )
+
+            val response = api.updateCustomer(request)
+
+            UpdateCustomerResult.Success(response)
+
+        } catch (error: HttpException) {
+            UpdateCustomerResult.Failure(parseErrorMessage(error))
+
+        } catch (error: IOException) {
+            UpdateCustomerResult.Failure(
+                "Network unavailable. Please check your internet connection."
+            )
         }
     }
 }
