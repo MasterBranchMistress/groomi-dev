@@ -13,7 +13,7 @@ import com.dev.groomi.shared.ui.components.buttons.QuickActionButton
 @Composable
 fun QuickActions(onAddAppointment: () -> Unit, onAddCustomer: () -> Unit, onViewMessages: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionHeader(title = "Quick Actions")
+        SectionHeader(title = "Quick Add")
         Row(
             modifier =
                 Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)

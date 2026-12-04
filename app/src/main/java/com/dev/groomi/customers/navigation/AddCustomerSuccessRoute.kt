@@ -37,7 +37,7 @@ fun AddCustomerSuccessRoute(
         },
         onAddAnotherCustomerClick = {
             viewModel.resetForm()
-            navController.popBackStack()
+            navController.navigate(Screen.AddCustomer.route)
         }
     )
 }

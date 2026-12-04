@@ -44,15 +44,6 @@ fun UserDashboard(
                 metrics = dashboard.metrics
             )
         }
-
-        item {
-            DailySchedule(
-                appointments = dashboard.appointments,
-                onAppointmentClick = onAppointmentClick,
-                onViewAllClick = onViewSchedule
-            )
-        }
-
         item {
             QuickActions (
                 onAddAppointment = onAddAppointment,
@@ -60,7 +51,13 @@ fun UserDashboard(
                 onViewMessages = onViewMessages
             )
         }
-
+        item {
+            DailySchedule(
+                appointments = dashboard.appointments,
+                onAppointmentClick = onAppointmentClick,
+                onViewAllClick = onViewSchedule
+            )
+        }
         item {
             RecentActivity(
                 activities = dashboard.activities
