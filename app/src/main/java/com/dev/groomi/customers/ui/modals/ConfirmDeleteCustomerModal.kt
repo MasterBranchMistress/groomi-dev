@@ -167,7 +167,7 @@ private fun ConfirmDeleteCustomerDialogPreview() {
                             species = PetSpecies.DOG,
                             breed = "Corgi",
                             gender = PetGender.UNKNOWN,
-                            dob = LocalDate.now(),
+                            dateOfBirth = "2024-10/01",
                             weight = BigDecimal.TEN,
                             notes = ""
                         ),
@@ -179,7 +179,7 @@ private fun ConfirmDeleteCustomerDialogPreview() {
                             species = PetSpecies.DOG,
                             breed = "Poodle",
                             gender = PetGender.UNKNOWN,
-                            dob = LocalDate.now(),
+                            dateOfBirth = "2024-10/01",
                             weight = BigDecimal.TEN,
                             notes = ""
 
@@ -192,7 +192,7 @@ private fun ConfirmDeleteCustomerDialogPreview() {
                             species = PetSpecies.DOG,
                             breed = "English Bulldog",
                             gender = PetGender.UNKNOWN,
-                            dob = LocalDate.now(),
+                            dateOfBirth = "2024-10/01",
                             weight = BigDecimal.TEN,
                             notes = ""
                         )

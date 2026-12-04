@@ -13,6 +13,7 @@ import com.dev.groomi.customers.ui.OwnerSummaryScreen
 import com.dev.groomi.customers.viewmodel.OwnerSummaryViewModel
 import com.dev.groomi.customers.viewmodel.UpdateCustomerViewModel
 import com.dev.groomi.pets.viewmodel.OwnersPetsViewModel
+import com.dev.groomi.pets.viewmodel.PetViewModel
 import com.dev.groomi.shared.navigation.Screen
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -24,9 +25,11 @@ fun OwnerSummaryRoute(
 ) {
     val viewModel: OwnerSummaryViewModel = hiltViewModel()
     val petsViewModel: OwnersPetsViewModel =  hiltViewModel()
+    val petViewModel: PetViewModel = hiltViewModel()
     val updateCustomerViewModel: UpdateCustomerViewModel = hiltViewModel()
     val ownerSummaryUiState by viewModel.uiState.collectAsState()
     val petsUiState by petsViewModel.uiState.collectAsState()
+    val petUiState by petViewModel.uiState.collectAsState()
     val updateCustomerUiState by updateCustomerViewModel.uiState.collectAsState()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -48,6 +51,10 @@ fun OwnerSummaryRoute(
         },
         onBookAppointmentClick = {},
         onAddPetClick = {},
+        onViewPet = { petId ->
+            petViewModel.readPet(petId)
+            navController.navigate("pets/$petId")
+        },
         onConfirmDeleteCustomer = {
             viewModel.dismissDeleteCustomerModal()
             viewModel.deleteCustomer(

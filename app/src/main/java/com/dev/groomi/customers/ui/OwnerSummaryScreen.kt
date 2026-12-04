@@ -56,6 +56,7 @@ fun OwnerSummaryScreen(
     onEditCustomerClick: () -> Unit = {},
     onBookAppointmentClick: () -> Unit = {},
     onAddPetClick: () -> Unit = {},
+    onViewPet:(UUID?) -> Unit,
     onDeleteCustomerClick: () -> Unit,
     onDismissDeleteCustomerClick: () -> Unit,
     onConfirmDeleteCustomer: (UUID?) -> Unit,
@@ -119,7 +120,7 @@ fun OwnerSummaryScreen(
                     CustomerPetsSection(
                         petsUistate = petsUiState,
                         onAddPetClick = onAddPetClick,
-                        onPetSelected = {}
+                        onViewPet = onViewPet
                     )
                 }
             }
@@ -172,7 +173,8 @@ private fun OwnerSummaryScreenPreview() {
             onEditCustomerClick = {},
             onBookAppointmentClick = {},
             onAddPetClick = {},
-            snackbarHostState = SnackbarHostState()
+            snackbarHostState = SnackbarHostState(),
+            onViewPet = {}
         )
     }
 }

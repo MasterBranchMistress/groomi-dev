@@ -26,6 +26,7 @@ import com.dev.groomi.customers.ui.AddCustomerScreen
 import com.dev.groomi.customers.ui.DeleteCustomerSuccessScreen
 import com.dev.groomi.customers.ui.UpdateCustomerSuccessScreen
 import com.dev.groomi.dashboard.navigation.DashboardRoute
+import com.dev.groomi.pets.navigation.PetSummaryRoute
 import java.util.UUID
 
 
@@ -112,6 +113,23 @@ fun AppNavigation(){
             ResetPasswordRoute(
                 navController = navController,
                 token = token
+            )
+        }
+        composable(
+            route = Screen.Pet.route,
+            arguments = listOf(
+                navArgument("petId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val petId = UUID.fromString(
+                backStackEntry.arguments?.getString("petId")
+            )
+            PetSummaryRoute(
+                navController = navController,
+                petId = petId
             )
         }
     }

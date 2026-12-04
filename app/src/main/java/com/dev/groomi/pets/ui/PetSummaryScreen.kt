@@ -1,0 +1,371 @@
+package com.dev.groomi.pets.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import com.dev.groomi.R
+import com.dev.groomi.pets.dto.PetGender
+import com.dev.groomi.pets.dto.PetSpecies
+import com.dev.groomi.pets.dto.ReadPetResponse
+import com.dev.groomi.pets.ui.sections.PetDetailRow
+import com.dev.groomi.pets.viewmodel.PetUiState
+import com.dev.groomi.shared.ui.components.buttons.GroomiButton
+import com.dev.groomi.shared.ui.components.buttons.GroomiTextButton
+import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
+import com.dev.groomi.ui.theme.Error
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
+import java.util.UUID
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PetSummaryScreen(
+    uiState: PetUiState,
+    snackbarHostState: SnackbarHostState,
+    onAddAppointment: () -> Unit,
+    onEditPet: () -> Unit,
+    onBackClick:() -> Unit,
+    onOpenDeletePetDialog: () -> Unit
+) {
+    SemestaNewsAppTheme(false) {
+        Scaffold(
+            snackbarHost = {
+                GroomiSnackbarHost(snackbarHostState)
+            },
+            topBar = {
+                TopAppBar(
+                    title = { Text("View Pet") },
+                    navigationIcon = {
+                        IconButton(onClick = onBackClick) {
+                            Icon(
+                                imageVector = ImageVector.vectorResource(
+                                    R.drawable.arrow_back_24px
+                                ),
+                                contentDescription = "Back"
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    )
+                )
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            content = { innerPadding: PaddingValues ->
+
+                LazyColumn(
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(innerPadding)
+                ) {
+
+                    // Pet profile
+                    item {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Spacer(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(72.dp)
+                                            .background(
+                                                color = MaterialTheme.colorScheme.primary,
+                                                shape = RoundedCornerShape(
+                                                    bottomStart = 16.dp,
+                                                    bottomEnd = 16.dp
+                                                )
+                                            )
+                                    )
+
+                                    Spacer(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(64.dp)
+                                            .background(
+                                                MaterialTheme.colorScheme.surface
+                                            )
+                                    )
+                                }
+
+                                AsyncImage(
+                                    model = uiState.pet.photoUrl ?: "https://images.unsplash.com/vector-1753082855636-8fd5e0202eee?q=80&w=879&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+                                    contentDescription = "Pet profile photo",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(104.dp)
+                                        .clip(CircleShape)
+                                        .border(
+                                            width = 6.dp,
+                                            color = MaterialTheme.colorScheme.surfaceContainer,
+                                            shape = CircleShape
+                                        )
+                                )
+                            }
+
+                            Text(
+                                text = uiState.pet.name,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                            )
+
+                            uiState.pet.breed?.let { breed ->
+                                Text(
+                                    text = breed,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp)
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = onEditPet,
+                                shape = RoundedCornerShape(16.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                border = BorderStroke(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.outlineVariant
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp)
+                            ) {
+                                Text(
+                                    text = "Edit Info",
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+
+                    // Section divider
+                    item {
+                        Spacer(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(12.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                )
+                        )
+                    }
+
+                    // Pet details
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = "Pet Details",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                                ),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    PetDetailRow(
+                                        "Species",
+                                        uiState.pet.species?.name ?: "Not specified."
+                                    )
+
+                                    PetDetailRow(
+                                        "Breed",
+                                        uiState.pet.breed ?: "Not specified."
+                                    )
+
+                                    PetDetailRow(
+                                        "Gender",
+                                        uiState.pet.gender?.name ?: "Not specified."
+                                    )
+
+                                    PetDetailRow(
+                                        "Date of Birth",
+                                        uiState.pet.dateOfBirth ?: "Not specified"
+                                    )
+
+                                    PetDetailRow(
+                                        "Weight",
+                                        uiState.pet.weight?.toString() ?: "Not specified."
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Care notes
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = "Care Notes",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                                ),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Text(
+                                    text = uiState.pet.notes
+                                        ?.takeIf { it.isNotBlank() }
+                                        ?: "No care notes have been added.",
+                                    modifier = Modifier.padding(16.dp),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                    item {
+                        Button(
+                            onClick = onAddAppointment,
+                            shape = RoundedCornerShape(16.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                        ) {
+                            Text(
+                                text = "Add Appointment",
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = onOpenDeletePetDialog,
+                            shape = RoundedCornerShape(16.dp),
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = Error
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                        ) {
+                            Text(
+                                text = "Delete Pet",
+                                fontWeight = FontWeight.SemiBold,
+                                color = Error
+                            )
+                        }
+
+
+                    }
+                }
+            }
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PetSummaryScreenPreview() {
+    SemestaNewsAppTheme(false) {
+        val snackbarHostState = remember {
+            SnackbarHostState()
+        }
+
+        val pet = ReadPetResponse(
+            id = UUID.randomUUID(),
+            customerId = UUID.randomUUID(),
+            name = "Luna",
+            species = PetSpecies.DOG,
+            breed = "Golden Retriever",
+            gender = PetGender.FEMALE,
+            dateOfBirth = "2022-04-15",
+            weight = 28.5.toBigDecimal(),
+            notes = "Friendly, energetic, and loves playing fetch. "
+                    + "Prefers a gentle approach when brushing.",
+            photoUrl = "https://images.unsplash.com/photo-1612536057832-2ff7ead58194"
+        )
+
+        PetSummaryScreen(
+            uiState = PetUiState(
+                pet = pet,
+                isLoading = false
+            ),
+            snackbarHostState = snackbarHostState,
+            onAddAppointment = {},
+            onEditPet = {},
+            onBackClick = {},
+            onOpenDeletePetDialog = {}
+        )
+    }
+}

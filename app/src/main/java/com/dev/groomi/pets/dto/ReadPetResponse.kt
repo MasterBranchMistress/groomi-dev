@@ -1,7 +1,6 @@
 package com.dev.groomi.pets.dto
 
 import java.math.BigDecimal
-import java.time.LocalDate
 import java.util.UUID
 
 data class ReadPetResponse(
@@ -11,7 +10,7 @@ data class ReadPetResponse(
     val species: PetSpecies?,
     val breed: String?,
     val gender: PetGender?,
-    val dob: LocalDate?,
+    val dateOfBirth: String?,
     val weight: BigDecimal?,
     val notes: String?,
     val photoUrl: String?

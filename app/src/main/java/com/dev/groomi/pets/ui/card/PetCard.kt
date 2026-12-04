@@ -11,13 +11,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -26,7 +29,6 @@ import com.dev.groomi.R
 import com.dev.groomi.pets.dto.PetGender
 import com.dev.groomi.pets.dto.PetSpecies
 import java.math.BigDecimal
-import java.time.LocalDate
 import java.util.UUID
 
 //UUID id,
@@ -47,15 +49,10 @@ fun PetCard(
     name: String,
     species: PetSpecies?,
     breed: String?,
-    gender: PetGender?,
-    dob: LocalDate?,
-    weight: BigDecimal?,
     notes: String?,
     photoUrl: String?,
-    onPetSelected: () -> Unit,
-    onEditPet: () -> Unit
+    onViewPet: (UUID?) -> Unit
 ) {
-    val subTags = "$breed | $species"
 
      fun producePhoto(): String {
          return if(photoUrl.isNullOrEmpty()){
@@ -126,25 +123,14 @@ fun PetCard(
                         .padding(end = 16.dp, bottom = 8.dp)
                 ) {
                     OutlinedButton(
-                        onClick = onEditPet
+                        onClick = { onViewPet(id) }
                     ) {
                         Text(
                             text = "View",
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
-                    Button(
-                        onClick = onPetSelected
-                    ) {
-                        Text(
-                            text = "Edit",
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-
-
                 }
-
             }
         }
     }

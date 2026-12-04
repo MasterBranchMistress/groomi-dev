@@ -22,11 +22,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.pets.ui.card.PetCard
 import com.dev.groomi.pets.viewmodel.OwnerPetsUistate
+import java.util.UUID
 
 @Composable
 fun CustomerPetsSection(
     petsUistate: OwnerPetsUistate,
-    onPetSelected: () -> Unit,
+    onViewPet: (UUID?) -> Unit,
     onAddPetClick: () -> Unit
 ) {
     val pets = petsUistate.pets
@@ -101,14 +102,10 @@ fun CustomerPetsSection(
                             id = pet.id,
                             name = pet.name,
                             breed = pet.breed,
-                            gender = pet.gender,
                             photoUrl = pet.photoUrl,
                             species = pet.species,
                             notes = pet.notes,
-                            dob = pet.dob,
-                            weight = pet.weight,
-                            onPetSelected = onPetSelected,
-                            onEditPet = {}
+                            onViewPet = {onViewPet(pet.id)}
                         )
                     }
                 }

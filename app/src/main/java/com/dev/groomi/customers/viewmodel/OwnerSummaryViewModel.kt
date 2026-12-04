@@ -118,9 +118,6 @@ class OwnerSummaryViewModel @Inject constructor(
             }
         }
     }
-
-
-
     fun openDeleteCustomerModal() {
         _uiState.update {
             it.copy(
@@ -133,67 +130,6 @@ class OwnerSummaryViewModel @Inject constructor(
     fun dismissDeleteCustomerModal(){
         _uiState.update {
             it.copy(confirmDeleteModalOpen = false)
-        }
-    }
-
-    fun updateCustomer(
-        customerId: UUID,
-        firstName: String,
-        lastName: String,
-        email: String,
-        phoneNumber: String,
-        photoUrl: Uri,
-        originalPhoto: String,
-        onSuccess: () -> Unit,
-        onFailure: (String) -> Unit
-    ) {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(isLoading = true, error = "")
-            }
-
-            try {
-                when (val result = repository.updatePetOwner(
-                    customerId,
-                    firstName,
-                    lastName,
-                    email,
-                    phoneNumber,
-                    photoUrl,
-                    originalPhoto
-                )) {
-                    is UpdateCustomerResult.Success -> {
-                        _uiState.update {
-                            it.copy(
-                                isLoading = false,
-                                error = ""
-                            )
-                        }
-                        onSuccess()
-                    }
-
-                    is UpdateCustomerResult.Failure -> {
-                        _uiState.update {
-                            it.copy(
-                                isLoading = false,
-                                error = result.error
-                            )
-                        }
-                        onFailure(result.error)
-                    }
-                }
-            } catch (e: Exception) {
-                val error = e.message ?: "Unable to update customer."
-
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = error
-                    )
-                }
-
-                onFailure(error)
-            }
         }
     }
 
