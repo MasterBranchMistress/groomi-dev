@@ -77,8 +77,11 @@ class UpdateCustomerViewModel @Inject constructor(
     }
     fun onPhotoUrlChange(photoUrl: String?) {
         _uiState.update {
-            it.copy(photoUrl = photoUrl.toString(),
-                error = "")
+            it.copy(
+                photoUrl = photoUrl.toString(),
+                originalPhoto = photoUrl.toString(),
+                error = ""
+            )
         }
     }
 

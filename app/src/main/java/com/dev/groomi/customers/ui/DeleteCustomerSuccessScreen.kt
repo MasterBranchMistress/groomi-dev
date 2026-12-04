@@ -249,7 +249,7 @@ fun DeleteCustomerSuccessScreen(
                     ),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("View Customers")
+                    Text("Back to Dashboard")
                 }
             }
         }

@@ -25,7 +25,7 @@ fun DeleteCustomerSuccessRoute(
         onBackClick = {
             navController.popBackStack() },
         onViewCustomersClick = {
-            navController.navigate(Screen.Customers.route) {
+            navController.navigate(Screen.Dashboard.route) {
                 popUpTo(Screen.Customer.route) {
                     inclusive = true
                 }

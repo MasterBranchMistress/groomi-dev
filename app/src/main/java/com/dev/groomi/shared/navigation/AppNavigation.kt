@@ -21,8 +21,10 @@ import com.dev.groomi.customers.navigation.AddCustomerSuccessRoute
 import com.dev.groomi.customers.navigation.CustomerListRoute
 import com.dev.groomi.customers.navigation.DeleteCustomerSuccessRoute
 import com.dev.groomi.customers.navigation.OwnerSummaryRoute
+import com.dev.groomi.customers.navigation.UpdateCustomerSuccessRoute
 import com.dev.groomi.customers.ui.AddCustomerScreen
 import com.dev.groomi.customers.ui.DeleteCustomerSuccessScreen
+import com.dev.groomi.customers.ui.UpdateCustomerSuccessScreen
 import com.dev.groomi.dashboard.navigation.DashboardRoute
 import java.util.UUID
 
@@ -62,6 +64,9 @@ fun AppNavigation(){
 
             composable(Screen.AddCustomerSuccess.route) {
                 AddCustomerSuccessRoute(navController)
+            }
+            composable(Screen.UpdateCustomerSuccess.route) {
+                UpdateCustomerSuccessRoute(navController)
             }
         }
         composable(Screen.Customers.route){

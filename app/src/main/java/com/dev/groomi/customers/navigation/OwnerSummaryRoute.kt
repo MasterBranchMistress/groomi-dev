@@ -79,7 +79,9 @@ fun OwnerSummaryRoute(
         onUpdateSave = {
             updateCustomerViewModel.updateCustomer(
                 customerId,
-                { navController.navigate(Screen.Customers.route) },
+                {
+                    viewModel.dismissUpdateCustomerModal()
+                    navController.navigate(Screen.UpdateCustomerSuccess.route) },
                 { error ->
                     scope.launch {
                         snackbarHostState.showSnackbar(

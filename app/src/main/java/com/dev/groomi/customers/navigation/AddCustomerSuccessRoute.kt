@@ -28,7 +28,7 @@ fun AddCustomerSuccessRoute(
             navController.popBackStack() },
         onViewCustomersClick = {
             viewModel.resetForm()
-            navController.navigate(Screen.Customers.route) {
+            navController.navigate(Screen.Dashboard.route) {
                 popUpTo(Screen.AddCustomer.route) {
                     inclusive = true
                 }
