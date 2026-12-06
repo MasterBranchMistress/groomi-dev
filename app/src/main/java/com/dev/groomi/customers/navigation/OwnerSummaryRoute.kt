@@ -50,7 +50,7 @@ fun OwnerSummaryRoute(
             viewModel.openUpdateCustomerModal()
         },
         onBookAppointmentClick = {},
-        onAddPetClick = {},
+        onAddPetClick = {customerId -> navController.navigate("add-pet/$customerId")},
         onViewPet = { petId ->
             petViewModel.readPet(petId)
             navController.navigate("pets/$petId")

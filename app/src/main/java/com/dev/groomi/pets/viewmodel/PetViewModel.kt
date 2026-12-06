@@ -1,11 +1,11 @@
 package com.dev.groomi.pets.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dev.groomi.pets.dto.PetGender
-import com.dev.groomi.pets.dto.PetSpecies
-import com.dev.groomi.pets.dto.ReadPetResponse
+import com.dev.groomi.pets.dto.enums.PetGender
+import com.dev.groomi.pets.dto.enums.PetSpecies
+import com.dev.groomi.pets.dto.read.ReadPetResponse
+import com.dev.groomi.pets.repository.DeletePetResult
 import com.dev.groomi.pets.repository.PetsRepositoryInterface
 import com.dev.groomi.pets.repository.ReadPetResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.util.UUID
 
 data class PetUiState(
@@ -32,7 +31,8 @@ data class PetUiState(
         notes = "",
         photoUrl = ""
     ),
-    val error: String? = ""
+    val error: String? = "",
+    val isDeletePetDialogOpen: Boolean =  false
 )
 
 @HiltViewModel
@@ -71,6 +71,52 @@ class PetViewModel @Inject constructor(
                     }
                 }
             }
+        }
+    }
+    fun deletePet(
+        petId: UUID,
+        onSuccess: () -> Unit,
+        onFailure: (String) -> Unit
+    ){
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(isLoading = true, error = "")
+            }
+            when(val result =  repository.deletePet(petId)){
+                is DeletePetResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = ""
+                        )
+                    }
+                    onSuccess()
+                }
+                is DeletePetResult.Failure -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = result.error
+                        )
+                    }
+                    onFailure(result.error)
+                }
+            }
+        }
+    }
+
+    fun openDeleteDialog(){
+        _uiState.update {
+            it.copy(
+                isDeletePetDialogOpen = true
+            )
+        }
+    }
+    fun closeDeleteDialog(){
+        _uiState.update {
+            it.copy(
+                isDeletePetDialogOpen = false
+            )
         }
     }
 }

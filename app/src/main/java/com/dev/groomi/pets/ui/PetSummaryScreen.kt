@@ -42,13 +42,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.dev.groomi.R
-import com.dev.groomi.pets.dto.PetGender
-import com.dev.groomi.pets.dto.PetSpecies
-import com.dev.groomi.pets.dto.ReadPetResponse
-import com.dev.groomi.pets.ui.sections.PetDetailRow
+import com.dev.groomi.customers.ui.components.PetDetailRow
+import com.dev.groomi.pets.dto.enums.PetGender
+import com.dev.groomi.pets.dto.enums.PetSpecies
+import com.dev.groomi.pets.dto.read.ReadPetResponse
+import com.dev.groomi.pets.ui.modals.ConfirmDeletePetDialog
 import com.dev.groomi.pets.viewmodel.PetUiState
-import com.dev.groomi.shared.ui.components.buttons.GroomiButton
-import com.dev.groomi.shared.ui.components.buttons.GroomiTextButton
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.ui.theme.Error
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
@@ -62,7 +61,9 @@ fun PetSummaryScreen(
     onAddAppointment: () -> Unit,
     onEditPet: () -> Unit,
     onBackClick:() -> Unit,
-    onOpenDeletePetDialog: () -> Unit
+    onOpenDeletePetDialog: () -> Unit,
+    onDismissDeleteModal: () -> Unit,
+    onConfirmDeletePet:(UUID) -> Unit,
 ) {
     SemestaNewsAppTheme(false) {
         Scaffold(
@@ -325,9 +326,12 @@ fun PetSummaryScreen(
                                 color = Error
                             )
                         }
-
-
                     }
+                }
+                if(uiState.isDeletePetDialogOpen){
+                    ConfirmDeletePetDialog(uiState, onDismissDeleteModal,
+                        onConfirmDeletePet
+                    )
                 }
             }
         )
@@ -365,7 +369,9 @@ private fun PetSummaryScreenPreview() {
             onAddAppointment = {},
             onEditPet = {},
             onBackClick = {},
-            onOpenDeletePetDialog = {}
+            onOpenDeletePetDialog = {},
+            onDismissDeleteModal = {},
+            onConfirmDeletePet = {}
         )
     }
 }

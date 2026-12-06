@@ -23,7 +23,7 @@ fun PasswordResetScreen(
     GroomiScreen(snackbarHostState = snackbarHostState){
         GroomiLogoMain()
         GroomiTextField(value = uiState.password, onValueChange = onPasswordChange, label = "New Password", errorMessage = uiState.passwordError, type = GroomiInputFieldType.PASSWORD)
-        GroomiTextField(value=uiState.confirmPassword, onValueChange = onConfirmPasswordChange, label ="Confirm New Password", errorMessage = uiState.confirmPasswordError, type = GroomiInputFieldType.PASSWORD)
+        GroomiTextField(value =uiState.confirmPassword, onValueChange = onConfirmPasswordChange, label ="Confirm New Password", errorMessage = uiState.confirmPasswordError, type = GroomiInputFieldType.PASSWORD)
         GroomiButton(onClick = onResetPasswordClick, text = "Reset Password", isLoading = uiState.isLoading)
         GroomiTextButton(buttonText = "Back to Login", temporaryText = "Forgot Password coming soon!", onClick = onLoginClick)
     }

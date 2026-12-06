@@ -44,14 +44,6 @@ sealed interface  DeleteCustomerResult{
     ): DeleteCustomerResult
 }
 
-sealed interface UploadPhotoResult{
-    data class Success(
-        val data: UploadPhotoResponse
-    ): UploadPhotoResult
-    data class Failure(
-        val error: String
-    ): UploadPhotoResult
-}
 sealed interface UpdateCustomerResult{
     data class Success(
         val data: ApiResponse<UpdateCustomerResponse>
@@ -70,10 +62,6 @@ interface OwnerRepositoryInterface {
         phoneNumber: String,
         photoUrl: Uri
     ): AddCustomerResult
-
-    suspend fun uploadPhoto(
-        uri: Uri
-    ): UploadPhotoResult
 
     suspend fun deletePetOwner(ownerId: UUID?): DeleteCustomerResult
 

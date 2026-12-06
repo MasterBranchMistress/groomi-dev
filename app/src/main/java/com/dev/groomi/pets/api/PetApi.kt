@@ -1,9 +1,13 @@
 package com.dev.groomi.pets.api
 
-import com.dev.groomi.pets.dto.ReadOwnersPetsRequest
-import com.dev.groomi.pets.dto.ReadOwnersPetsResponse
-import com.dev.groomi.pets.dto.ReadPetRequest
-import com.dev.groomi.pets.dto.ReadPetResponse
+import com.dev.groomi.pets.dto.create.CreatePetRequest
+import com.dev.groomi.pets.dto.create.CreatePetResponse
+import com.dev.groomi.pets.dto.delete.DeletePetRequest
+import com.dev.groomi.pets.dto.delete.DeletePetResponse
+import com.dev.groomi.pets.dto.read.ReadOwnersPetsRequest
+import com.dev.groomi.pets.dto.read.ReadOwnersPetsResponse
+import com.dev.groomi.pets.dto.read.ReadPetRequest
+import com.dev.groomi.pets.dto.read.ReadPetResponse
 import com.dev.groomi.shared.network.ApiResponse
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -20,5 +24,20 @@ interface PetApi {
     suspend fun readPet(
         @Body request: ReadPetRequest
     ): ApiResponse<ReadPetResponse>
+
+    @POST
+        ("pets/delete-pet")
+    suspend fun deletePet(
+        @Body request: DeletePetRequest
+    ): ApiResponse<DeletePetResponse>
+
+    @POST
+        ("pets/create-pet")
+    suspend fun createPet(
+        @Body request: CreatePetRequest
+    ): ApiResponse<CreatePetResponse>
+
+
+
 }
 

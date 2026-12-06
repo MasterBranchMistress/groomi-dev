@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.dev.groomi.customers.ui.OwnerSummaryScreen
 import com.dev.groomi.customers.viewmodel.OwnerSummaryViewModel
@@ -28,17 +29,33 @@ fun PetSummaryRoute(
     val petViewModel: PetViewModel = hiltViewModel()
     val petUiState by petViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(petId) {
         petViewModel.readPet(petId)
     }
-    PetSummaryScreen (
+    PetSummaryScreen(
         uiState = petUiState,
         snackbarHostState = snackbarHostState,
         onAddAppointment = {},
         onEditPet = {},
-        onOpenDeletePetDialog = {},
-        onBackClick = {navController.popBackStack()}
+        onOpenDeletePetDialog = {petViewModel.openDeleteDialog()},
+        onBackClick = { navController.popBackStack() },
+        onDismissDeleteModal = {petViewModel.closeDeleteDialog()},
+        onConfirmDeletePet = { petViewModel.deletePet(
+            petId,
+            onSuccess = {
+                petViewModel.closeDeleteDialog()
+                navController.navigate(Screen.DeletePetSuccess.route)
+                        },
+            onFailure = { error ->
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = error
+                    )
+                }
+            }
+        )},
     )
 }
 

@@ -14,7 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.dev.groomi.pets.dto.ReadPetResponse
+import com.dev.groomi.pets.dto.read.ReadPetResponse
 
 @Composable
  fun DeleteItemPetRow(

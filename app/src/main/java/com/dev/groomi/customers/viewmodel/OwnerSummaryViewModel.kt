@@ -49,6 +49,7 @@ class OwnerSummaryViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            ownerId = owner.id,
                             ownerFirstName = owner.firstName,
                             ownerLastName = owner.lastName,
                             ownerEmail = owner.email,

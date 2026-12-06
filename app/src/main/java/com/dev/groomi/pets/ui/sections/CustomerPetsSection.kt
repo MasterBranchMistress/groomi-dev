@@ -1,4 +1,3 @@
-
 package com.dev.groomi.pets.ui.sections
 
 import androidx.compose.foundation.background
@@ -105,7 +104,7 @@ fun CustomerPetsSection(
                             photoUrl = pet.photoUrl,
                             species = pet.species,
                             notes = pet.notes,
-                            onViewPet = {onViewPet(pet.id)}
+                            onViewPet = { onViewPet(pet.id) }
                         )
                     }
                 }

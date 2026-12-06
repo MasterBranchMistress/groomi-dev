@@ -13,6 +13,7 @@ import com.dev.groomi.shared.aws.api.AwsApi
 import com.dev.groomi.shared.aws.helpers.createImagePart
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
+import com.dev.groomi.shared.utils.produceUrl
 import dagger.hilt.android.qualifiers.ApplicationContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -73,18 +74,7 @@ class OwnerRepository @Inject constructor(
         photoUrl: Uri
     ): AddCustomerResult {
         return try {
-        var uploadedPhotoUrl = "https://images.unsplash.com/photo-1772371272179-3ecc656fc677?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D";
-        if(!photoUrl.path.isNullOrBlank()){
-             uploadedPhotoUrl = when (val uploadResult = uploadPhoto(photoUrl)) {
-                is UploadPhotoResult.Success -> {
-                    uploadResult.data.url
-                }
-
-                is UploadPhotoResult.Failure -> {
-                    return AddCustomerResult.Failure(uploadResult.error)
-                }
-            }
-        }
+        val uploadedPhotoUrl = produceUrl(photoUrl,"profile-photo", awsApi, context)
             val allFieldsAreValid = firstName.isNotBlank() &&
                     lastName.isNotBlank() &&
                     email.isNotBlank() &&
@@ -101,7 +91,7 @@ class OwnerRepository @Inject constructor(
                 lastName,
                 email,
                 phoneNumber,
-                uploadedPhotoUrl,
+                uploadedPhotoUrl.toString(),
                 tokenManager.getToken().toString()
             )
 
@@ -118,21 +108,6 @@ class OwnerRepository @Inject constructor(
 
             AddCustomerResult.Failure(
                 "Network Unavailable. Check your internet connection and try again."
-            )
-        }
-    }
-
-    override suspend fun uploadPhoto(uri: Uri): UploadPhotoResult {
-        return try {
-            val filePart = createImagePart(context, uri)
-            val folder = "profile-photo".toRequestBody("text/plain".toMediaType())
-            val response = awsApi.uploadPhoto(filePart, folder)
-            UploadPhotoResult.Success(response)
-        } catch (error: HttpException) {
-            UploadPhotoResult.Failure(parseErrorMessage(error))
-        } catch (error: IOException) {
-            UploadPhotoResult.Failure(
-                "Unable to upload photo. Check your internet connection."
             )
         }
     }
@@ -158,16 +133,8 @@ class OwnerRepository @Inject constructor(
         originalPhoto: String
     ): UpdateCustomerResult {
         return try {
-            val uploadedPhotoUrl: String = if(!photoUrl.path.isNullOrBlank()){
-                when (val uploadResult = uploadPhoto(photoUrl)) {
-                    is UploadPhotoResult.Success -> {
-                        uploadResult.data.url
-                    }
-
-                    is UploadPhotoResult.Failure -> {
-                        return UpdateCustomerResult.Failure(uploadResult.error)
-                    }
-                }
+            val uploadedPhotoUrl: String? = if(!photoUrl.path.isNullOrBlank()){
+                produceUrl(photoUrl, "profile-photo", awsApi, context)
             } else {
                 originalPhoto
             }

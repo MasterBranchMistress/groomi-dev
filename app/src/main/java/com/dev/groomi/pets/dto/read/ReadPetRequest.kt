@@ -1,4 +1,4 @@
-package com.dev.groomi.pets.dto
+package com.dev.groomi.pets.dto.read
 
 import java.util.UUID
 

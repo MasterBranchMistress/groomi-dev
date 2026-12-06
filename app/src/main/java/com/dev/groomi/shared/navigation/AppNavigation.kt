@@ -26,14 +26,17 @@ import com.dev.groomi.customers.ui.AddCustomerScreen
 import com.dev.groomi.customers.ui.DeleteCustomerSuccessScreen
 import com.dev.groomi.customers.ui.UpdateCustomerSuccessScreen
 import com.dev.groomi.dashboard.navigation.DashboardRoute
+import com.dev.groomi.pets.navigation.AddPetRoute
+import com.dev.groomi.pets.navigation.AddPetSuccessRoute
+import com.dev.groomi.pets.navigation.DeletePetSuccessRoute
 import com.dev.groomi.pets.navigation.PetSummaryRoute
 import java.util.UUID
 
 
 @Composable
-fun AppNavigation(){
-    val navController =  rememberNavController()
-    NavHost(navController =  navController, startDestination = Screen.Login.route){
+fun AppNavigation() {
+    val navController = rememberNavController()
+    NavHost(navController = navController, startDestination = Screen.Login.route) {
         composable(
             route = Screen.Customer.route,
             arguments = listOf(
@@ -70,10 +73,33 @@ fun AppNavigation(){
                 UpdateCustomerSuccessRoute(navController)
             }
         }
-        composable(Screen.Customers.route){
+        composable(Screen.DeletePetSuccess.route) {
+            DeletePetSuccessRoute(navController)
+        }
+        composable(
+            route = Screen.AddPet.route,
+            arguments = listOf(
+                navArgument("customerId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val customerId = UUID.fromString(
+                backStackEntry.arguments?.getString("customerId")
+            )
+            AddPetRoute(
+                navController = navController,
+                customerId = customerId
+            )
+        }
+        composable(Screen.AddPetSuccess.route) {
+            AddPetSuccessRoute(navController)
+        }
+        composable(Screen.Customers.route) {
             CustomerListRoute(navController)
         }
-        composable(Screen.Login.route){
+        composable(Screen.Login.route) {
             LoginRoute(navController)
         }
         composable(Screen.Register.route) {
@@ -91,7 +117,8 @@ fun AppNavigation(){
         composable(Screen.RegisterSuccess.route) {
             RegisterSuccessRoute(navController)
         }
-        composable(Screen.AccountVerificationSuccess.route,
+        composable(
+            Screen.AccountVerificationSuccess.route,
             deepLinks = listOf(
                 navDeepLink {
                     uriPattern = "groomr://verify-new-account?token={token}"

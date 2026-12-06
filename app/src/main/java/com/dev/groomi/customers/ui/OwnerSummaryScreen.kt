@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.util.Log
 import com.dev.groomi.customers.ui.components.CustomerActionsSection
 import com.dev.groomi.customers.ui.components.CustomerStatsSection
 import com.dev.groomi.customers.ui.components.OwnerProfileHeader
@@ -55,7 +56,7 @@ fun OwnerSummaryScreen(
     onBackClick: () -> Unit = {},
     onEditCustomerClick: () -> Unit = {},
     onBookAppointmentClick: () -> Unit = {},
-    onAddPetClick: () -> Unit = {},
+    onAddPetClick: (UUID?) -> Unit = {},
     onViewPet:(UUID?) -> Unit,
     onDeleteCustomerClick: () -> Unit,
     onDismissDeleteCustomerClick: () -> Unit,
@@ -119,7 +120,7 @@ fun OwnerSummaryScreen(
                 item {
                     CustomerPetsSection(
                         petsUistate = petsUiState,
-                        onAddPetClick = onAddPetClick,
+                        onAddPetClick = {onAddPetClick(ownerSummaryUiState.ownerId)},
                         onViewPet = onViewPet
                     )
                 }

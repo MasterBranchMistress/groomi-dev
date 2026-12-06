@@ -25,6 +25,7 @@ sealed class Screen(val route: String) {
     object Pets : Screen("pets")
 
     object PetDetails : Screen("pet/{petId}")
+    object DeletePetSuccess: Screen("delete-pet-success")
 
     object Appointments : Screen("appointments")
 
@@ -45,4 +46,6 @@ sealed class Screen(val route: String) {
     object DeleteCustomerSuccess: Screen("delete-customer-success")
     object UpdateCustomerSuccess: Screen("update-customer-success")
     object Pet : Screen("pets/{petId}")
+    object AddPet: Screen("add-pet/{customerId}")
+    object AddPetSuccess: Screen("add-pet-success")
 }

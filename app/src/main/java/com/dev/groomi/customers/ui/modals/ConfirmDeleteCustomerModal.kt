@@ -31,13 +31,12 @@ import androidx.compose.ui.unit.dp
 import com.dev.groomi.customers.ui.components.DeleteItemCustomerRow
 import com.dev.groomi.customers.ui.components.DeleteItemPetRow
 import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
-import com.dev.groomi.pets.dto.PetGender
-import com.dev.groomi.pets.dto.PetSpecies
-import com.dev.groomi.pets.dto.ReadPetResponse
+import com.dev.groomi.pets.dto.enums.PetGender
+import com.dev.groomi.pets.dto.enums.PetSpecies
+import com.dev.groomi.pets.dto.read.ReadPetResponse
 import com.dev.groomi.pets.viewmodel.OwnerPetsUistate
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import java.math.BigDecimal
-import java.time.LocalDate
 import java.util.UUID
 
 @Composable

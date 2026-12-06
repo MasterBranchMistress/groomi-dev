@@ -2,7 +2,7 @@ package com.dev.groomi.pets.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dev.groomi.pets.dto.ReadPetResponse
+import com.dev.groomi.pets.dto.read.ReadPetResponse
 import com.dev.groomi.pets.repository.PetsRepositoryInterface
 import com.dev.groomi.pets.repository.ReadOwnersPetsResult
 import dagger.hilt.android.lifecycle.HiltViewModel

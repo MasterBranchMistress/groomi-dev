@@ -1,12 +1,17 @@
 package com.dev.groomi.pets.repository
 
-import com.dev.groomi.customers.api.OwnerApi
+import android.content.Context
+import androidx.core.net.toUri
 import com.dev.groomi.pets.api.PetApi
-import com.dev.groomi.pets.dto.ReadOwnersPetsRequest
-import com.dev.groomi.pets.dto.ReadPetRequest
-import com.dev.groomi.pets.dto.ReadPetResponse
+import com.dev.groomi.pets.dto.create.CreatePetRequest
+import com.dev.groomi.pets.dto.delete.DeletePetRequest
+import com.dev.groomi.pets.dto.read.ReadOwnersPetsRequest
+import com.dev.groomi.pets.dto.read.ReadPetRequest
+import com.dev.groomi.shared.aws.api.AwsApi
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
+import com.dev.groomi.shared.utils.produceUrl
+import dagger.hilt.android.qualifiers.ApplicationContext
 import retrofit2.HttpException
 import java.io.IOException
 import java.util.UUID
@@ -14,7 +19,11 @@ import javax.inject.Inject
 
 class PetRepository @Inject constructor(
     private val api: PetApi,
-    private val tokenManager: TokenManager
+    private val tokenManager: TokenManager,
+    private val awsApi: AwsApi,
+    @param:ApplicationContext private val context: Context
+
+
 ) : PetsRepositoryInterface {
 
     override suspend fun readOwnersPets(customerId: UUID?): ReadOwnersPetsResult {
@@ -44,6 +53,41 @@ class PetRepository @Inject constructor(
             ReadPetResult.Failure(errorResponse)
         } catch (error: IOException){
             ReadPetResult.Failure(error.message.toString())
+        }
+    }
+
+    override suspend fun deletePet(petId: UUID): DeletePetResult {
+        return try{
+            val response =  api.deletePet(DeletePetRequest(petId, tokenManager.getToken().toString()))
+            DeletePetResult.Success(response)
+        } catch(error: HttpException){
+            DeletePetResult.Failure(parseErrorMessage(error))
+        } catch(error: IOException){
+            DeletePetResult.Failure("Error: $error")
+        }
+    }
+
+    override suspend fun createPet(request: CreatePetRequest): CreatePetResult {
+        val photoUri = request.photoUrl?.toUri();
+        val uploadedUrl = produceUrl(photoUri, "pet-photo", awsApi, context)
+        return try{
+            val response =  api.createPet(CreatePetRequest(
+            request.customerId,
+                request.name,
+                request.species,
+                request.breed,
+                request.gender,
+                request.dateOfBirth,
+                request.weight,
+                request.notes,
+                uploadedUrl,
+                tokenManager.getToken().toString()
+            ))
+            CreatePetResult.Success(response)
+        }catch (error: HttpException){
+            CreatePetResult.Failure(parseErrorMessage(error))
+        } catch (error: IOException){
+            CreatePetResult.Failure("Network Unavailable. Please try again")
         }
     }
 }

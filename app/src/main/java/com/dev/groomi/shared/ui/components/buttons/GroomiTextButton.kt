@@ -18,7 +18,7 @@ import com.dev.groomi.ui.theme.LavenderGrey
 import com.dev.groomi.ui.theme.RoyalOrchid
 
 @Composable
-fun GroomiTextButton(buttonText: String, temporaryText: String = "", onClick: () -> Unit){
+fun GroomiTextButton(buttonText: String, temporaryText: String = "", onClick: () -> Unit, isLoading: Boolean =  false){
     TextButton(
         onClick = onClick,
         shape = RoundedCornerShape(Dimensions.ButtonCornerRadius),
@@ -28,7 +28,8 @@ fun GroomiTextButton(buttonText: String, temporaryText: String = "", onClick: ()
         ),
         modifier = Modifier
             .height(Dimensions.ButtonHeight)
-            .fillMaxWidth()
+            .fillMaxWidth(),
+        enabled = !isLoading
     ) {
         Text(buttonText)
     }

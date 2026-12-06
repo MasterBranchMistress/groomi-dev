@@ -1,5 +1,7 @@
-package com.dev.groomi.pets.dto
+package com.dev.groomi.pets.dto.read
 
+import com.dev.groomi.pets.dto.enums.PetGender
+import com.dev.groomi.pets.dto.enums.PetSpecies
 import java.math.BigDecimal
 import java.util.UUID
 
