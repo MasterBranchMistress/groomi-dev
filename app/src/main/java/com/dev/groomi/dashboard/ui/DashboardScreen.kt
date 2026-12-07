@@ -14,7 +14,7 @@ fun DashboardScreen(
     customersUiState: AllCustomersUiState,
     onAppointmentClick: (String) -> Unit,
     onViewSchedule: () -> Unit,
-    onViewMessages: () -> Unit,
+    onViewServices: () -> Unit,
     onAddCustomer: () -> Unit,
     onAddAppointment: () -> Unit,
     onCustomerSelected: (UUID) -> Unit
@@ -28,7 +28,7 @@ fun DashboardScreen(
                     onViewSchedule = onViewSchedule,
                     onAddAppointment = onAddAppointment,
                     onAddCustomer = onAddCustomer,
-                    onViewMessages = onViewMessages
+                    onViewServices = onViewServices
                 )
             },
 //        scheduleContent = {
@@ -53,7 +53,7 @@ private fun HomeScreenPreview() {
     DashboardScreen(
         onAppointmentClick = { },
         onViewSchedule = { },
-        onViewMessages = { },
+        onViewServices = { },
         onAddCustomer = { },
         onAddAppointment = { },
         customersUiState = AllCustomersUiState(),

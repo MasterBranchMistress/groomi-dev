@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 import kotlin.math.log
 
 data class DashboardUiState(
@@ -20,6 +21,7 @@ data class DashboardUiState(
     val firstName: String = "",
     val lastName: String = "",
     val email: String = "",
+    val businessId: UUID? = null,
     val error: String? = null
 )
 
@@ -43,6 +45,7 @@ class DashboardViewModel @Inject constructor(
                             firstName = user.firstName,
                             lastName = user.lastName,
                             email = user.email,
+                            businessId = user.businessId,
                             error = null
                         )
                     }

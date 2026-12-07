@@ -16,12 +16,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.descriptors.StructureKind
+import java.util.UUID
 import javax.inject.Inject
 
 data class AuthenticationUiState(
     val email: String = "",
     val password: String = "",
     var isLoading: Boolean = false,
+    val businessId: UUID = UUID.randomUUID(),
     val emailError: String? = null,
     val passwordError: String? = null,
     val loginError: LoginErrorMessages? = null

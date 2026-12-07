@@ -11,7 +11,7 @@ import com.dev.groomi.dashboard.ui.RecentActivity.SectionHeader
 import com.dev.groomi.shared.ui.components.buttons.QuickActionButton
 
 @Composable
-fun QuickActions(onAddAppointment: () -> Unit, onAddCustomer: () -> Unit, onViewMessages: () -> Unit) {
+fun QuickActions(onAddAppointment: () -> Unit, onAddCustomer: () -> Unit, onViewServices: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(title = "Quick Add")
         Row(
@@ -27,7 +27,7 @@ fun QuickActions(onAddAppointment: () -> Unit, onAddCustomer: () -> Unit, onView
                 label =
                     "Customers", modifier = Modifier.weight(1f), onClick = onAddCustomer
             )
-            QuickActionButton (label = "Messages", modifier = Modifier.weight(1f), onClick = onViewMessages)
+            QuickActionButton (label = "Services", modifier = Modifier.weight(1f), onClick = onViewServices)
         }
     }
 }

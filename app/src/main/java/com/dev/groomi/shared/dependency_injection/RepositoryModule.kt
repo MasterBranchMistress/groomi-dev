@@ -16,6 +16,8 @@ import com.dev.groomi.customers.repository.OwnerRepository
 import com.dev.groomi.customers.repository.OwnerRepositoryInterface
 import com.dev.groomi.pets.repository.PetRepository
 import com.dev.groomi.pets.repository.PetsRepositoryInterface
+import com.dev.groomi.services.repository.ServiceRepository
+import com.dev.groomi.services.repository.ServiceRepositoryInterface
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -63,6 +65,11 @@ abstract class RepositoryModule {
     abstract fun petRepository(
         repository: PetRepository
     ): PetsRepositoryInterface
+
+    @Binds
+    abstract fun serviceRepository(
+        repository: ServiceRepository
+    ): ServiceRepositoryInterface
 
 
 }

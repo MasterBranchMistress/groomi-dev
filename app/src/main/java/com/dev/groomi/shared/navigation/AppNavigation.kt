@@ -33,6 +33,7 @@ import com.dev.groomi.pets.navigation.AddPetSuccessRoute
 import com.dev.groomi.pets.navigation.DeletePetSuccessRoute
 import com.dev.groomi.pets.navigation.PetSummaryRoute
 import com.dev.groomi.pets.navigation.UpdatePetSuccessRoute
+import com.dev.groomi.services.navigation.ServicesRoute
 import java.util.UUID
 
 
@@ -112,14 +113,33 @@ fun AppNavigation() {
         composable(Screen.Register.route) {
             RegisterRoute(navController)
         }
+       composable(Screen.Dashboard.route) {
+           DashboardRoute(navController)
+       }
+        composable(
+            route = "services/{businessId}",
+            arguments = listOf(
+                navArgument("businessId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val businessId = UUID.fromString(
+                backStackEntry.arguments?.getString("businessId")
+            )
+
+            ServicesRoute(
+                navController = navController,
+                businessId = businessId
+            )
+        }
+
         composable(Screen.ForgotPassword.route) {
             ForgotPasswordRoute(navController)
         }
         composable(Screen.PendingResetLink.route) {
             PendingResetLinkRoute(navController)
-        }
-        composable(Screen.Dashboard.route) {
-            DashboardRoute(navController)
         }
         composable(Screen.RegisterSuccess.route) {
             RegisterSuccessRoute(navController)
