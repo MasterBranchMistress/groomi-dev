@@ -8,6 +8,8 @@ import com.dev.groomi.pets.dto.read.ReadOwnersPetsRequest
 import com.dev.groomi.pets.dto.read.ReadOwnersPetsResponse
 import com.dev.groomi.pets.dto.read.ReadPetRequest
 import com.dev.groomi.pets.dto.read.ReadPetResponse
+import com.dev.groomi.pets.dto.update.UpdatePetRequest
+import com.dev.groomi.pets.dto.update.UpdatePetResponse
 import com.dev.groomi.shared.network.ApiResponse
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -36,6 +38,12 @@ interface PetApi {
     suspend fun createPet(
         @Body request: CreatePetRequest
     ): ApiResponse<CreatePetResponse>
+
+    @POST
+        ("pets/update-pet")
+    suspend fun updatePet(
+        @Body request: UpdatePetRequest
+    ): ApiResponse<UpdatePetResponse>
 
 
 

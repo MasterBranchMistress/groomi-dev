@@ -1,5 +1,7 @@
 package com.dev.groomi.pets.ui
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -47,23 +49,37 @@ import com.dev.groomi.pets.dto.enums.PetGender
 import com.dev.groomi.pets.dto.enums.PetSpecies
 import com.dev.groomi.pets.dto.read.ReadPetResponse
 import com.dev.groomi.pets.ui.modals.ConfirmDeletePetDialog
+import com.dev.groomi.pets.ui.modals.UpdatePetDialog
 import com.dev.groomi.pets.viewmodel.PetUiState
+import com.dev.groomi.pets.viewmodel.UpdatePetUiState
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.ui.theme.Error
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
+import java.time.LocalDate
 import java.util.UUID
 
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PetSummaryScreen(
     uiState: PetUiState,
+    updatePetUiState: UpdatePetUiState,
     snackbarHostState: SnackbarHostState,
-    onAddAppointment: () -> Unit,
-    onEditPet: () -> Unit,
-    onBackClick:() -> Unit,
+    onBackClick: () -> Unit,
     onOpenDeletePetDialog: () -> Unit,
     onDismissDeleteModal: () -> Unit,
-    onConfirmDeletePet:(UUID) -> Unit,
+    onConfirmDeletePet: (UUID) -> Unit,
+    onOpenUpdatePetDialog: () -> Unit,
+    onClosePetDialog: () -> Unit,
+    onPetNameChange: (String) -> Unit,
+    onPetSpeciesChange: (PetSpecies) -> Unit,
+    onPetBreedChange: (String) -> Unit,
+    onPetNoteChange: (String) -> Unit,
+    onPetWeightChange: (String?) -> Unit,
+    onPetDobChange: (LocalDate?) -> Unit,
+    onPetGenderChange: (PetGender) -> Unit,
+    onPetPhotoUrlChange: (String?) -> Unit,
+    onSavePetEdit: () -> Unit,
 ) {
     SemestaNewsAppTheme(false) {
         Scaffold(
@@ -136,7 +152,7 @@ fun PetSummaryScreen(
                                 }
 
                                 AsyncImage(
-                                    model = uiState.pet.photoUrl ?: "https://images.unsplash.com/vector-1753082855636-8fd5e0202eee?q=80&w=879&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+                                    model = uiState.pet.photoUrl,
                                     contentDescription = "Pet profile photo",
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
@@ -161,7 +177,7 @@ fun PetSummaryScreen(
                                     .padding(horizontal = 16.dp)
                             )
 
-                            uiState.pet.breed?.let { breed ->
+                            uiState.pet.breed.let { breed ->
                                 Text(
                                     text = breed,
                                     style = MaterialTheme.typography.bodyMedium,
@@ -173,7 +189,7 @@ fun PetSummaryScreen(
                                 )
                             }
                             OutlinedButton(
-                                onClick = onEditPet,
+                                onClick = onOpenUpdatePetDialog,
                                 shape = RoundedCornerShape(16.dp),
                                 contentPadding = PaddingValues(horizontal = 16.dp),
                                 border = BorderStroke(
@@ -231,27 +247,27 @@ fun PetSummaryScreen(
                                 ) {
                                     PetDetailRow(
                                         "Species",
-                                        uiState.pet.species?.name ?: "Not specified."
+                                        uiState.pet.species.name
                                     )
 
                                     PetDetailRow(
                                         "Breed",
-                                        uiState.pet.breed ?: "Not specified."
+                                        uiState.pet.breed
                                     )
 
                                     PetDetailRow(
                                         "Gender",
-                                        uiState.pet.gender?.name ?: "Not specified."
+                                        uiState.pet.gender.name ?: "not specified"
                                     )
 
                                     PetDetailRow(
                                         "Date of Birth",
-                                        uiState.pet.dateOfBirth ?: "Not specified"
+                                        uiState.pet.dateOfBirth
                                     )
 
                                     PetDetailRow(
                                         "Weight",
-                                        uiState.pet.weight?.toString() ?: "Not specified."
+                                        uiState.pet.weight.toString()
                                     )
                                 }
                             }
@@ -281,7 +297,7 @@ fun PetSummaryScreen(
                             ) {
                                 Text(
                                     text = uiState.pet.notes
-                                        ?.takeIf { it.isNotBlank() }
+                                        .takeIf { it.isNotBlank() }
                                         ?: "No care notes have been added.",
                                     modifier = Modifier.padding(16.dp),
                                     style = MaterialTheme.typography.bodyMedium,
@@ -291,23 +307,6 @@ fun PetSummaryScreen(
                         }
                     }
                     item {
-                        Button(
-                            onClick = onAddAppointment,
-                            shape = RoundedCornerShape(16.dp),
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = MaterialTheme.colorScheme.outlineVariant
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                        ) {
-                            Text(
-                                text = "Add Appointment",
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
                         OutlinedButton(
                             onClick = onOpenDeletePetDialog,
                             shape = RoundedCornerShape(16.dp),
@@ -333,11 +332,27 @@ fun PetSummaryScreen(
                         onConfirmDeletePet
                     )
                 }
+                if(uiState.isUpdatePetDialogOpen){
+                    UpdatePetDialog(
+                        updatePetUiState,
+                        onNameChange = onPetNameChange,
+                        onSpeciesChange = onPetSpeciesChange,
+                        onBreedChange = onPetBreedChange,
+                        onGenderChange = onPetGenderChange,
+                        onDateOfBirthChange = onPetDobChange,
+                        onWeightChange = onPetWeightChange,
+                        onNotesChange = onPetNoteChange,
+                        onPhotoUrlChange = onPetPhotoUrlChange,
+                        onUpdateClick = onSavePetEdit,
+                        onBackClick = onClosePetDialog,
+                    )
+                }
             }
         )
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
 private fun PetSummaryScreenPreview() {
@@ -365,13 +380,37 @@ private fun PetSummaryScreenPreview() {
                 pet = pet,
                 isLoading = false
             ),
+            updatePetUiState = UpdatePetUiState(
+                isLoading = false,
+                customerId = pet.customerId,
+                name = pet.name,
+                species = pet.species,
+                breed = pet.breed,
+                gender = pet.gender,
+                dateOfBirth = pet.dateOfBirth,
+                chosenLocalDate = LocalDate.of(2022, 4, 15),
+                weight = "28.5",
+                notes = pet.notes,
+                photoUrl = pet.photoUrl,
+                error = "",
+                groomerToken = "preview-token"
+            ),
             snackbarHostState = snackbarHostState,
-            onAddAppointment = {},
-            onEditPet = {},
             onBackClick = {},
             onOpenDeletePetDialog = {},
             onDismissDeleteModal = {},
-            onConfirmDeletePet = {}
-        )
+            onConfirmDeletePet = {},
+            onOpenUpdatePetDialog = {},
+            onClosePetDialog = {},
+            onPetNameChange = {},
+            onPetSpeciesChange = {},
+            onPetBreedChange = {},
+            onPetNoteChange = {},
+            onPetWeightChange = {},
+            onPetDobChange = {},
+            onPetGenderChange = {},
+            onPetPhotoUrlChange = {},
+            onSavePetEdit = {},
+            )
     }
 }

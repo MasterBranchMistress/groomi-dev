@@ -32,7 +32,8 @@ data class PetUiState(
         photoUrl = ""
     ),
     val error: String? = "",
-    val isDeletePetDialogOpen: Boolean =  false
+    val isDeletePetDialogOpen: Boolean =  false,
+    val isUpdatePetDialogOpen: Boolean = false
 )
 
 @HiltViewModel
@@ -116,6 +117,21 @@ class PetViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 isDeletePetDialogOpen = false
+            )
+        }
+    }
+    fun openUpdateDialog(){
+        _uiState.update {
+            it.copy(
+                isUpdatePetDialogOpen = true
+            )
+        }
+    }
+
+    fun closeUpdateDialog(){
+        _uiState.update {
+            it.copy(
+                isUpdatePetDialogOpen = false
             )
         }
     }

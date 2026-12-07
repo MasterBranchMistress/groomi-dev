@@ -1,6 +1,8 @@
 package com.dev.groomi.shared.navigation
 
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -30,9 +32,11 @@ import com.dev.groomi.pets.navigation.AddPetRoute
 import com.dev.groomi.pets.navigation.AddPetSuccessRoute
 import com.dev.groomi.pets.navigation.DeletePetSuccessRoute
 import com.dev.groomi.pets.navigation.PetSummaryRoute
+import com.dev.groomi.pets.navigation.UpdatePetSuccessRoute
 import java.util.UUID
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
@@ -95,6 +99,9 @@ fun AppNavigation() {
         }
         composable(Screen.AddPetSuccess.route) {
             AddPetSuccessRoute(navController)
+        }
+        composable(Screen.UpdatePetSuccess.route) {
+            UpdatePetSuccessRoute(navController)
         }
         composable(Screen.Customers.route) {
             CustomerListRoute(navController)

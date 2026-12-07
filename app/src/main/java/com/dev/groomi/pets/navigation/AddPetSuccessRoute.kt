@@ -1,5 +1,7 @@
 package com.dev.groomi.pets.navigation
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,6 +15,7 @@ import com.dev.groomi.pets.viewmodel.AddPetViewModel
 import com.dev.groomi.shared.navigation.Screen
 import java.util.UUID
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AddPetSuccessRoute(
     navController: NavController,

@@ -9,13 +9,13 @@ data class ReadPetResponse(
     val id: UUID,
     val customerId: UUID,
     val name: String,
-    val species: PetSpecies?,
-    val breed: String?,
-    val gender: PetGender?,
-    val dateOfBirth: String?,
-    val weight: BigDecimal?,
-    val notes: String?,
-    val photoUrl: String?
+    val species: PetSpecies,
+    val breed: String,
+    val gender: PetGender,
+    val dateOfBirth: String,
+    val weight: BigDecimal,
+    val notes: String,
+    val photoUrl: String
 )
 //pet.getId(),
 //pet.getCustomerId(),
