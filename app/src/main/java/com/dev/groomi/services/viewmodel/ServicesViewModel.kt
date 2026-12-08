@@ -1,11 +1,12 @@
+
 package com.dev.groomi.services.viewmodel
 
 import android.util.Log
-import com.dev.groomi.services.repository.ServiceRepositoryInterface
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dev.groomi.services.dto.read.ReadAllServicesResponse
 import com.dev.groomi.services.dto.read.ReadServiceResponse
+import com.dev.groomi.services.repository.ServiceRepositoryInterface
+import com.dev.groomi.services.repository.DeleteServiceResult
 import com.dev.groomi.services.repository.ReadAllServicesResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,9 +19,18 @@ import javax.inject.Inject
 
 data class ServicesUiState(
     val isLoading: Boolean = false,
-    val services: List<ReadServiceResponse> =  emptyList(),
+    val services: List<ReadServiceResponse> = emptyList(),
     val error: String = ""
 )
+
+data class ServiceUiState(
+    val isLoading: Boolean = false,
+    val service: ReadServiceResponse? = null,
+    val error: String = "",
+    val confirmDeleteServiceDialogIsOpen: Boolean = false,
+    val addServiceDialogIsOpen: Boolean =  false
+)
+
 
 @HiltViewModel
 class ServicesViewModel @Inject constructor(
@@ -28,17 +38,25 @@ class ServicesViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ServicesUiState())
+    private val _addServiceUiState = MutableStateFlow(AddServiceUiState())
     val uiState: StateFlow<ServicesUiState> = _uiState.asStateFlow()
+    val addServiceUiState: StateFlow<AddServiceUiState> = _addServiceUiState.asStateFlow()
+
+    private val _serviceUiState = MutableStateFlow(ServiceUiState())
+    val serviceUiState: StateFlow<ServiceUiState> =
+        _serviceUiState.asStateFlow()
 
     fun readAllServices(businessId: UUID) {
-        Log.d( "DashboardViewModel", "Business ID received: $businessId" )
+        Log.d("ServicesViewModel", "Business ID: $businessId")
+
         viewModelScope.launch {
             _uiState.update {
                 it.copy(isLoading = true, error = "")
             }
+
             when (val result = repository.readAllServices(businessId)) {
+
                 is ReadAllServicesResult.Success -> {
-                    Log.d( "DashboardViewModel", "Services received: ${result.data.data.services}" )
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -59,5 +77,86 @@ class ServicesViewModel @Inject constructor(
             }
         }
     }
-}
 
+    fun deleteService(
+        serviceId: UUID,
+        onSuccess: () -> Unit,
+        onFailure: () -> Unit
+    ) {
+        viewModelScope.launch {
+
+            _uiState.update {
+                it.copy(isLoading = true, error = "")
+            }
+
+            when (val result = repository.deleteService(serviceId)) {
+
+                is DeleteServiceResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = ""
+                        )
+                    }
+
+                    closeDeleteDialog()
+                    onSuccess()
+                }
+
+                is DeleteServiceResult.Failure -> {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = result.error
+                        )
+                    }
+
+                    onFailure()
+                }
+            }
+        }
+    }
+
+    fun openDeleteDialog(serviceId: UUID) {
+        val selectedService = _uiState.value.services
+            .find { it.serviceId == serviceId }
+
+        _serviceUiState.update {
+            it.copy(
+                service = selectedService,
+                confirmDeleteServiceDialogIsOpen = true,
+                error = ""
+            )
+        }
+    }
+
+    fun closeDeleteDialog() {
+        _serviceUiState.update {
+            it.copy(
+                confirmDeleteServiceDialogIsOpen = false,
+                service = null
+            )
+        }
+    }
+
+    fun openAddServiceDialog() {
+        _serviceUiState.update {
+            it.copy(
+                addServiceDialogIsOpen = true,
+                error = ""
+            )
+        }
+    }
+    fun closeAddServiceDialog() {
+        _serviceUiState.update {
+            it.copy(
+                addServiceDialogIsOpen = false,
+                error = ""
+            )
+        }
+    }
+
+
+
+
+}

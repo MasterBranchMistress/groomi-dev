@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.services.dto.read.ReadServiceResponse
+import com.dev.groomi.services.ui.modals.ConfirmDeleteServiceDialog
 import com.dev.groomi.services.viewmodel.ServiceUiState
 import com.dev.groomi.services.viewmodel.ServicesUiState
 import java.util.UUID
@@ -18,15 +19,16 @@ import java.util.UUID
 
 @Composable
 fun ServiceListItem(
+    uiState: ServiceUiState = ServiceUiState(),
     service: ReadServiceResponse,
     onEdit: (UUID) -> Unit,
-    onDelete: (UUID) -> Unit,
-    modifier: Modifier = Modifier
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -115,7 +117,7 @@ fun ServiceListItem(
                     },
                     onClick = {
                         menuExpanded = false
-                        onDelete(service.serviceId)
+                        onDelete()
                     }
                 )
             }

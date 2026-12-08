@@ -1,4 +1,3 @@
-
 package com.dev.groomi.services.ui
 
 import androidx.compose.foundation.layout.*
@@ -15,34 +14,54 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.services.ui.components.ServiceListItem
+import com.dev.groomi.services.ui.modals.AddServiceDialog
+import com.dev.groomi.services.ui.modals.ConfirmDeleteServiceDialog
+import com.dev.groomi.services.viewmodel.AddServiceUiState
+import com.dev.groomi.services.viewmodel.ServiceUiState
 import com.dev.groomi.services.viewmodel.ServicesUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
+import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.shared.ui.components.search.GroomiSearchBar
+import java.math.BigDecimal
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ServicesScreen(
-    services: ServicesUiState,
+    addServiceUiState: AddServiceUiState,
+    servicesUiState: ServicesUiState,
+    serviceUiState: ServiceUiState,
     onBack: () -> Unit,
     onEditService: (UUID) -> Unit,
-    onDeleteService: (UUID) -> Unit,
+    onOpenDeleteDialog: (UUID) -> Unit,
     onAddService: () -> Unit,
-    modifier: Modifier = Modifier
+    onDismissDeleteDialog: () -> Unit,
+    onDeleteService: (UUID) -> Unit,
+    onDismissCreateServiceDialog: () -> Unit,
+    onCreateService:() -> Unit,
+    onServiceNameChange: (String) -> Unit,
+    onServiceDescriptionChange: (String) -> Unit,
+    onServicePriceChange: (String) -> Unit,
+    onServiceDurationChange: (String) -> Unit,
+    onServiceIsActiveChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState
 ) {
     var searchQuery by rememberSaveable {
         mutableStateOf("")
     }
 
-    val filteredServices = services.services.filter { service ->
+    val filteredServices = servicesUiState.services.filter { service ->
         val searchText = searchQuery.trim()
 
         service.name.contains(searchText, ignoreCase = true) ||
                 service.description.contains(searchText, ignoreCase = true)
     }
-
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = {
+            GroomiSnackbarHost(hostState = snackbarHostState)
+        },
         topBar = {
             TopAppBar(
                 title = {
@@ -60,7 +79,7 @@ fun ServicesScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onAddService,
+                onClick = onAddService, //open dialog
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
@@ -90,7 +109,7 @@ fun ServicesScreen(
                 modifier = Modifier.fillMaxSize()
             ) {
                 when {
-                    services.isLoading -> {
+                    servicesUiState.isLoading -> {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
@@ -99,9 +118,9 @@ fun ServicesScreen(
                         }
                     }
 
-                    services.error.isNotEmpty() -> {
+                    servicesUiState.error.isNotEmpty() -> {
                         Text(
-                            text = services.error,
+                            text = servicesUiState.error,
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.padding(16.dp)
                         )
@@ -147,13 +166,37 @@ fun ServicesScreen(
                                 ServiceListItem(
                                     service = service,
                                     onEdit = onEditService,
-                                    onDelete = onDeleteService
+                                    onDelete = {onOpenDeleteDialog(service.serviceId)},
+                                    onDismiss = {},
                                 )
                             }
                         }
                     }
                 }
             }
+        }
+        if (serviceUiState.confirmDeleteServiceDialogIsOpen) {
+            ConfirmDeleteServiceDialog(
+                service = serviceUiState,
+                onDismiss = onDismissDeleteDialog,
+                onConfirmDelete = {
+                    serviceUiState.service?.serviceId?.let { serviceId ->
+                        onDeleteService(serviceId)
+                    }
+                }
+            )
+        }
+        if (serviceUiState.addServiceDialogIsOpen) {
+            AddServiceDialog(
+                uiState = addServiceUiState,
+                onDismiss = onDismissCreateServiceDialog,
+                onSaveService = onCreateService,
+                onServiceNameChange = onServiceNameChange,
+                onServiceDescriptionChange = onServiceDescriptionChange,
+                onServiceDurationChange = onServiceDurationChange,
+                onServicePriceChange = onServicePriceChange,
+                onServiceIsActiveChange = onServiceIsActiveChange
+            )
         }
     }
 }
