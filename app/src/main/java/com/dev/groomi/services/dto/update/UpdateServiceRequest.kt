@@ -8,6 +8,7 @@ data class UpdateServiceRequest(
     val description: String,
     val price: String,
     val duration: String,
+    val isActive: Boolean,
     val groomerToken: String
     )
 

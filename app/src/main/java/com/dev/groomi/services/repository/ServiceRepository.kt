@@ -88,7 +88,7 @@ class ServiceRepository @Inject constructor(
         isActive: Boolean
     ): UpdateServiceResult {
         return try {
-            val response =  api.updateService(UpdateServiceRequest(serviceId, name, description, price, duration, tokenManager.getToken().toString()))
+            val response =  api.updateService(UpdateServiceRequest(serviceId, name, description, price, duration, isActive,tokenManager.getToken().toString()))
             UpdateServiceResult.Success(response)
         } catch (error: HttpException){
             UpdateServiceResult.Failure(parseErrorMessage(error))

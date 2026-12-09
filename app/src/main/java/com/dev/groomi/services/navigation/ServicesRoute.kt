@@ -40,7 +40,9 @@ fun ServicesRoute(
         servicesUiState = uiState,
         serviceUiState = serviceUiState,
         onEditService = { serviceId ->
-            viewModel.openUpdateServiceDialog(serviceId)
+            viewModel.openUpdateServiceDialog(serviceId)?.let { service ->
+                updateServiceViewModel.initialize(service)
+            }
         },
         onBack = {
             navController.popBackStack()
@@ -124,6 +126,7 @@ fun ServicesRoute(
         onEditServiceNameChange = updateServiceViewModel::onServiceNameChange,
         onEditServiceDurationChange = updateServiceViewModel::onServiceDurationChange,
         onEditServiceDescriptionChange = updateServiceViewModel::onServiceDescriptionChange,
-        onEditServicePriceChange = updateServiceViewModel::onServicePriceChange
+        onEditServicePriceChange = updateServiceViewModel::onServicePriceChange,
+        onEditServiceIsActiveChange =  updateServiceViewModel::onServiceIsActiveChange
     )
 }

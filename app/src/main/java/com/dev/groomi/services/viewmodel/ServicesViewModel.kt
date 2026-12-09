@@ -159,10 +159,10 @@ class ServicesViewModel @Inject constructor(
         }
     }
 
-    fun openUpdateServiceDialog(serviceId: UUID) {
+    fun openUpdateServiceDialog(serviceId: UUID): ReadServiceResponse? {
         val selectedService = _uiState.value.services
             .find { it.serviceId == serviceId }
-            ?: return
+            ?: return null
 
         _serviceUiState.update {
             it.copy(
@@ -171,17 +171,7 @@ class ServicesViewModel @Inject constructor(
                 error = ""
             )
         }
-
-        _updateServiceUiState.update {
-            it.copy(
-                serviceId = serviceId,
-                name = serviceUiState.value.service?.name ?: "Not Specified",
-                description = serviceUiState.value.service?.description ?:"Not Specified",
-                price = serviceUiState.value.service?.price.toString(),
-                duration = serviceUiState.value.service?.duration.toString(),
-                isActive = serviceUiState.value.service?.isActive ?: false
-            )
-        }
+        return selectedService
     }
 
     fun closeUpdateServiceDialog() {

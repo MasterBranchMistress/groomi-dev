@@ -1,7 +1,9 @@
 package com.dev.groomi.services.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dev.groomi.services.dto.read.ReadServiceResponse
 import com.dev.groomi.services.repository.ServiceRepositoryInterface
 import com.dev.groomi.services.repository.UpdateServiceResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -86,6 +88,20 @@ class UpdateServiceViewModel @Inject constructor(
         }
     }
 
+    fun initialize(service: ReadServiceResponse){
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    serviceId = service.serviceId,
+                    name = service.name,
+                    description = service.description,
+                    price = service.price.toString(),
+                    duration = service.duration.toString(),
+                    isActive = service.isActive
+                )
+            }
+        }
+    }
     fun updateService(serviceId: UUID, onSuccess: () -> Unit, onFailure: () -> Unit) {
         viewModelScope.launch {
             _uiState.update {
@@ -110,6 +126,7 @@ class UpdateServiceViewModel @Inject constructor(
                 }
 
                 is UpdateServiceResult.Failure -> {
+                    Log.d("GROOMI_SAVE_RESULT: ", result.error)
                     _uiState.update {
                         it.copy(
                             isLoading = false,

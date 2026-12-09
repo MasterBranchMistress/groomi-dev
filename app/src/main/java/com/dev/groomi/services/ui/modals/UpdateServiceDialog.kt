@@ -35,15 +35,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.dev.groomi.services.dto.read.ReadServiceResponse
 import com.dev.groomi.services.viewmodel.ServiceUiState
+import com.dev.groomi.services.viewmodel.UpdateServiceUiState
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import java.math.BigDecimal
 import java.util.UUID
 
 @Composable
 fun UpdateServiceDialog(
-    uiState: ServiceUiState,
+    uiState: UpdateServiceUiState,
     onDismiss: () -> Unit,
-    onUpdateService: () -> Unit,
+    onUpdateService: (UUID) -> Unit,
     onServiceNameChange: (String) -> Unit,
     onServiceDescriptionChange: (String) -> Unit,
     onServiceDurationChange: (String) -> Unit,
@@ -113,7 +114,7 @@ fun UpdateServiceDialog(
                     }
 
                     OutlinedTextField(
-                        value = uiState.service?.name ?: "Not Specified",
+                        value = uiState.name ?: "Not Specified",
                         onValueChange = onServiceNameChange,
                         label = { Text("Service Name") },
                         placeholder = { Text("e.g. Full Groom") },
@@ -122,7 +123,7 @@ fun UpdateServiceDialog(
                     )
 
                     OutlinedTextField(
-                        value = uiState.service?.description ?: "Not Specified.",
+                        value = uiState.description ?: "Not Specified.",
                         onValueChange = onServiceDescriptionChange,
                         label = { Text("Description") },
                         placeholder = {
@@ -134,7 +135,7 @@ fun UpdateServiceDialog(
                     )
 
                     OutlinedTextField(
-                        value = uiState.service?.price.toString(),
+                        value = uiState.price,
                         onValueChange = onServicePriceChange,
                         label = { Text("Price") },
                         placeholder = { Text("20.00") },
@@ -147,7 +148,7 @@ fun UpdateServiceDialog(
                     )
 
                     OutlinedTextField(
-                        value = uiState.service?.duration.toString(),
+                        value = uiState.duration,
                         onValueChange = onServiceDurationChange,
                         label = { Text("Duration") },
                         placeholder = { Text("60") },
@@ -176,7 +177,7 @@ fun UpdateServiceDialog(
                             )
 
                             Text(
-                                text = if (uiState.service?.isActive ?: false) {
+                                text = if (uiState.isActive ?: false) {
                                     "Customers can book this service."
                                 } else {
                                     "This service is currently unavailable."
@@ -187,7 +188,7 @@ fun UpdateServiceDialog(
                         }
 
                         Switch(
-                            checked = uiState.service?.isActive ?: false,
+                            checked = uiState.isActive ?: false,
                             onCheckedChange = onServiceIsActiveChange
                         )
                     }
@@ -197,11 +198,8 @@ fun UpdateServiceDialog(
 
                 // Bottom action
                 Button(
-                    enabled = !uiState.isLoading &&
-                            uiState.service?.name?.isNotBlank() == true && uiState.service.price
-                        .let { it >= BigDecimal.ZERO } && uiState.service.duration
-                        .let { it > 0 },
-                    onClick = onUpdateService,
+                    enabled = !uiState.isLoading,
+                    onClick = { uiState.serviceId?.let { onUpdateService(it) } },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp, vertical = 16.dp)
@@ -226,19 +224,15 @@ fun UpdateServiceDialog(
 private fun UpdateServiceDialogPreview() {
     SemestaNewsAppTheme(darkTheme = false) {
         UpdateServiceDialog(
-            uiState = ServiceUiState(
+            uiState = UpdateServiceUiState(
                 isLoading = false,
-                service = ReadServiceResponse(
-                    serviceId = UUID.randomUUID(),
-                    name = "Test Service",
-                    description = "Testing Description",
-                    price = 10.toBigDecimal(),
-                    duration = 20,
-                    isActive = true,
-                    createdAt = "",
-                    updatedAt = ""
-                )
-            ),
+                serviceId = UUID.randomUUID(),
+                name = "Test Service",
+                description = "Testing Description",
+                price = "10",
+                duration = "20",
+                isActive = true,
+                ),
             onDismiss = {},
             onUpdateService = {},
             onServiceNameChange = {},

@@ -56,6 +56,8 @@ fun ServicesScreen(
     onEditServiceDurationChange: (String) -> Unit,
     onEditServiceDescriptionChange: (String) -> Unit,
     onEditServicePriceChange: (String) -> Unit,
+    onEditServiceIsActiveChange: (Boolean) -> Unit
+
 ) {
     var searchQuery by rememberSaveable {
         mutableStateOf("")
@@ -210,7 +212,7 @@ fun ServicesScreen(
         }
         if (serviceUiState.updateServiceDialogIsOpen) {
             UpdateServiceDialog(
-                uiState = serviceUiState,
+                uiState = updateServiceUiState,
                 onDismiss = onDismissUpdateServiceDialog,
                 onUpdateService = {
                     updateServiceUiState.serviceId?.let { serviceId ->
@@ -221,7 +223,7 @@ fun ServicesScreen(
                 onServiceDescriptionChange = onEditServiceDescriptionChange,
                 onServiceDurationChange = onEditServiceDurationChange,
                 onServicePriceChange = onEditServicePriceChange,
-                onServiceIsActiveChange = onServiceIsActiveChange
+                onServiceIsActiveChange = onEditServiceIsActiveChange
             )
         }
     }
