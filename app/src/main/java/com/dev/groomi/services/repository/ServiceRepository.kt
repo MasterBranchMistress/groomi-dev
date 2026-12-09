@@ -5,6 +5,7 @@ import com.dev.groomi.services.dto.create.CreateServiceRequest
 import com.dev.groomi.services.dto.delete.DeleteServiceRequest
 import com.dev.groomi.services.dto.read.ReadAllServicesRequest
 import com.dev.groomi.services.dto.read.ReadServiceRequest
+import com.dev.groomi.services.dto.update.UpdateServiceRequest
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
 import retrofit2.HttpException
@@ -75,6 +76,24 @@ class ServiceRepository @Inject constructor(
             CreateServiceResult.Failure(parseErrorMessage(error))
         } catch(error: IOException){
             CreateServiceResult.Failure("Network unavailable. Please try again")
+        }
+    }
+
+    override suspend fun updateService(
+        serviceId: UUID,
+        name: String,
+        description: String,
+        price: String,
+        duration: String,
+        isActive: Boolean
+    ): UpdateServiceResult {
+        return try {
+            val response =  api.updateService(UpdateServiceRequest(serviceId, name, description, price, duration, tokenManager.getToken().toString()))
+            UpdateServiceResult.Success(response)
+        } catch (error: HttpException){
+            UpdateServiceResult.Failure(parseErrorMessage(error))
+        } catch(error: IOException){
+            UpdateServiceResult.Failure("Network unavailable. Please try again.")
         }
     }
 

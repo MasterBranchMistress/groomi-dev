@@ -4,6 +4,7 @@ import com.dev.groomi.services.dto.create.CreateServiceResponse
 import com.dev.groomi.services.dto.delete.DeleteServiceResponse
 import com.dev.groomi.services.dto.read.ReadAllServicesResponse
 import com.dev.groomi.services.dto.read.ReadServiceResponse
+import com.dev.groomi.services.dto.update.UpdateServiceResponse
 import com.dev.groomi.shared.network.ApiResponse
 import java.math.BigDecimal
 import java.util.UUID
@@ -38,6 +39,16 @@ sealed interface ReadServiceResult {
     ): ReadServiceResult
 }
 
+sealed interface UpdateServiceResult{
+    data class Success(
+        val data: ApiResponse<UpdateServiceResponse>
+    ): UpdateServiceResult
+
+    data class Failure(
+        val error:  String
+    ): UpdateServiceResult
+}
+
 sealed interface CreateServiceResult {
     data class Success(
         val data: ApiResponse<CreateServiceResponse>
@@ -62,5 +73,16 @@ interface ServiceRepositoryInterface {
         duration: String,
         isActive: Boolean
     ): CreateServiceResult
+
+    suspend fun updateService(
+        serviceId: UUID,
+        name: String,
+        description: String,
+        price: String,
+        duration: String,
+        isActive: Boolean
+    ): UpdateServiceResult
+
+
 }
 

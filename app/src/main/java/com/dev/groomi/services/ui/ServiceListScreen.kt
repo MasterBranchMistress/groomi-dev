@@ -1,5 +1,6 @@
 package com.dev.groomi.services.ui
 
+import android.app.Service
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,9 +17,11 @@ import androidx.compose.ui.unit.dp
 import com.dev.groomi.services.ui.components.ServiceListItem
 import com.dev.groomi.services.ui.modals.AddServiceDialog
 import com.dev.groomi.services.ui.modals.ConfirmDeleteServiceDialog
+import com.dev.groomi.services.ui.modals.UpdateServiceDialog
 import com.dev.groomi.services.viewmodel.AddServiceUiState
 import com.dev.groomi.services.viewmodel.ServiceUiState
 import com.dev.groomi.services.viewmodel.ServicesUiState
+import com.dev.groomi.services.viewmodel.UpdateServiceUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.shared.ui.components.search.GroomiSearchBar
@@ -31,8 +34,9 @@ fun ServicesScreen(
     addServiceUiState: AddServiceUiState,
     servicesUiState: ServicesUiState,
     serviceUiState: ServiceUiState,
+    updateServiceUiState: UpdateServiceUiState,
     onBack: () -> Unit,
-    onEditService: (UUID) -> Unit,
+    onEditService: (UUID) -> Unit, //open edit dialog
     onOpenDeleteDialog: (UUID) -> Unit,
     onAddService: () -> Unit,
     onDismissDeleteDialog: () -> Unit,
@@ -45,7 +49,13 @@ fun ServicesScreen(
     onServiceDurationChange: (String) -> Unit,
     onServiceIsActiveChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    snackbarHostState: SnackbarHostState
+    snackbarHostState: SnackbarHostState,
+    onDismissUpdateServiceDialog: () -> Unit,
+    onSaveEditService: (UUID) -> Unit,
+    onEditServiceNameChange: (String) -> Unit,
+    onEditServiceDurationChange: (String) -> Unit,
+    onEditServiceDescriptionChange: (String) -> Unit,
+    onEditServicePriceChange: (String) -> Unit,
 ) {
     var searchQuery by rememberSaveable {
         mutableStateOf("")
@@ -165,7 +175,7 @@ fun ServicesScreen(
                             ) { service ->
                                 ServiceListItem(
                                     service = service,
-                                    onEdit = onEditService,
+                                    onEdit = {onEditService(service.serviceId)},
                                     onDelete = {onOpenDeleteDialog(service.serviceId)},
                                     onDismiss = {},
                                 )
@@ -195,6 +205,22 @@ fun ServicesScreen(
                 onServiceDescriptionChange = onServiceDescriptionChange,
                 onServiceDurationChange = onServiceDurationChange,
                 onServicePriceChange = onServicePriceChange,
+                onServiceIsActiveChange = onServiceIsActiveChange
+            )
+        }
+        if (serviceUiState.updateServiceDialogIsOpen) {
+            UpdateServiceDialog(
+                uiState = serviceUiState,
+                onDismiss = onDismissUpdateServiceDialog,
+                onUpdateService = {
+                    updateServiceUiState.serviceId?.let { serviceId ->
+                        onSaveEditService(serviceId)
+                    }
+                },
+                onServiceNameChange = onEditServiceNameChange,
+                onServiceDescriptionChange = onEditServiceDescriptionChange,
+                onServiceDurationChange = onEditServiceDurationChange,
+                onServicePriceChange = onEditServicePriceChange,
                 onServiceIsActiveChange = onServiceIsActiveChange
             )
         }

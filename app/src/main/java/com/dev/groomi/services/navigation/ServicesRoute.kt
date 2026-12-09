@@ -11,6 +11,7 @@ import com.dev.groomi.services.ui.ServicesScreen
 import com.dev.groomi.services.viewmodel.AddServiceUiState
 import com.dev.groomi.services.viewmodel.AddServiceViewModel
 import com.dev.groomi.services.viewmodel.ServicesViewModel
+import com.dev.groomi.services.viewmodel.UpdateServiceViewModel
 import com.dev.groomi.shared.navigation.Screen
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -22,9 +23,11 @@ fun ServicesRoute(
 ) {
     val viewModel: ServicesViewModel = hiltViewModel()
     val addServiceViewModel: AddServiceViewModel =  hiltViewModel()
+    val updateServiceViewModel: UpdateServiceViewModel =  hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val serviceUiState by viewModel.serviceUiState.collectAsStateWithLifecycle()
     val addServiceUiState by addServiceViewModel.uiState.collectAsStateWithLifecycle()
+    val updateServiceUiState by updateServiceViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(businessId) {
         viewModel.readAllServices(businessId)
@@ -37,7 +40,7 @@ fun ServicesRoute(
         servicesUiState = uiState,
         serviceUiState = serviceUiState,
         onEditService = { serviceId ->
-            // TODO: Navigate to edit service
+            viewModel.openUpdateServiceDialog(serviceId)
         },
         onBack = {
             navController.popBackStack()
@@ -78,25 +81,49 @@ fun ServicesRoute(
         modifier = Modifier,
         snackbarHostState = snackbarHostState,
         addServiceUiState = addServiceUiState,
-        onDismissCreateServiceDialog = {viewModel.closeAddServiceDialog()},
-        onCreateService = {addServiceViewModel.createService(businessId, onSuccess = {
-            viewModel.closeAddServiceDialog()
-            addServiceViewModel.resetForm()
-            viewModel.readAllServices(businessId)
-            scope.launch {
-                snackbarHostState.showSnackbar("Service added successfully")
-            }
-        },
-            onFailure = {
-                scope.launch {
-                    snackbarHostState.showSnackbar("Unable to add this service.")
+        onDismissCreateServiceDialog = { viewModel.closeAddServiceDialog() },
+        onCreateService = {
+            addServiceViewModel.createService(
+                businessId, onSuccess = {
+                    viewModel.closeAddServiceDialog()
+                    addServiceViewModel.resetForm()
+                    viewModel.readAllServices(businessId)
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Service added successfully")
+                    }
+                },
+                onFailure = {
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Unable to add this service.")
+                    }
                 }
-            }
-        )},
+            )
+        },
         onServiceNameChange = addServiceViewModel::onServiceNameChange,
         onServiceDescriptionChange = addServiceViewModel::onServiceDescriptionChange,
         onServicePriceChange = addServiceViewModel::onServicePriceChange,
         onServiceDurationChange = addServiceViewModel::onServiceDurationChange,
-        onServiceIsActiveChange = addServiceViewModel::onServiceIsActiveChange
+        onServiceIsActiveChange = addServiceViewModel::onServiceIsActiveChange,
+        updateServiceUiState = updateServiceUiState,
+        onDismissUpdateServiceDialog = viewModel::closeUpdateServiceDialog,
+        onSaveEditService = {serviceId ->
+            updateServiceViewModel.updateService(serviceId, onSuccess = {
+                viewModel.readAllServices(businessId)
+                viewModel.closeUpdateServiceDialog()
+                scope.launch {
+                    snackbarHostState.showSnackbar(
+                        "Updated Service Successfully."
+                    )
+                }
+            }, onFailure = {
+                scope.launch {
+                    snackbarHostState.showSnackbar("Unable to Update this Service")
+                }
+            })
+        },
+        onEditServiceNameChange = updateServiceViewModel::onServiceNameChange,
+        onEditServiceDurationChange = updateServiceViewModel::onServiceDurationChange,
+        onEditServiceDescriptionChange = updateServiceViewModel::onServiceDescriptionChange,
+        onEditServicePriceChange = updateServiceViewModel::onServicePriceChange
     )
 }

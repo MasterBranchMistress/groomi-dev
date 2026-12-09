@@ -2,6 +2,7 @@
 package com.dev.groomi.services.viewmodel
 
 import android.util.Log
+import androidx.compose.runtime.State
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dev.groomi.services.dto.read.ReadServiceResponse
@@ -28,7 +29,8 @@ data class ServiceUiState(
     val service: ReadServiceResponse? = null,
     val error: String = "",
     val confirmDeleteServiceDialogIsOpen: Boolean = false,
-    val addServiceDialogIsOpen: Boolean =  false
+    val addServiceDialogIsOpen: Boolean =  false,
+    val updateServiceDialogIsOpen: Boolean =  false,
 )
 
 
@@ -37,6 +39,8 @@ class ServicesViewModel @Inject constructor(
     private val repository: ServiceRepositoryInterface
 ) : ViewModel() {
 
+    private val _updateServiceUiState = MutableStateFlow(UpdateServiceUiState())
+    val updateServiceUiState: StateFlow<UpdateServiceUiState> = _updateServiceUiState.asStateFlow()
     private val _uiState = MutableStateFlow(ServicesUiState())
     private val _addServiceUiState = MutableStateFlow(AddServiceUiState())
     val uiState: StateFlow<ServicesUiState> = _uiState.asStateFlow()
@@ -45,7 +49,6 @@ class ServicesViewModel @Inject constructor(
     private val _serviceUiState = MutableStateFlow(ServiceUiState())
     val serviceUiState: StateFlow<ServiceUiState> =
         _serviceUiState.asStateFlow()
-
     fun readAllServices(businessId: UUID) {
         Log.d("ServicesViewModel", "Business ID: $businessId")
 
@@ -155,6 +158,44 @@ class ServicesViewModel @Inject constructor(
             )
         }
     }
+
+    fun openUpdateServiceDialog(serviceId: UUID) {
+        val selectedService = _uiState.value.services
+            .find { it.serviceId == serviceId }
+            ?: return
+
+        _serviceUiState.update {
+            it.copy(
+                service = selectedService,
+                updateServiceDialogIsOpen = true,
+                error = ""
+            )
+        }
+
+        _updateServiceUiState.update {
+            it.copy(
+                serviceId = serviceId,
+                name = serviceUiState.value.service?.name ?: "Not Specified",
+                description = serviceUiState.value.service?.description ?:"Not Specified",
+                price = serviceUiState.value.service?.price.toString(),
+                duration = serviceUiState.value.service?.duration.toString(),
+                isActive = serviceUiState.value.service?.isActive ?: false
+            )
+        }
+    }
+
+    fun closeUpdateServiceDialog() {
+        _serviceUiState.update {
+            it.copy(
+                updateServiceDialogIsOpen = false,
+                error = ""
+            )
+        }
+    }
+
+
+
+
 
 
 
