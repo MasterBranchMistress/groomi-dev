@@ -2,7 +2,6 @@ package com.dev.groomi.appointment.ui.modals
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +34,12 @@ import androidx.compose.ui.window.DialogProperties
 import com.dev.groomi.appointment.ui.components.AppointmentMultiSelectionField
 import com.dev.groomi.appointment.ui.components.AppointmentSelectionField
 import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
+import com.dev.groomi.appointment.ui.components.DropdownOption
+import com.dev.groomi.appointment.ui.components.dropdown_dto.CustomerDropdownOption
+import com.dev.groomi.appointment.ui.components.dropdown_dto.GroomerDropdownOption
+import com.dev.groomi.appointment.ui.components.dropdown_dto.PetDropdownOption
+import com.dev.groomi.appointment.ui.components.dropdown_dto.ServiceDropdownOption
+import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
 import com.dev.groomi.shared.ui.components.datepickers.GroomiDatePicker
 import com.dev.groomi.shared.ui.components.timepicker.GroomiTimePicker
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
@@ -44,18 +50,17 @@ import java.util.UUID
 @Composable
 fun CreateAppointmentDialog(
     uiState: CreateAppointmentUiState,
-    customerOptions: List<Pair<UUID, String>>,
-    petOptions: List<Pair<UUID, String>>,
-    groomerOptions: List<Pair<UUID, String>>,
+    customerOptions: List<CustomerDropdownOption>,
+    petOptions: List<PetDropdownOption>,
+    groomerOptions: List<GroomerDropdownOption>,
     onDismiss: () -> Unit,
     onCreateAppointment: () -> Unit,
     onCustomerSelected: (UUID) -> Unit,
     onPetSelected: (UUID) -> Unit,
-    onServiceSelected: (List<UUID>) -> Unit,
+    onServiceSelected: (List<ServiceDropdownOption>) -> Unit,
     onGroomerSelected: (UUID?) -> Unit,
     onAppointmentDateChange: (LocalDate) -> Unit,
     onAppointmentTimeChange: (String) -> Unit,
-    onEndDateChange: (String) -> Unit,
     onNotesChange: (String) -> Unit,
     serviceOptions: List<AppointmentServiceOption>
 ) {
@@ -122,7 +127,12 @@ fun CreateAppointmentDialog(
                     AppointmentSelectionField(
                         label = "Customer",
                         placeholder = "Select a customer",
-                        options = customerOptions,
+                        options = customerOptions.map { customer ->
+                            DropdownOption(
+                                id = customer.id,
+                                name = customer.name
+                            )
+                        },
                         selectedId = uiState.customerId,
                         onSelected = onCustomerSelected
                     )
@@ -130,10 +140,15 @@ fun CreateAppointmentDialog(
                     AppointmentSelectionField(
                         label = "Pet",
                         placeholder = "Select a pet",
-                        options = petOptions,
+                        options = petOptions.map { pet ->
+                            DropdownOption(
+                                id = pet.id,
+                                name = pet.name
+                            )
+                        },
                         selectedId = uiState.petId,
                         onSelected = onPetSelected,
-                        enabled = uiState.customerId != null
+                        enabled = true
                     )
 
                     Spacer(modifier = Modifier.height(4.dp))
@@ -156,7 +171,14 @@ fun CreateAppointmentDialog(
                     AppointmentMultiSelectionField(
                         label = "Services",
                         placeholder = "Select services",
-                        options = serviceOptions,
+                        options = serviceOptions.map {
+                            service ->
+                            AppointmentServiceOption(
+                                serviceId =service.serviceId,
+                                name =service.name,
+                                durationMinutes = service.durationMinutes
+                            )
+                        },
                         selectedIds = uiState.serviceIds,
                         onSelected = onServiceSelected
                     )
@@ -181,7 +203,10 @@ fun CreateAppointmentDialog(
                     AppointmentSelectionField(
                         label = "Assigned Groomer",
                         placeholder = "Unassigned",
-                        options = groomerOptions,
+                        options = groomerOptions.map {
+                            groomer ->
+                            DropdownOption(groomer.id, groomer.name)
+                        },
                         selectedId = uiState.assignedGroomerId,
                         onSelected = onGroomerSelected,
                         allowNone = true
@@ -212,9 +237,10 @@ fun CreateAppointmentDialog(
                         )
 
                         GroomiDatePicker(
-                            value = uiState.appointmentDate,
+                            value = uiState.appointmentDate.toString(),
                             onDateSelected = onAppointmentDateChange,
-                            label = "Appointment Start Date"
+                            label = "Appointment Start Date",
+                            allowFuture = true
                         )
 
                         Text(
@@ -222,7 +248,10 @@ fun CreateAppointmentDialog(
                             style = MaterialTheme.typography.titleSmall
                         )
 
-                        GroomiTimePicker()
+                        GroomiTimePicker(
+                            value = uiState.appointmentTime,
+                            onValueChange = onAppointmentTimeChange
+                        )
 
                         Column(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -282,21 +311,17 @@ fun CreateAppointmentDialog(
                 // Bottom action
                 Button(
                     enabled = !uiState.isLoading &&
-                            uiState.businessId != null &&
-                            uiState.customerId != null &&
-                            uiState.petId != null &&
                             uiState.serviceIds?.isNotEmpty() == true &&
-                            uiState.appointmentDate.isNotBlank() &&
+                            uiState.appointmentDate.toString().isNotBlank() &&
                             uiState.endDate.isNotBlank(),
                     onClick = onCreateAppointment,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp, vertical = 16.dp)
                 ) {
-                    Text(
-                        if (uiState.isLoading) "Creating Appointment..."
-                        else "Create Appointment"
-                    )
+                    if (uiState.isLoading) CircularProgressIndicator()
+                    else Text("Create Appointment")
+
                 }
             }
         }
@@ -321,7 +346,6 @@ private fun CreateAppointmentDialogPreview() {
             onServiceSelected = {},
             onGroomerSelected = {},
             onAppointmentTimeChange = {},
-            onEndDateChange = {},
             onNotesChange = {},
             onAppointmentDateChange = {}
         )

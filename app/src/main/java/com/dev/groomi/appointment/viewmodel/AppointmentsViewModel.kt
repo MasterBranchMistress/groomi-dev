@@ -4,8 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.util.Log
 import com.dev.groomi.appointment.dto.read.ReadAppointmentResponse
+import com.dev.groomi.appointment.repository.AppointmentRepository
 import com.dev.groomi.appointment.repository.AppointmentRepositoryInterface
 import com.dev.groomi.appointment.repository.ReadAllAppointmentsResult
+import com.dev.groomi.customers.repository.OwnerRepository
+import com.dev.groomi.dashboard.repository.DashboardRepository
+import com.dev.groomi.pets.repository.PetRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,12 +24,13 @@ data class AppointmentsUiState(
     val assignedGroomerId: UUID? = null,
     val businessId: UUID = UUID.randomUUID(),
     val appointments: List<ReadAppointmentResponse> = emptyList(),
+    val addAppointmentDialogIsOpen: Boolean =  false,
     val error: String = ""
 )
 
 @HiltViewModel
 class AppointmentsViewModel @Inject constructor(
-    private val repository: AppointmentRepositoryInterface
+    private val repository: AppointmentRepositoryInterface,
 ) : ViewModel() {
 
     private val _appointmentsUiState = MutableStateFlow(AppointmentsUiState())
@@ -70,12 +75,33 @@ class AppointmentsViewModel @Inject constructor(
                     }
                 }
             } catch (error: Exception) {
+                Log.e(
+                    "GROOMI_APPOINTMENTS",
+                    "Failed to load appointments",
+                    error
+                )
                 _appointmentsUiState.update {
                     it.copy(
-                        error = error.message.toString()
+                        isLoading = false,
                     )
                 }
             }
         }
     }
+    fun openAddAppointmentDialog(){
+        _appointmentsUiState.update {
+            it.copy(
+                addAppointmentDialogIsOpen = true
+            )
+        }
+    }
+    fun closeAppointmentDialog(){
+        _appointmentsUiState.update {
+            it.copy(
+                addAppointmentDialogIsOpen = false
+            )
+        }
+    }
+
+
 }

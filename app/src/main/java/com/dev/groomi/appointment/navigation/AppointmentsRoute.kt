@@ -11,7 +11,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.dev.groomi.appointment.viewmodel.AppointmentsViewModel
+import com.dev.groomi.appointment.viewmodel.CreateAppointmentViewModel
 import com.dev.groomi.dashboard.ui.schedule.ScheduleScreen
+import java.time.LocalDate
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -19,14 +21,25 @@ fun AppointmentsRoute(
     navController: NavController
 ) {
     val viewModel: AppointmentsViewModel = hiltViewModel()
+    val createAppointmentViewModel: CreateAppointmentViewModel =  hiltViewModel()
     val uiState by viewModel.appointmentsUiState.collectAsStateWithLifecycle()
+    val createAppointmentUiState by createAppointmentViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     ScheduleScreen(
         modifier = Modifier,
         snackbarHostState = snackbarHostState,
         uiState = uiState,
-        onAddAppointment = {},
+        onAddAppointment = viewModel::openAddAppointmentDialog,
+        createAppointmentsUiState = createAppointmentUiState,
+        onCloseCreateAppointmentDialog = viewModel::closeAppointmentDialog,
+        onCustomerSelected = createAppointmentViewModel::onCustomerIdChange,
+        onPetSelected = createAppointmentViewModel::onPetIdChange,
+        onServiceSelected = createAppointmentViewModel::onServiceIdsChange,
+        onGroomerSelected = createAppointmentViewModel::onAssignedGroomerIdChange,
+        onAppointmentDateChange = createAppointmentViewModel::onAppointmentDateChange,
+        onAppointmentTimeChange = createAppointmentViewModel::onAppointmentTimeChange,
+        onNotesChange = createAppointmentViewModel::onNotesChange,
     )
 }
 

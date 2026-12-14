@@ -5,6 +5,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.dev.groomi.appointment.ui.components.dropdown_dto.ServiceDropdownOption
 import java.util.UUID
 
 @Composable
@@ -13,7 +14,7 @@ fun AppointmentMultiSelectionField(
     placeholder: String,
     options: List<AppointmentServiceOption>,
     selectedIds: List<UUID>?,
-    onSelected: (List<UUID>) -> Unit
+    onSelected: (List<ServiceDropdownOption>) -> Unit
 ) {
     val selectedLabels = options
         .filter { selectedIds?.contains(it.serviceId) == true }

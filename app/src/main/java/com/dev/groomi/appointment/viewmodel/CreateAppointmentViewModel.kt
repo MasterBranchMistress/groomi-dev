@@ -1,5 +1,7 @@
 package com.dev.groomi.appointment.viewmodel
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import com.dev.groomi.appointment.repository.AppointmentRepositoryInterface
 import com.dev.groomi.appointment.repository.CreateAppointmentResult
@@ -9,9 +11,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 
+@RequiresApi(Build.VERSION_CODES.O)
 data class CreateAppointmentUiState(
     val isLoading: Boolean = false,
     val error: String = "",
@@ -20,7 +24,8 @@ data class CreateAppointmentUiState(
     val petId: UUID = UUID.randomUUID(),
     val assignedGroomerId: UUID? =  null,
     val serviceIds: List<UUID>? =  null,
-    val appointmentDate: String = "",
+    val appointmentDate: LocalDate = LocalDate.now(),
+    val appointmentTime: String = "",
     val endDate: String = "",
     val notes: String = "",
     val calculatedEndTime: String = "",
@@ -28,10 +33,12 @@ data class CreateAppointmentUiState(
     val totalDurationMinutes: Int = 0,
 )
 
+@RequiresApi(Build.VERSION_CODES.O)
 @HiltViewModel
 class CreateAppointmentViewModel @Inject constructor(
     private val repository: AppointmentRepositoryInterface
 ) : ViewModel() {
+
 
     private val _uiState = MutableStateFlow(CreateAppointmentUiState())
     val uiState: StateFlow<CreateAppointmentUiState> = _uiState.asStateFlow()
@@ -53,11 +60,7 @@ class CreateAppointmentViewModel @Inject constructor(
         _uiState.update {it ->
             it.copy(
                 availableServices = services,
-                totalDurationMinutes = services
-                    .filter { service ->
-                        it.serviceIds.orEmpty().contains(service.serviceId)
-                    }
-                    .sumOf { it.durationMinutes }
+                totalDurationMinutes = calculateTotalDuration()
             )
         }
     }
@@ -83,6 +86,15 @@ class CreateAppointmentViewModel @Inject constructor(
             )
         }
     }
+    fun onAppointmentTimeChange(appointmentTime: String) {
+        _uiState.update {
+            it.copy(
+                appointmentTime = appointmentTime
+            )
+        }
+    }
+
+
     fun onAssignedGroomerIdChange(assignedGroomerId: UUID?) {
         _uiState.update {
             it.copy(
@@ -102,17 +114,10 @@ class CreateAppointmentViewModel @Inject constructor(
             )
         }
     }
-    fun onAppointmentDateChange(appointmentDate: String) {
+    fun onAppointmentDateChange(appointmentDate: LocalDate) {
         _uiState.update {
             it.copy(
                 appointmentDate = appointmentDate
-            )
-        }
-    }
-    fun onEndDateChange(endDate: String) {
-        _uiState.update {
-            it.copy(
-                endDate = endDate
             )
         }
     }
@@ -124,6 +129,7 @@ class CreateAppointmentViewModel @Inject constructor(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     suspend fun onCreateAppointment(
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
@@ -136,7 +142,7 @@ class CreateAppointmentViewModel @Inject constructor(
                 uiState.value.petId,
                 uiState.value.assignedGroomerId,
                 uiState.value.serviceIds,
-                uiState.value.appointmentDate,
+                uiState.value.appointmentDate.toString(),
                 uiState.value.endDate,
                 uiState.value.notes
             )){

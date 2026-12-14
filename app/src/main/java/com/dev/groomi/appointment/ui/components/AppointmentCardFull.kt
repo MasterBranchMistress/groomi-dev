@@ -19,6 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.appointment.dto.read.ReadAppointmentResponse
+import com.dev.groomi.shared.utils.toDisplayDate
+import com.dev.groomi.shared.utils.toDisplayTime
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 
@@ -27,8 +30,6 @@ import java.time.format.DateTimeFormatter
 fun AppointmentCardFull(
     appointment: ReadAppointmentResponse
 ) {
-    val dateFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy")
-    val timeFormatter = DateTimeFormatter.ofPattern("h:mm a")
 
     val totalDuration = appointment.serviceIds.sumOf {
         it.duration
@@ -53,55 +54,55 @@ fun AppointmentCardFull(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = appointment.appointmentDate.format(dateFormatter),
+                    text = "${appointment.serviceIds[0].name} w/ ${appointment.pet.name}" +
+                            " @ ${LocalDateTime.parse(appointment.appointmentDate).toDisplayTime()}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
 
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = appointment.appointmentStatus?.toString() ?: "UNKNOWN"
-                            .replace("_", " "),
-                        modifier = Modifier.padding(
-                            horizontal = 10.dp,
-                            vertical = 5.dp
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
             }
 
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.primaryContainer
+            ) {
+                Text(
+                    text = appointment.appointmentStatus ?: "UNKNOWN"
+                        .replace("_", " "),
+                    modifier = Modifier.padding(
+                        horizontal = 10.dp,
+                        vertical = 5.dp
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
             Text(
-                text = "${appointment.appointmentDate.format(timeFormatter)} - " +
-                        appointment.endDate.format(timeFormatter),
+                text = "${LocalDateTime.parse(appointment.appointmentDate).toDisplayDate()}: " +
+                        "${LocalDateTime.parse(appointment.appointmentDate).toDisplayTime()} - " +
+                        LocalDateTime.parse(appointment.endDate).toDisplayTime(),
                 style = MaterialTheme.typography.bodyMedium
             )
 
             HorizontalDivider()
 
             Text(
-                text = "Customer: ${appointment.customerId}",
+                text = "Customer: ${appointment.customer.firstName} ${appointment.customer.lastName}",
                 style = MaterialTheme.typography.bodyMedium
             )
 
             Text(
-                text = "Pet: ${appointment.petId}",
+                text = "Pet: ${appointment.pet.name}",
                 style = MaterialTheme.typography.bodyMedium
             )
 
             Text(
-                text = appointment.assignedGroomer.let {
+                text = appointment.groomerName.let {
                     "Assigned groomer: $it"
                 } ?: "Unassigned",
                 style = MaterialTheme.typography.bodyMedium
             )
-
             HorizontalDivider()
-
             Text(
                 text = "Services",
                 style = MaterialTheme.typography.titleSmall,
@@ -121,7 +122,7 @@ fun AppointmentCardFull(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            if (appointment.notes.isNotBlank()) {
+            if (appointment.notes?.isNotBlank() ?: false) {
                 Text(
                     text = "Notes: ${appointment.notes}",
                     style = MaterialTheme.typography.bodySmall,

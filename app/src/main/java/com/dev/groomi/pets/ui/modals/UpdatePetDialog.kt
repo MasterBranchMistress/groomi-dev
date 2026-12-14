@@ -225,6 +225,9 @@ fun UpdatePetDialog(
                     GroomiDatePicker(
                         value = uiState.dateOfBirth,
                         onDateSelected = onDateOfBirthChange,
+                        modifier = Modifier,
+                        label = "Date of Birth",
+                        allowFuture = false,
                     )
 
                     GroomiTextField(

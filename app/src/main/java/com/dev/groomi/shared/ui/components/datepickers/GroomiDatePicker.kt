@@ -37,7 +37,8 @@ fun GroomiDatePicker(
     value: String?,
     onDateSelected: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "Date of Birth"
+    label: String = "Date of Birth",
+    allowFuture: Boolean
 ) {
     var isDatePickerOpen by remember { mutableStateOf(false) }
 
@@ -82,7 +83,8 @@ fun GroomiDatePicker(
             },
             onDismiss = {
                 isDatePickerOpen = false
-            }
+            },
+            allowFuture = allowFuture
         )
     }
 }
@@ -93,7 +95,8 @@ fun GroomiDatePicker(
 private fun GroomiDatePickerModal(
     initialDate: LocalDate?,
     onDateSelected: (LocalDate) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    allowFuture: Boolean =  false
 ) {
     val today = LocalDate.now()
 
@@ -102,14 +105,14 @@ private fun GroomiDatePickerModal(
             ?.atStartOfDay(ZoneOffset.UTC)
             ?.toInstant()
             ?.toEpochMilli(),
-        yearRange = 1900..today.year,
+        yearRange = 1900..if (allowFuture) today.year + 100 else today.year,
         selectableDates = object : androidx.compose.material3.SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                 val selectedDate = Instant.ofEpochMilli(utcTimeMillis)
                     .atZone(ZoneOffset.UTC)
                     .toLocalDate()
 
-                return !selectedDate.isAfter(today)
+                return allowFuture && selectedDate.isAfter(today) || !selectedDate.isAfter(today)
             }
         }
     )

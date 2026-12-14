@@ -259,7 +259,10 @@ fun AddPetScreen(
 //                    )
                     GroomiDatePicker(
                         value = uiState.dateOfBirth,
-                        onDateSelected = onDateOfBirthChange
+                        onDateSelected = onDateOfBirthChange,
+                        modifier = Modifier,
+                        label = "Date of Birth",
+                        allowFuture = false
                     )
 
                     GroomiTextField(

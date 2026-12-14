@@ -1,21 +1,75 @@
 package com.dev.groomi.appointment.dto.read
 
-import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
-import com.dev.groomi.services.dto.read.ReadServiceResponse
+import java.math.BigDecimal
 import java.util.UUID
 
 data class ReadAppointmentResponse(
     val id: UUID,
-    val business: UUID,
-    val assignedGroomer:UUID,
-    val customerId: UUID,
-    val petId: UUID,
-    val serviceIds: List<ReadServiceResponse>,
+    val business: AppointmentBusinessResponse,
+    val assignedGroomer: String?,
+    val groomerName: String?,
+    val customer: AppointmentCustomerResponse,
+    val pet: AppointmentPetResponse,
+    val serviceIds: List<AppointmentServiceResponse>,
     val appointmentDate: String,
     val endDate: String,
-    val notes: String,
-    val cancellationReason: String,
-    val appointmentStatus: AppointmentStatus
+    val notes: String?,
+    val cancellationReason: String?,
+    val appointmentStatus: String
+)
+
+data class AppointmentBusinessResponse(
+    val id: UUID,
+    val businessGroupId: UUID,
+    val name: String,
+    val addressLine1: String?,
+    val addressLine2: String?,
+    val city: String?,
+    val state: String?,
+    val postalCode: String?,
+    val country: String?,
+    val email: String?,
+    val phone: String?,
+    val createdAt: String?,
+    val updatedAt: String?
+)
+data class AppointmentCustomerResponse(
+    val id: UUID,
+    val businessGroupId: UUID,
+    val firstName: String,
+    val lastName: String,
+    val email: String?,
+    val phoneNumber: String?,
+    val photoUrl: String?,
+    val createdAt: String?,
+    val updatedAt: String?
+)
+
+data class AppointmentPetResponse(
+    val id: UUID,
+    val customerId: UUID,
+    val businessGroupId: UUID,
+    val name: String,
+    val breed: String?,
+    val species: String,
+    val gender: String?,
+    val dateOfBirth: String?,
+    val notes: String?,
+    val photoUrl: String?,
+    val weight: Double?,
+    val createdAt: String?,
+    val updatedAt: String?
+)
+
+data class AppointmentServiceResponse(
+    val serviceId: UUID,
+    val name: String,
+    val description: String?,
+    val price: BigDecimal,
+    val duration: Int,
+    val isActive: Boolean,
+    val createdAt: String?,
+    val updatedAt: String?
 )
 
 //UUID id,

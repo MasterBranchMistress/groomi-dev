@@ -1,3 +1,4 @@
+
 package com.dev.groomi.shared.ui.components.timepicker
 
 import androidx.compose.foundation.layout.Arrangement
@@ -17,66 +18,70 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.semestalabs.semestauikit.ui.components.timepicker.dialog.TimePickerDialog
-import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
-import java.util.*
-
+import java.util.Calendar
 
 @Composable
-fun GroomiTimePicker() {
-
+fun GroomiTimePicker(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String = "Appointment Start Time"
+) {
     var isDialogOpen by remember { mutableStateOf(false) }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-
-        if (isDialogOpen) {
-            TimePickerDialog(
-                onConfirm = { time ->
-                    isDialogOpen = false
-                },
-                onDismiss = { isDialogOpen = false }
-            )
-        }
-
         OutlinedButton(
-            onClick = {
-                isDialogOpen = true
-            },
+            onClick = { isDialogOpen = true },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(text = "Appointment Start Time")
+            Text(label)
         }
 
+        Text(
+            text = if (value.isBlank()) {
+                "No time selected"
+            } else {
+                "Selected time: $value"
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+
+    if (isDialogOpen) {
+        GroomiTimePickerDialog(
+            onConfirm = { time ->
+                onValueChange(time)
+                isDialogOpen = false
+            },
+            onDismiss = {
+                isDialogOpen = false
+            }
+        )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GroomiTimePicker(
+fun GroomiTimePickerDialog(
     onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit,
+    onDismiss: () -> Unit
 ) {
     val currentTime = Calendar.getInstance()
 
     val timePickerState = rememberTimePickerState(
         initialHour = currentTime.get(Calendar.HOUR_OF_DAY),
         initialMinute = currentTime.get(Calendar.MINUTE),
-        is24Hour = false,
+        is24Hour = false
     )
 
     BasicAlertDialog(
-        onDismissRequest = { onDismiss() }
+        onDismissRequest = onDismiss
     ) {
         Surface(
             modifier = Modifier
@@ -86,51 +91,35 @@ fun GroomiTimePicker(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = AlertDialogDefaults.TonalElevation
         ) {
+            Column(
+                modifier = Modifier.padding(24.dp)
+            ) {
+                TimePicker(state = timePickerState)
 
-            Column(modifier = Modifier.padding(24.dp)) {
-                TimePicker(
-                    state = timePickerState
-                )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     modifier = Modifier
                         .align(Alignment.End)
                         .padding(top = 16.dp)
                 ) {
-
-                    TextButton(
-                        onClick = { onDismiss() }
-                    ) {
-                        Text(
-                            text = "Cancel",
-                            style = MaterialTheme.typography.labelLarge
-                        )
+                    TextButton(onClick = onDismiss) {
+                        Text("Cancel")
                     }
 
                     TextButton(
-                        onClick = { onConfirm("${timePickerState.hour}:${timePickerState.minute}") }
+                        onClick = {
+                            onConfirm(
+                                "%02d:%02d".format(
+                                    timePickerState.hour,
+                                    timePickerState.minute
+                                )
+                            )
+                        }
                     ) {
-                        Text(
-                            text = "OK",
-                            style = MaterialTheme.typography.labelLarge
-                        )
+                        Text("OK")
                     }
                 }
             }
         }
     }
 }
-
-@Preview
-@Composable
-private fun TimePickerDialogPreview() {
-    SemestaUIKitTheme {
-        Surface {
-            GroomiTimePicker(
-                onConfirm = { },
-                onDismiss = { }
-            )
-        }
-    }
-}
-
