@@ -1,23 +1,32 @@
 package com.dev.groomi.dashboard.ui
 
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.customers.ui.CustomersScreen
 import com.dev.groomi.customers.viewmodel.AllCustomersUiState
+import com.dev.groomi.dashboard.ui.schedule.ScheduleScreen
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.layouts.GroomiMainScreen
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import java.util.UUID
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun DashboardScreen(
     customersUiState: AllCustomersUiState,
+    appointmentsUiState: AppointmentsUiState,
     onAppointmentClick: (String) -> Unit,
     onViewSchedule: () -> Unit,
     onViewServices: () -> Unit,
     onAddCustomer: () -> Unit,
     onAddAppointment: () -> Unit,
-    onCustomerSelected: (UUID) -> Unit
+    onCustomerSelected: (UUID) -> Unit,
+    snackbarHostState: SnackbarHostState
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
         GroomiScreenBackground()
@@ -31,9 +40,14 @@ fun DashboardScreen(
                     onViewServices = onViewServices
                 )
             },
-//        scheduleContent = {
-//            ScheduleScreen()
-//        },
+        scheduleContent = {
+            ScheduleScreen(
+                modifier = Modifier,
+                snackbarHostState = snackbarHostState,
+                uiState = appointmentsUiState,
+                onAddAppointment = {}
+            )
+        },
         customersContent = {
             CustomersScreen(
                 customersUiState = customersUiState,
@@ -47,6 +61,7 @@ fun DashboardScreen(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview
 @Composable
 private fun HomeScreenPreview() {
@@ -57,7 +72,9 @@ private fun HomeScreenPreview() {
         onAddCustomer = { },
         onAddAppointment = { },
         customersUiState = AllCustomersUiState(),
-        onCustomerSelected = {}
+        onCustomerSelected = {},
+        snackbarHostState = SnackbarHostState(),
+        appointmentsUiState = AppointmentsUiState()
     )
 }
 

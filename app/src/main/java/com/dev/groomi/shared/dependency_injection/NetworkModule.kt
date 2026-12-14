@@ -1,6 +1,7 @@
 package com.dev.groomi.shared.dependency_injection
 
 import android.content.Context
+import com.dev.groomi.appointment.api.AppointmentApi
 import com.dev.groomi.auth.api.AuthenticationApi
 import com.dev.groomi.dashboard.api.DashboardApi
 import com.dev.groomi.customers.api.OwnerApi
@@ -95,6 +96,12 @@ object NetworkModule {
     fun provideServicesApi(
         retrofit: Retrofit
     ): ServiceApi = retrofit.create(ServiceApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAppointmentApi(
+        retrofit: Retrofit
+    ): AppointmentApi = retrofit.create(AppointmentApi::class.java)
 
 
 }

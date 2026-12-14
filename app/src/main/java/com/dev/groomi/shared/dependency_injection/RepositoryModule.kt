@@ -1,5 +1,7 @@
 package com.dev.groomi.shared.dependency_injection
 
+import com.dev.groomi.appointment.repository.AppointmentRepository
+import com.dev.groomi.appointment.repository.AppointmentRepositoryInterface
 import com.dev.groomi.auth.repository.account_verification.PendingAccountVerificationRepository
 import com.dev.groomi.auth.repository.account_verification.PendingAccountVerificationRepositoryInterface
 import com.dev.groomi.auth.repository.forgot_password.ForgotPasswordRepository
@@ -70,6 +72,12 @@ abstract class RepositoryModule {
     abstract fun serviceRepository(
         repository: ServiceRepository
     ): ServiceRepositoryInterface
+
+    @Binds
+    abstract fun appointmentRepository(
+        repository: AppointmentRepository
+    ): AppointmentRepositoryInterface
+
 
 
 }

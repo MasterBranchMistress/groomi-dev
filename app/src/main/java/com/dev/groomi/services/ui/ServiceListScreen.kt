@@ -109,14 +109,12 @@ fun ServicesScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            Text(
-                text = "My Services",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(
-                    horizontal = 16.dp,
+                Text(
+                    text = "Manage Services",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier =  Modifier.padding(horizontal = 16.dp)
                 )
-            )
             Column(
                 modifier = Modifier.fillMaxSize()
             ) {

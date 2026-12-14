@@ -11,6 +11,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.dev.groomi.appointment.navigation.AppointmentsRoute
 import com.dev.groomi.auth.navigation.auth.ForgotPasswordRoute
 import com.dev.groomi.auth.navigation.auth.LoginRoute
 import com.dev.groomi.auth.navigation.auth.PendingResetLinkRoute
@@ -113,9 +114,12 @@ fun AppNavigation() {
         composable(Screen.Register.route) {
             RegisterRoute(navController)
         }
-       composable(Screen.Dashboard.route) {
-           DashboardRoute(navController)
-       }
+        composable(Screen.Dashboard.route) {
+            DashboardRoute(navController)
+        }
+        composable(Screen.Appointments.route){
+            AppointmentsRoute(navController)
+        }
         composable(
             route = "services/{businessId}",
             arguments = listOf(

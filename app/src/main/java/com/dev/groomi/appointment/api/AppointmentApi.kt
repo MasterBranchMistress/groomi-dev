@@ -1,0 +1,24 @@
+package com.dev.groomi.appointment.api
+
+import com.dev.groomi.appointment.dto.create.CreateAppointmentRequest
+import com.dev.groomi.appointment.dto.create.CreateAppointmentResponse
+import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsRequest
+import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsResponse
+import com.dev.groomi.shared.network.ApiResponse
+import retrofit2.http.Body
+import retrofit2.http.POST
+
+interface AppointmentApi {
+    @POST("appointments/create-appointment")
+    suspend fun createAppointment(
+        @Body request: CreateAppointmentRequest
+    ): ApiResponse<CreateAppointmentResponse>
+
+    @POST("appointments/read-all-appointments")
+    suspend fun readAllAppointments(
+        @Body request: ReadAllAppointmentsRequest
+    ): ApiResponse<ReadAllAppointmentsResponse>
+
+
+}
+

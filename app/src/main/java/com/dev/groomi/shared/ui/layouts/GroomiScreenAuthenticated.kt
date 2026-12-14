@@ -19,7 +19,7 @@ enum class GroomiDestination(
     val label: String
 ) {
     DASHBOARD("My Dashboard", "Home"),
-    SCHEDULE("Schedule", "Schedule"),
+    SCHEDULE("My Schedule", "My Schedule"),
     CUSTOMERS("Customers", "Customers"),
     ACCOUNT("My Account", "Account")
 }
@@ -28,7 +28,7 @@ enum class GroomiDestination(
 @Composable
 fun GroomiMainScreen(
     dashboardContent: @Composable () -> Unit,
-//    scheduleContent: @Composable () -> Unit,
+    scheduleContent: @Composable () -> Unit,
     customersContent: @Composable () -> Unit,
 //    accountContent: @Composable () -> Unit
 ) {
@@ -120,7 +120,7 @@ fun GroomiMainScreen(
         Box(modifier = Modifier.padding(innerPadding)) {
             when (selectedTab) {
                 GroomiDestination.DASHBOARD -> dashboardContent()
-//                GroomiDestination.SCHEDULE -> scheduleContent()
+                GroomiDestination.SCHEDULE -> scheduleContent()
                 GroomiDestination.CUSTOMERS -> customersContent()
 //                GroomiDestination.ACCOUNT -> accountContent()
                 else -> {}

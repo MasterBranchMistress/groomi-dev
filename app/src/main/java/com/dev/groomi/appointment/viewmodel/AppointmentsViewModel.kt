@@ -1,0 +1,81 @@
+package com.dev.groomi.appointment.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import android.util.Log
+import com.dev.groomi.appointment.dto.read.ReadAppointmentResponse
+import com.dev.groomi.appointment.repository.AppointmentRepositoryInterface
+import com.dev.groomi.appointment.repository.ReadAllAppointmentsResult
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.util.UUID
+import javax.inject.Inject
+
+data class AppointmentsUiState(
+    val isLoading: Boolean = false,
+    val assignedGroomerId: UUID? = null,
+    val businessId: UUID = UUID.randomUUID(),
+    val appointments: List<ReadAppointmentResponse> = emptyList(),
+    val error: String = ""
+)
+
+@HiltViewModel
+class AppointmentsViewModel @Inject constructor(
+    private val repository: AppointmentRepositoryInterface
+) : ViewModel() {
+
+    private val _appointmentsUiState = MutableStateFlow(AppointmentsUiState())
+    val appointmentsUiState: StateFlow<AppointmentsUiState> =
+        _appointmentsUiState.asStateFlow()
+
+    fun readAllAppointments(
+        businessId: UUID?,
+    ) {
+        viewModelScope.launch {
+            _appointmentsUiState.update {
+                it.copy(isLoading = true, error = "")
+            }
+
+            try {
+                Log.d("GROOMI_BUSINESS_ID", "business id for appointment: $businessId")
+                when (val result = repository.readAllAppointments(
+                    businessId = businessId,
+                )) {
+                    is ReadAllAppointmentsResult.Success -> {
+                        Log.d(
+                            "GROOMI_APPOINTMENTS",
+                            "Response: ${result.data.data.appointments}"
+                        )
+
+                        _appointmentsUiState.update {
+                            it.copy(
+                                isLoading = false,
+                                appointments = result.data.data.appointments,
+                                error = ""
+                            )
+                        }
+                    }
+
+                    is ReadAllAppointmentsResult.Failure -> {
+                        _appointmentsUiState.update {
+                            it.copy(
+                                isLoading = false,
+                                error = result.error
+                            )
+                        }
+                    }
+                }
+            } catch (error: Exception) {
+                _appointmentsUiState.update {
+                    it.copy(
+                        error = error.message.toString()
+                    )
+                }
+            }
+        }
+    }
+}
