@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
 import com.dev.groomi.appointment.ui.modals.CreateAppointmentDialog
 import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
@@ -35,6 +36,7 @@ import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
 import com.dev.groomi.customers.viewmodel.UpdateCustomerUiState
 import com.dev.groomi.pets.ui.sections.CustomerPetsSection
 import com.dev.groomi.pets.viewmodel.OwnerPetsUistate
+import com.dev.groomi.pets.viewmodel.PetUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
@@ -62,20 +64,22 @@ fun OwnerSummaryScreen(
     onSendInvoiceClick: () -> Unit = {},
     onAddPetClick: (UUID?) -> Unit = {},
     onViewPet:(UUID?) -> Unit,
-    onBookPet: () -> Unit,
+    onBookPet: (UUID?) -> Unit,
     onDeleteCustomerClick: () -> Unit,
     onDismissDeleteCustomerClick: () -> Unit,
     onConfirmDeleteCustomer: (UUID?) -> Unit,
     appointmentsUiState: AppointmentsUiState,
     createAppointmentsUiState: CreateAppointmentUiState,
     onCloseCreateAppointmentDialog: () -> Unit,
-    onServiceSelected: (List<UUID>?) -> Unit,
+    onServiceSelected: (List<UUID>) -> Unit,
     onGroomerSelected: (UUID?) -> Unit,
     onAppointmentDateChange: (LocalDate) -> Unit,
     onAppointmentTimeChange: (String) -> Unit,
     onNotesChange: (String) -> Unit,
     petsUiState: OwnerPetsUistate,
-) {
+    petUiState: PetUiState,
+
+    ) {
     SemestaNewsAppTheme(darkTheme = false) {
         Scaffold(
             snackbarHost = {
@@ -135,7 +139,7 @@ fun OwnerSummaryScreen(
                         petsUistate = petsUiState,
                         onAddPetClick = { onAddPetClick(ownerSummaryUiState.ownerId) },
                         onViewPet = onViewPet,
-                        onBookPet = onBookPet,
+                        onBookPet = {onBookPet(petUiState.pet.id)},
                     )
                 }
             }
@@ -157,6 +161,8 @@ fun OwnerSummaryScreen(
         }
         if (appointmentsUiState.addAppointmentDialogIsOpen) {
             CreateAppointmentDialog(
+                ownerSummaryUiState =  ownerSummaryUiState,
+                petUiState =  petUiState,
                 uiState = createAppointmentsUiState,
                 groomerOptions = emptyList(),
                 serviceOptions = emptyList(),
@@ -213,7 +219,8 @@ private fun OwnerSummaryScreenPreview() {
             onAppointmentDateChange = {},
             onAppointmentTimeChange = {},
             onNotesChange = {},
-            onBookPet = {}
+            onBookPet = {},
+            petUiState = PetUiState()
         )
     }
 }

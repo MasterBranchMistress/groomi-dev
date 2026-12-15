@@ -3,21 +3,21 @@ package com.dev.groomi.appointment.viewmodel
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.dev.groomi.appointment.repository.AppointmentRepositoryInterface
 import com.dev.groomi.appointment.repository.CreateAppointmentResult
 import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
-import com.dev.groomi.appointment.ui.components.dropdown_dto.CustomerDropdownOption
-import com.dev.groomi.appointment.ui.components.dropdown_dto.GroomerDropdownOption
-import com.dev.groomi.appointment.ui.components.dropdown_dto.PetDropdownOption
-import com.dev.groomi.appointment.ui.components.dropdown_dto.ServiceDropdownOption
 import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.pets.viewmodel.PetUiState
+import com.dev.groomi.services.repository.ReadAllServicesResult
+import com.dev.groomi.services.repository.ServiceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
@@ -26,25 +26,25 @@ import javax.inject.Inject
 data class CreateAppointmentUiState(
     val isLoading: Boolean = false,
     val error: String = "",
-    val businessId: UUID = UUID.randomUUID(),
-    val customerId: UUID =  UUID.randomUUID(),
-    val petId: UUID = UUID.randomUUID(),
-    val assignedGroomerId: UUID? =  null,
-    val groomerDropdownOption: List<GroomerDropdownOption> = emptyList(),
-    val serviceIds: List<UUID>? =  null,
+    val businessId: UUID? = null,
+    val customerId: UUID? = null,
+    val petId: UUID? = null,
+    val assignedGroomerId: UUID? = null,
+    val serviceIds: List<UUID> = emptyList(),
     val appointmentDate: LocalDate = LocalDate.now(),
     val appointmentTime: String = "",
     val endDate: String = "",
     val notes: String = "",
     val calculatedEndTime: String = "",
     val availableServices: List<AppointmentServiceOption> = emptyList(),
-    val totalDurationMinutes: Int = 0,
+    val totalDurationMinutes: Int = 0
 )
 
 @RequiresApi(Build.VERSION_CODES.O)
 @HiltViewModel
 class CreateAppointmentViewModel @Inject constructor(
-    private val repository: AppointmentRepositoryInterface
+    private val repository: AppointmentRepositoryInterface,
+    private val serviceRepository: ServiceRepository
 ) : ViewModel() {
 
 
@@ -58,24 +58,19 @@ class CreateAppointmentViewModel @Inject constructor(
     private val _ownerUiState = MutableStateFlow(OwnerSummaryUiState())
     val ownerUiState: StateFlow<OwnerSummaryUiState> = _ownerUiState.asStateFlow()
 
-
-    private fun calculateTotalDuration(): Int {
-        val state = _uiState.value
-
-        return state.availableServices
-            .filter { service ->
-                state.serviceIds.orEmpty().contains(service.serviceId)
-            }
-            .sumOf { it.durationMinutes }
-    }
-
     fun onAvailableServicesChange(
         services: List<AppointmentServiceOption>
     ) {
-        _uiState.update {it ->
-            it.copy(
+        _uiState.update { state ->
+            val duration = services
+                .filter { service ->
+                    service.serviceId in state.serviceIds.orEmpty()
+                }
+                .sumOf { it.durationMinutes }
+
+            state.copy(
                 availableServices = services,
-                totalDurationMinutes = calculateTotalDuration()
+                totalDurationMinutes = duration
             )
         }
     }
@@ -95,7 +90,7 @@ class CreateAppointmentViewModel @Inject constructor(
             )
         }
     }
-    fun onServiceIdsChange(serviceIds: List<UUID>?) {
+    fun onServiceIdsChange(serviceIds: List<UUID>) {
         _uiState.update { it ->
             it.copy(
                 serviceIds = serviceIds,
@@ -158,6 +153,48 @@ class CreateAppointmentViewModel @Inject constructor(
             }
         }
     }
+
+    fun onLoadAvailableServices(businessId: UUID?) {
+        viewModelScope.launch {
+            setLoadingState(true)
+            try{
+                when (val result = serviceRepository.readAllServices(businessId)) {
+                    is ReadAllServicesResult.Success -> {
+                        val services = result.data.data.services.map { service ->
+                            AppointmentServiceOption(
+                                serviceId = service.serviceId,
+                                name = service.name,
+                                price = service.price,
+                                durationMinutes = service.duration
+                            )
+                        }
+
+                        _uiState.update {
+                            it.copy(
+                                availableServices = services
+                            )
+                        }
+                        setLoadingState(false)
+                    }
+
+                    is ReadAllServicesResult.Failure -> {
+                        setLoadingState(false)
+                        _uiState.update {
+                            it.copy(error = result.error)
+                        }
+                    }
+                }
+            }catch (error: Exception){
+                setLoadingState(false)
+                _uiState.update {
+                    it.copy(
+                        error = error.message.toString()
+                    )
+                }
+            }
+        }
+    }
+
 
     private fun setLoadingState(isLoading: Boolean) {
         _uiState.update {

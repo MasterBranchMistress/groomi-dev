@@ -17,8 +17,10 @@ import com.dev.groomi.appointment.viewmodel.CreateAppointmentViewModel
 import com.dev.groomi.customers.ui.OwnerSummaryScreen
 import com.dev.groomi.customers.viewmodel.OwnerSummaryViewModel
 import com.dev.groomi.customers.viewmodel.UpdateCustomerViewModel
+import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
 import com.dev.groomi.pets.viewmodel.OwnersPetsViewModel
 import com.dev.groomi.pets.viewmodel.PetViewModel
+import com.dev.groomi.services.viewmodel.ServicesViewModel
 import com.dev.groomi.shared.navigation.Screen
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -35,19 +37,26 @@ fun OwnerSummaryRoute(
     val createAppointmentViewModel: CreateAppointmentViewModel =  hiltViewModel()
     val petViewModel: PetViewModel = hiltViewModel()
     val updateCustomerViewModel: UpdateCustomerViewModel = hiltViewModel()
+    val dashboardViewModel: DashboardViewModel =  hiltViewModel()
     val ownerSummaryUiState by viewModel.uiState.collectAsState()
+    val petUiState by petViewModel.uiState.collectAsStateWithLifecycle()
     val petsUiState by petsViewModel.uiState.collectAsState()
     val appointmentUiState by appointmentsViewModel.appointmentsUiState.collectAsStateWithLifecycle()
     val createAppointmentUiState by createAppointmentViewModel.uiState.collectAsStateWithLifecycle()
     val updateCustomerUiState by updateCustomerViewModel.uiState.collectAsState()
+    val dashboardUiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-
+    LaunchedEffect(Unit) {
+        dashboardViewModel.loadUserDashboard()
+    }
 
     LaunchedEffect(customerId) {
             viewModel.loadPetOwnerInformation(customerId)
             petsViewModel.readOwnersPets(customerId)
+            createAppointmentViewModel.onLoadAvailableServices(dashboardUiState.businessId)
+
     }
     OwnerSummaryScreen(
         ownerSummaryUiState = ownerSummaryUiState,
@@ -58,7 +67,7 @@ fun OwnerSummaryRoute(
             updateCustomerViewModel.initialize(ownerSummaryUiState)
             viewModel.openUpdateCustomerModal()
         },
-        onBookPet = appointmentsViewModel::openAddAppointmentDialog,
+        onBookPet = {petId -> appointmentsViewModel.openAddAppointmentDialog(petId)},
         onAddPetClick = { customerId -> navController.navigate("add-pet/$customerId") },
         onViewPet = { petId ->
             petViewModel.readPet(petId)
@@ -118,6 +127,8 @@ fun OwnerSummaryRoute(
         onAppointmentDateChange = createAppointmentViewModel::onAppointmentDateChange,
         onAppointmentTimeChange = createAppointmentViewModel::onAppointmentTimeChange,
         onNotesChange = createAppointmentViewModel::onNotesChange,
+        onSendInvoiceClick = {},
+        petUiState = petUiState,
     )
 }
 

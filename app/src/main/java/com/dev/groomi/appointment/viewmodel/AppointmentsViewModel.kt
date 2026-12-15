@@ -1,8 +1,10 @@
 package com.dev.groomi.appointment.viewmodel
 
+import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.util.Log
+import androidx.annotation.RequiresApi
 import com.dev.groomi.appointment.dto.read.ReadAppointmentResponse
 import com.dev.groomi.appointment.repository.AppointmentRepository
 import com.dev.groomi.appointment.repository.AppointmentRepositoryInterface
@@ -36,6 +38,10 @@ class AppointmentsViewModel @Inject constructor(
     private val _appointmentsUiState = MutableStateFlow(AppointmentsUiState())
     val appointmentsUiState: StateFlow<AppointmentsUiState> =
         _appointmentsUiState.asStateFlow()
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private val _createAppointmentUiState = MutableStateFlow(CreateAppointmentUiState())
+
 
     fun readAllAppointments(
         businessId: UUID?,
@@ -88,11 +94,14 @@ class AppointmentsViewModel @Inject constructor(
             }
         }
     }
-    fun openAddAppointmentDialog(){
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun openAddAppointmentDialog(petId: UUID?) {
         _appointmentsUiState.update {
-            it.copy(
-                addAppointmentDialogIsOpen = true
-            )
+            it.copy(addAppointmentDialogIsOpen = true)
+        }
+
+        _createAppointmentUiState.update {
+            it.copy(petId = petId)
         }
     }
     fun closeAppointmentDialog(){

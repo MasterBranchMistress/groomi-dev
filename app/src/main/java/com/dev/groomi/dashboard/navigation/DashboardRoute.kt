@@ -56,7 +56,7 @@ fun DashboardRoute(
             navController.navigate(Screen.AddCustomer.route)
         },
         snackbarHostState = snackbarHostState,
-        onAddAppointment = appointmentsViewModel::openAddAppointmentDialog,
+        onAddAppointment = {},
         customersUiState = customersUiState,
         onCustomerSelected = { customerId ->
             navController.navigate(

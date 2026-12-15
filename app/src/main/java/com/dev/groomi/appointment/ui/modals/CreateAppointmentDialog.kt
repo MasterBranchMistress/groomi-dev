@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -28,9 +30,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 import com.dev.groomi.appointment.ui.components.AppointmentMultiSelectionField
 import com.dev.groomi.appointment.ui.components.AppointmentSelectionField
 import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
@@ -40,6 +46,7 @@ import com.dev.groomi.appointment.ui.components.dropdown_dto.GroomerDropdownOpti
 import com.dev.groomi.appointment.ui.components.dropdown_dto.PetDropdownOption
 import com.dev.groomi.appointment.ui.components.dropdown_dto.ServiceDropdownOption
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
+import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
 import com.dev.groomi.pets.viewmodel.PetUiState
 import com.dev.groomi.shared.ui.components.datepickers.GroomiDatePicker
 import com.dev.groomi.shared.ui.components.timepicker.GroomiTimePicker
@@ -50,11 +57,13 @@ import java.util.UUID
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun CreateAppointmentDialog(
+    ownerSummaryUiState: OwnerSummaryUiState,
+    petUiState: PetUiState,
     uiState: CreateAppointmentUiState,
     groomerOptions: List<GroomerDropdownOption>,
     onDismiss: () -> Unit,
     onCreateAppointment: () -> Unit,
-    onServiceSelected: (List<UUID>?) -> Unit,
+    onServiceSelected: (List<UUID>) -> Unit,
     onGroomerSelected: (UUID?) -> Unit,
     onAppointmentDateChange: (LocalDate) -> Unit,
     onAppointmentTimeChange: (String) -> Unit,
@@ -106,20 +115,79 @@ fun CreateAppointmentDialog(
                         .padding(horizontal = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Customer and Pet
-//                    Column(
-//                        verticalArrangement = Arrangement.spacedBy(4.dp)
-//                    ) {
-//                        Text(
-//                            text = "Customer & Pet",
-//                            style = MaterialTheme.typography.titleMedium
-//                        )
-//                        Text(
-//                            text = "Select the customer and the pet being groomed.",
-//                            style = MaterialTheme.typography.bodyMedium,
-//                            color = MaterialTheme.colorScheme.onSurfaceVariant
-//                        )
-//                    }
+//                     Customer and Pet
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = "Customer & Pet",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // Customer
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                AsyncImage(
+                                    model = ownerSummaryUiState.ownerPhotoUrl,
+                                    contentDescription = "${ownerSummaryUiState.ownerFirstName} ${ownerSummaryUiState.ownerLastName}",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(76.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                )
+
+                                Text(
+                                    text = "${ownerSummaryUiState.ownerFirstName} ${ownerSummaryUiState.ownerLastName}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                Text(
+                                    text = "Customer",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+
+                            // Pet
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                AsyncImage(
+                                    model = petUiState.pet.photoUrl,
+                                    contentDescription = petUiState.pet.name,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(76.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                )
+
+                                Text(
+                                    text = petUiState.pet.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                Text(
+                                    text = "Pet",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+
+
+
+                    }
 
                     // Services
                     Column(
@@ -142,9 +210,10 @@ fun CreateAppointmentDialog(
                         options = serviceOptions.map {
                             service ->
                             AppointmentServiceOption(
-                                serviceId =service.serviceId,
-                                name =service.name,
-                                durationMinutes = service.durationMinutes
+                                serviceId = service.serviceId,
+                                name = service.name,
+                                durationMinutes = service.durationMinutes,
+                                price = service.price
                             )
                         },
                         selectedIds = uiState.serviceIds,
@@ -311,7 +380,9 @@ private fun CreateAppointmentDialogPreview() {
             onGroomerSelected = {},
             onAppointmentTimeChange = {},
             onNotesChange = {},
-            onAppointmentDateChange = {}
+            onAppointmentDateChange = {},
+            ownerSummaryUiState = OwnerSummaryUiState(),
+            petUiState = PetUiState()
         )
     }
 }

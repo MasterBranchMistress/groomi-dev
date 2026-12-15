@@ -1,15 +1,10 @@
 package com.dev.groomi.customers.viewmodel
 
-import android.net.Uri
-import com.dev.groomi.customers.repository.OwnerRepository
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.dev.groomi.customers.dto.owner_summary.read.OwnerSummaryResponse
 import com.dev.groomi.customers.repository.DeleteCustomerResult
-import com.dev.groomi.customers.repository.ReadAllOwnersResult
+import com.dev.groomi.customers.repository.OwnerRepository
 import com.dev.groomi.customers.repository.ReadOwnerResult
-import com.dev.groomi.customers.repository.UpdateCustomerResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -148,9 +143,5 @@ class OwnerSummaryViewModel @Inject constructor(
             it.copy(updateCustomerModalOpen = false)
         }
     }
-
-
-
-
 }
 
