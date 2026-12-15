@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
 import com.dev.groomi.pets.ui.card.PetCard
 import com.dev.groomi.pets.viewmodel.OwnerPetsUistate
 import java.util.UUID
@@ -27,6 +28,7 @@ import java.util.UUID
 fun CustomerPetsSection(
     petsUistate: OwnerPetsUistate,
     onViewPet: (UUID?) -> Unit,
+    onBookPet: () -> Unit,
     onAddPetClick: () -> Unit
 ) {
     val pets = petsUistate.pets
@@ -104,7 +106,8 @@ fun CustomerPetsSection(
                             photoUrl = pet.photoUrl,
                             species = pet.species,
                             notes = pet.notes,
-                            onViewPet = { onViewPet(pet.id) }
+                            onViewPet = { onViewPet(pet.id) },
+                            onBookPet = onBookPet
                         )
                     }
                 }

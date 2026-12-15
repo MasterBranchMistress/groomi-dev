@@ -40,6 +40,7 @@ import com.dev.groomi.appointment.ui.components.dropdown_dto.GroomerDropdownOpti
 import com.dev.groomi.appointment.ui.components.dropdown_dto.PetDropdownOption
 import com.dev.groomi.appointment.ui.components.dropdown_dto.ServiceDropdownOption
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
+import com.dev.groomi.pets.viewmodel.PetUiState
 import com.dev.groomi.shared.ui.components.datepickers.GroomiDatePicker
 import com.dev.groomi.shared.ui.components.timepicker.GroomiTimePicker
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
@@ -50,14 +51,10 @@ import java.util.UUID
 @Composable
 fun CreateAppointmentDialog(
     uiState: CreateAppointmentUiState,
-    customerOptions: List<CustomerDropdownOption>,
-    petOptions: List<PetDropdownOption>,
     groomerOptions: List<GroomerDropdownOption>,
     onDismiss: () -> Unit,
     onCreateAppointment: () -> Unit,
-    onCustomerSelected: (UUID) -> Unit,
-    onPetSelected: (UUID) -> Unit,
-    onServiceSelected: (List<ServiceDropdownOption>) -> Unit,
+    onServiceSelected: (List<UUID>?) -> Unit,
     onGroomerSelected: (UUID?) -> Unit,
     onAppointmentDateChange: (LocalDate) -> Unit,
     onAppointmentTimeChange: (String) -> Unit,
@@ -110,48 +107,19 @@ fun CreateAppointmentDialog(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // Customer and Pet
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            text = "Customer & Pet",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = "Select the customer and the pet being groomed.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    AppointmentSelectionField(
-                        label = "Customer",
-                        placeholder = "Select a customer",
-                        options = customerOptions.map { customer ->
-                            DropdownOption(
-                                id = customer.id,
-                                name = customer.name
-                            )
-                        },
-                        selectedId = uiState.customerId,
-                        onSelected = onCustomerSelected
-                    )
-
-                    AppointmentSelectionField(
-                        label = "Pet",
-                        placeholder = "Select a pet",
-                        options = petOptions.map { pet ->
-                            DropdownOption(
-                                id = pet.id,
-                                name = pet.name
-                            )
-                        },
-                        selectedId = uiState.petId,
-                        onSelected = onPetSelected,
-                        enabled = true
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
+//                    Column(
+//                        verticalArrangement = Arrangement.spacedBy(4.dp)
+//                    ) {
+//                        Text(
+//                            text = "Customer & Pet",
+//                            style = MaterialTheme.typography.titleMedium
+//                        )
+//                        Text(
+//                            text = "Select the customer and the pet being groomed.",
+//                            style = MaterialTheme.typography.bodyMedium,
+//                            color = MaterialTheme.colorScheme.onSurfaceVariant
+//                        )
+//                    }
 
                     // Services
                     Column(
@@ -335,14 +303,10 @@ private fun CreateAppointmentDialogPreview() {
     SemestaUIKitTheme {
         CreateAppointmentDialog(
             uiState = CreateAppointmentUiState(),
-            customerOptions = emptyList(),
-            petOptions = emptyList(),
             serviceOptions = emptyList(),
             groomerOptions = emptyList(),
             onDismiss = {},
             onCreateAppointment = {},
-            onCustomerSelected = {},
-            onPetSelected = {},
             onServiceSelected = {},
             onGroomerSelected = {},
             onAppointmentTimeChange = {},

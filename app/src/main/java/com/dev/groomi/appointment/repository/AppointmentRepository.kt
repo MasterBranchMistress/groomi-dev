@@ -16,8 +16,8 @@ class AppointmentRepository @Inject constructor(
 ) : AppointmentRepositoryInterface {
 
     override suspend fun createAppointment(
-        businessId: UUID,
-        customerId: UUID,
+        businessId: UUID?,
+        customerId: UUID?,
         petId: UUID,
         assignedGroomerId: UUID?,
         serviceIds: List<UUID>?,

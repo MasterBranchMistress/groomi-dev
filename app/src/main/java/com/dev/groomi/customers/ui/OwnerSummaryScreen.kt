@@ -1,14 +1,14 @@
 
 package com.dev.groomi.customers.ui
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -22,7 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.media3.common.util.Log
+import com.dev.groomi.appointment.ui.modals.CreateAppointmentDialog
+import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
+import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
 import com.dev.groomi.customers.ui.components.CustomerActionsSection
 import com.dev.groomi.customers.ui.components.CustomerStatsSection
 import com.dev.groomi.customers.ui.components.OwnerProfileHeader
@@ -37,9 +39,11 @@ import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
+import java.time.LocalDate
 import java.util.UUID
 import kotlin.uuid.ExperimentalUuidApi
 
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OwnerSummaryScreen(
@@ -55,12 +59,21 @@ fun OwnerSummaryScreen(
     onDismissUpdateModal: () -> Unit,
     onBackClick: () -> Unit = {},
     onEditCustomerClick: () -> Unit = {},
-    onBookAppointmentClick: () -> Unit = {},
+    onSendInvoiceClick: () -> Unit = {},
     onAddPetClick: (UUID?) -> Unit = {},
     onViewPet:(UUID?) -> Unit,
+    onBookPet: () -> Unit,
     onDeleteCustomerClick: () -> Unit,
     onDismissDeleteCustomerClick: () -> Unit,
     onConfirmDeleteCustomer: (UUID?) -> Unit,
+    appointmentsUiState: AppointmentsUiState,
+    createAppointmentsUiState: CreateAppointmentUiState,
+    onCloseCreateAppointmentDialog: () -> Unit,
+    onServiceSelected: (List<UUID>?) -> Unit,
+    onGroomerSelected: (UUID?) -> Unit,
+    onAppointmentDateChange: (LocalDate) -> Unit,
+    onAppointmentTimeChange: (String) -> Unit,
+    onNotesChange: (String) -> Unit,
     petsUiState: OwnerPetsUistate,
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
@@ -76,7 +89,7 @@ fun OwnerSummaryScreen(
                     navigationIcon = {
                         IconButton(onClick = onBackClick) {
                             Icon(
-                                imageVector = Icons.Default.ArrowBack,
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Back"
                             )
                         }
@@ -112,7 +125,7 @@ fun OwnerSummaryScreen(
 
                 item {
                     CustomerActionsSection(
-                        onBookAppointmentClick = onBookAppointmentClick,
+                        onSendInvoiceClick = onSendInvoiceClick,
                         onEditCustomerClick = onEditCustomerClick
                     )
                 }
@@ -120,8 +133,9 @@ fun OwnerSummaryScreen(
                 item {
                     CustomerPetsSection(
                         petsUistate = petsUiState,
-                        onAddPetClick = {onAddPetClick(ownerSummaryUiState.ownerId)},
-                        onViewPet = onViewPet
+                        onAddPetClick = { onAddPetClick(ownerSummaryUiState.ownerId) },
+                        onViewPet = onViewPet,
+                        onBookPet = onBookPet,
                     )
                 }
             }
@@ -141,12 +155,27 @@ fun OwnerSummaryScreen(
                 onBackClick = onDismissUpdateModal,
             )
         }
-
+        if (appointmentsUiState.addAppointmentDialogIsOpen) {
+            CreateAppointmentDialog(
+                uiState = createAppointmentsUiState,
+                groomerOptions = emptyList(),
+                serviceOptions = emptyList(),
+                onDismiss = onCloseCreateAppointmentDialog,
+                onCreateAppointment = {},
+                onServiceSelected = onServiceSelected,
+                onGroomerSelected = onGroomerSelected,
+                onAppointmentDateChange = onAppointmentDateChange,
+                onAppointmentTimeChange = onAppointmentTimeChange,
+                onNotesChange = onNotesChange
+            )
+        }
     }
 }
 
+
 @OptIn(ExperimentalUuidApi::class)
 @Preview(showBackground = true)
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 private fun OwnerSummaryScreenPreview() {
     SemestaUIKitTheme() {
@@ -172,10 +201,19 @@ private fun OwnerSummaryScreenPreview() {
             onDismissUpdateModal = {},
             onBackClick = {},
             onEditCustomerClick = {},
-            onBookAppointmentClick = {},
+            onSendInvoiceClick = {},
             onAddPetClick = {},
             snackbarHostState = SnackbarHostState(),
-            onViewPet = {}
+            onViewPet = {},
+            appointmentsUiState = AppointmentsUiState(),
+            createAppointmentsUiState = CreateAppointmentUiState(),
+            onCloseCreateAppointmentDialog = {},
+            onServiceSelected = {},
+            onGroomerSelected = {},
+            onAppointmentDateChange = {},
+            onAppointmentTimeChange = {},
+            onNotesChange = {},
+            onBookPet = {}
         )
     }
 }

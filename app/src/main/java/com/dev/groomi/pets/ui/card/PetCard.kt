@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +45,8 @@ fun PetCard(
     breed: String?,
     notes: String?,
     photoUrl: String?,
-    onViewPet: (UUID?) -> Unit
+    onViewPet: (UUID?) -> Unit,
+    onBookPet: () -> Unit
 ) {
 
      fun producePhoto(): String {
@@ -120,6 +122,14 @@ fun PetCard(
                     ) {
                         Text(
                             text = "View",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                    Button(
+                        onClick = onBookPet
+                    ) {
+                        Text(
+                            text = "Book",
                             style = MaterialTheme.typography.labelLarge
                         )
                     }

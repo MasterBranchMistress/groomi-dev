@@ -60,7 +60,7 @@ sealed interface CreateServiceResult {
 }
 interface ServiceRepositoryInterface {
 
-    suspend fun readAllServices(businessId: UUID): ReadAllServicesResult
+    suspend fun readAllServices(businessId: UUID?): ReadAllServicesResult
     suspend fun deleteService(serviceId: UUID): DeleteServiceResult
 
     suspend fun  readService(serviceId: UUID):ReadServiceResult

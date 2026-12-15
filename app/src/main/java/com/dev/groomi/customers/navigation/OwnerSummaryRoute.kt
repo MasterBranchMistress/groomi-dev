@@ -1,5 +1,7 @@
 package com.dev.groomi.customers.navigation
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,7 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.dev.groomi.appointment.viewmodel.AppointmentsViewModel
+import com.dev.groomi.appointment.viewmodel.CreateAppointmentViewModel
 import com.dev.groomi.customers.ui.OwnerSummaryScreen
 import com.dev.groomi.customers.viewmodel.OwnerSummaryViewModel
 import com.dev.groomi.customers.viewmodel.UpdateCustomerViewModel
@@ -18,6 +23,7 @@ import com.dev.groomi.shared.navigation.Screen
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun OwnerSummaryRoute(
     navController: NavController,
@@ -25,11 +31,14 @@ fun OwnerSummaryRoute(
 ) {
     val viewModel: OwnerSummaryViewModel = hiltViewModel()
     val petsViewModel: OwnersPetsViewModel =  hiltViewModel()
+    val appointmentsViewModel: AppointmentsViewModel =  hiltViewModel()
+    val createAppointmentViewModel: CreateAppointmentViewModel =  hiltViewModel()
     val petViewModel: PetViewModel = hiltViewModel()
     val updateCustomerViewModel: UpdateCustomerViewModel = hiltViewModel()
     val ownerSummaryUiState by viewModel.uiState.collectAsState()
     val petsUiState by petsViewModel.uiState.collectAsState()
-    val petUiState by petViewModel.uiState.collectAsState()
+    val appointmentUiState by appointmentsViewModel.appointmentsUiState.collectAsStateWithLifecycle()
+    val createAppointmentUiState by createAppointmentViewModel.uiState.collectAsStateWithLifecycle()
     val updateCustomerUiState by updateCustomerViewModel.uiState.collectAsState()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -49,8 +58,8 @@ fun OwnerSummaryRoute(
             updateCustomerViewModel.initialize(ownerSummaryUiState)
             viewModel.openUpdateCustomerModal()
         },
-        onBookAppointmentClick = {},
-        onAddPetClick = {customerId -> navController.navigate("add-pet/$customerId")},
+        onBookPet = appointmentsViewModel::openAddAppointmentDialog,
+        onAddPetClick = { customerId -> navController.navigate("add-pet/$customerId") },
         onViewPet = { petId ->
             petViewModel.readPet(petId)
             navController.navigate("pets/$petId")
@@ -88,7 +97,8 @@ fun OwnerSummaryRoute(
                 customerId,
                 {
                     viewModel.dismissUpdateCustomerModal()
-                    navController.navigate(Screen.UpdateCustomerSuccess.route) },
+                    navController.navigate(Screen.UpdateCustomerSuccess.route)
+                },
                 { error ->
                     scope.launch {
                         snackbarHostState.showSnackbar(
@@ -99,7 +109,15 @@ fun OwnerSummaryRoute(
             )
         },
         onDismissUpdateModal = viewModel::dismissUpdateCustomerModal,
-        snackbarHostState = snackbarHostState
+        snackbarHostState = snackbarHostState,
+        appointmentsUiState = appointmentUiState,
+        createAppointmentsUiState = createAppointmentUiState,
+        onCloseCreateAppointmentDialog = appointmentsViewModel::closeAppointmentDialog,
+        onServiceSelected = createAppointmentViewModel::onServiceIdsChange,
+        onGroomerSelected = createAppointmentViewModel::onAssignedGroomerIdChange,
+        onAppointmentDateChange = createAppointmentViewModel::onAppointmentDateChange,
+        onAppointmentTimeChange = createAppointmentViewModel::onAppointmentTimeChange,
+        onNotesChange = createAppointmentViewModel::onNotesChange,
     )
 }
 

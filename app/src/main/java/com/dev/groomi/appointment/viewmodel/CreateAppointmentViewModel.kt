@@ -6,6 +6,13 @@ import androidx.lifecycle.ViewModel
 import com.dev.groomi.appointment.repository.AppointmentRepositoryInterface
 import com.dev.groomi.appointment.repository.CreateAppointmentResult
 import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
+import com.dev.groomi.appointment.ui.components.dropdown_dto.CustomerDropdownOption
+import com.dev.groomi.appointment.ui.components.dropdown_dto.GroomerDropdownOption
+import com.dev.groomi.appointment.ui.components.dropdown_dto.PetDropdownOption
+import com.dev.groomi.appointment.ui.components.dropdown_dto.ServiceDropdownOption
+import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
+import com.dev.groomi.dashboard.viewmodel.DashboardUiState
+import com.dev.groomi.pets.viewmodel.PetUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +30,7 @@ data class CreateAppointmentUiState(
     val customerId: UUID =  UUID.randomUUID(),
     val petId: UUID = UUID.randomUUID(),
     val assignedGroomerId: UUID? =  null,
+    val groomerDropdownOption: List<GroomerDropdownOption> = emptyList(),
     val serviceIds: List<UUID>? =  null,
     val appointmentDate: LocalDate = LocalDate.now(),
     val appointmentTime: String = "",
@@ -42,6 +50,13 @@ class CreateAppointmentViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(CreateAppointmentUiState())
     val uiState: StateFlow<CreateAppointmentUiState> = _uiState.asStateFlow()
+
+    private val _dashboardUiState = MutableStateFlow(DashboardUiState())
+    val dashboardUiState: StateFlow<DashboardUiState> =  _dashboardUiState.asStateFlow()
+    private val _petUiState = MutableStateFlow(PetUiState())
+    val petUiState: StateFlow<PetUiState> =  _petUiState.asStateFlow()
+    private val _ownerUiState = MutableStateFlow(OwnerSummaryUiState())
+    val ownerUiState: StateFlow<OwnerSummaryUiState> = _ownerUiState.asStateFlow()
 
 
     private fun calculateTotalDuration(): Int {
@@ -65,27 +80,6 @@ class CreateAppointmentViewModel @Inject constructor(
         }
     }
 
-    fun onBusinessIdChange(businessId: UUID) {
-        _uiState.update {
-            it.copy(
-                businessId =  businessId
-            )
-        }
-    }
-    fun onCustomerIdChange(customerId: UUID) {
-        _uiState.update {
-            it.copy(
-                customerId = customerId
-            )
-        }
-    }
-    fun onPetIdChange(petId: UUID) {
-        _uiState.update {
-            it.copy(
-                petId = petId
-            )
-        }
-    }
     fun onAppointmentTimeChange(appointmentTime: String) {
         _uiState.update {
             it.copy(
@@ -93,7 +87,6 @@ class CreateAppointmentViewModel @Inject constructor(
             )
         }
     }
-
 
     fun onAssignedGroomerIdChange(assignedGroomerId: UUID?) {
         _uiState.update {
@@ -137,13 +130,13 @@ class CreateAppointmentViewModel @Inject constructor(
        setLoadingState(true)
         try{
             when(val result = repository.createAppointment(
-                uiState.value.businessId,
-                uiState.value.customerId,
-                uiState.value.petId,
+                dashboardUiState.value.businessId,
+                ownerUiState.value.ownerId,
+                petUiState.value.pet.id,
                 uiState.value.assignedGroomerId,
                 uiState.value.serviceIds,
                 uiState.value.appointmentDate.toString(),
-                uiState.value.endDate,
+                uiState.value.appointmentTime,
                 uiState.value.notes
             )){
                 is CreateAppointmentResult.Success -> {

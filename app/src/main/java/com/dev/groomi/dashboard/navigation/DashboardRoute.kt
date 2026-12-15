@@ -66,14 +66,5 @@ fun DashboardRoute(
             )
         },
         appointmentsUiState = appointmentsUiState,
-        createAppointmentUiState = createAppointmentUiState,
-        onCloseCreateAppointmentDialog = appointmentsViewModel::closeAppointmentDialog,
-        onCreateAppointment = appointmentsViewModel::openAddAppointmentDialog,
-        onPetSelected = createAppointmentViewModel::onPetIdChange,
-        onGroomerSelected = createAppointmentViewModel::onAssignedGroomerIdChange,
-        onServiceSelected = createAppointmentViewModel::onServiceIdsChange,
-        onAppointmentDateChange = createAppointmentViewModel::onAppointmentDateChange,
-        onAppointmentTimeChange = createAppointmentViewModel::onAppointmentTimeChange,
-        onNotesChange = createAppointmentViewModel::onNotesChange
     )
 }

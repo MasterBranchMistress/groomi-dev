@@ -20,7 +20,7 @@ class ServiceRepository @Inject constructor(
     private val tokenManager: TokenManager
 ) : ServiceRepositoryInterface {
 
-    override suspend fun readAllServices(businessId: UUID): ReadAllServicesResult {
+    override suspend fun readAllServices(businessId: UUID?): ReadAllServicesResult {
         return try {
             val response = api.readAllServices(
                 ReadAllServicesRequest(

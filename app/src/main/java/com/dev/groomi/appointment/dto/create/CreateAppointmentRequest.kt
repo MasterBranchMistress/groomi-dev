@@ -3,8 +3,8 @@ package com.dev.groomi.appointment.dto.create
 import java.util.UUID
 
 data class CreateAppointmentRequest(
-    val businessId: UUID,
-    val customerId: UUID,
+    val businessId: UUID?,
+    val customerId: UUID?,
     val petId: UUID,
     val assignedGroomerId: UUID?,
     val serviceIds: List<UUID>?,

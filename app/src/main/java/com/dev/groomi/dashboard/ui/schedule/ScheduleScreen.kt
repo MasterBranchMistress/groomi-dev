@@ -42,37 +42,14 @@ import java.util.UUID
 @Composable
 fun ScheduleScreen(
     uiState: AppointmentsUiState,
-    createAppointmentsUiState: CreateAppointmentUiState,
-    onAddAppointment: () -> Unit,
-    onCloseCreateAppointmentDialog: () -> Unit,
     modifier: Modifier,
     snackbarHostState: SnackbarHostState,
-    onCustomerSelected: (UUID) -> Unit,
-    onPetSelected: (UUID) -> Unit,
-    onServiceSelected: (List<ServiceDropdownOption>) -> Unit,
-    onGroomerSelected: (UUID?) -> Unit,
-    onAppointmentDateChange: (LocalDate) -> Unit,
-    onAppointmentTimeChange: (String) -> Unit,
-    onNotesChange: (String) -> Unit
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         snackbarHost = {
             GroomiSnackbarHost(hostState = snackbarHostState)
         },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onAddAppointment,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Add appointment"
-                )
-            }
-        },
-        floatingActionButtonPosition = FabPosition.End
     ) {  _ ->
         GroomiScreenBackground()
         Column(
@@ -133,24 +110,6 @@ fun ScheduleScreen(
                         }
                     }
                 }
-            }
-            if (uiState.addAppointmentDialogIsOpen) {
-                CreateAppointmentDialog(
-                    uiState = createAppointmentsUiState,
-                    customerOptions = emptyList(),
-                    petOptions = emptyList(),
-                    groomerOptions = emptyList(),
-                    serviceOptions = emptyList(),
-                    onDismiss = onCloseCreateAppointmentDialog,
-                    onCreateAppointment = {},
-                    onCustomerSelected = onCustomerSelected,
-                    onPetSelected = onPetSelected,
-                    onServiceSelected = onServiceSelected,
-                    onGroomerSelected = onGroomerSelected,
-                    onAppointmentDateChange = onAppointmentDateChange,
-                    onAppointmentTimeChange = onAppointmentTimeChange,
-                    onNotesChange = onNotesChange
-                )
             }
         }
     }

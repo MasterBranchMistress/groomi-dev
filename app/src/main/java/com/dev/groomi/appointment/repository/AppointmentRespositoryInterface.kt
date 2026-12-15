@@ -23,8 +23,8 @@ sealed interface ReadAllAppointmentsResult {
 
     interface AppointmentRepositoryInterface {
     suspend fun createAppointment(
-        businessId: UUID,
-        customerId: UUID,
+        businessId: UUID?,
+        customerId: UUID?,
         petId: UUID,
         assignedGroomerId: UUID?,
         serviceIds: List<UUID>?,

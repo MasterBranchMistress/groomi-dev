@@ -49,7 +49,7 @@ class ServicesViewModel @Inject constructor(
     private val _serviceUiState = MutableStateFlow(ServiceUiState())
     val serviceUiState: StateFlow<ServiceUiState> =
         _serviceUiState.asStateFlow()
-    fun readAllServices(businessId: UUID) {
+    fun readAllServices(businessId: UUID?) {
         Log.d("ServicesViewModel", "Business ID: $businessId")
 
         viewModelScope.launch {

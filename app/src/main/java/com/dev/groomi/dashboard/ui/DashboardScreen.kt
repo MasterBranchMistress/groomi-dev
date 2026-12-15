@@ -21,22 +21,13 @@ import java.util.UUID
 @Composable
 fun DashboardScreen(
     customersUiState: AllCustomersUiState,
-    createAppointmentUiState: CreateAppointmentUiState,
     appointmentsUiState: AppointmentsUiState,
     onAppointmentClick: (String) -> Unit,
     onViewSchedule: () -> Unit,
     onViewServices: () -> Unit,
     onAddCustomer: () -> Unit,
     onAddAppointment: () -> Unit,
-    onCreateAppointment: () -> Unit,
-    onCloseCreateAppointmentDialog: () -> Unit,
     onCustomerSelected: (UUID) -> Unit,
-    onPetSelected: (UUID) -> Unit,
-    onGroomerSelected: (UUID?) -> Unit,
-    onServiceSelected: (List<UUID>) -> Unit,
-    onAppointmentDateChange: (LocalDate) -> Unit,
-    onAppointmentTimeChange: (String) -> Unit,
-    onNotesChange: (String) -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
@@ -56,16 +47,6 @@ fun DashboardScreen(
                 modifier = Modifier,
                 snackbarHostState = snackbarHostState,
                 uiState = appointmentsUiState,
-                onAddAppointment = onCreateAppointment,
-                createAppointmentsUiState = createAppointmentUiState,
-                onCloseCreateAppointmentDialog = onCloseCreateAppointmentDialog,
-                onCustomerSelected = onCustomerSelected,
-                onPetSelected = onPetSelected,
-                onServiceSelected = onServiceSelected,
-                onGroomerSelected = onGroomerSelected,
-                onAppointmentDateChange = onAppointmentDateChange,
-                onAppointmentTimeChange = onAppointmentTimeChange,
-                onNotesChange = onNotesChange
             )
         },
         customersContent = {
@@ -95,15 +76,6 @@ private fun HomeScreenPreview() {
         onCustomerSelected = {},
         snackbarHostState = SnackbarHostState(),
         appointmentsUiState = AppointmentsUiState(),
-        createAppointmentUiState = CreateAppointmentUiState(),
-        onCloseCreateAppointmentDialog = {},
-        onCreateAppointment = {},
-        onPetSelected = {},
-        onGroomerSelected = {},
-        onServiceSelected = {},
-        onAppointmentDateChange = {},
-        onAppointmentTimeChange = {},
-        onNotesChange = {}
     )
 }
 

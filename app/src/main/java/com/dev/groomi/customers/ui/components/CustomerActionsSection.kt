@@ -25,7 +25,7 @@ import com.dev.groomi.R
 
 @Composable
 fun CustomerActionsSection(
-    onBookAppointmentClick: () -> Unit,
+    onSendInvoiceClick: () -> Unit,
     onEditCustomerClick: () -> Unit
 ) {
     Row(
@@ -36,20 +36,20 @@ fun CustomerActionsSection(
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Button(
-            onClick = onBookAppointmentClick,
+            onClick = onSendInvoiceClick,
             shape = RoundedCornerShape(8.dp),
             contentPadding = PaddingValues(horizontal = 12.dp),
             modifier = Modifier.weight(1f)
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(R.drawable.calendar_month_24px),
+                imageVector = ImageVector.vectorResource(R.drawable.library_books_filled_24px),
                 contentDescription = "User",
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.size(6.dp))
 
 
-            Text("Book Appointment")
+            Text("Send Invoice")
         }
 
         OutlinedButton(

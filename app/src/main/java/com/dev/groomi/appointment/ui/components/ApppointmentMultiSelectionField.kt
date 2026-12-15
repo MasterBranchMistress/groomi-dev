@@ -14,7 +14,7 @@ fun AppointmentMultiSelectionField(
     placeholder: String,
     options: List<AppointmentServiceOption>,
     selectedIds: List<UUID>?,
-    onSelected: (List<ServiceDropdownOption>) -> Unit
+    onSelected: (List<UUID>?) -> Unit
 ) {
     val selectedLabels = options
         .filter { selectedIds?.contains(it.serviceId) == true }
