@@ -55,8 +55,6 @@ fun OwnerSummaryRoute(
     LaunchedEffect(customerId) {
             viewModel.loadPetOwnerInformation(customerId)
             petsViewModel.readOwnersPets(customerId)
-            createAppointmentViewModel.onLoadAvailableServices(dashboardUiState.businessId)
-
     }
     OwnerSummaryScreen(
         ownerSummaryUiState = ownerSummaryUiState,
@@ -67,7 +65,10 @@ fun OwnerSummaryRoute(
             updateCustomerViewModel.initialize(ownerSummaryUiState)
             viewModel.openUpdateCustomerModal()
         },
-        onBookPet = {petId -> appointmentsViewModel.openAddAppointmentDialog(petId)},
+        onBookPet = {petId ->
+            petViewModel.readPet(petId)
+            createAppointmentViewModel.onLoadAvailableServices(dashboardUiState.businessId)
+            appointmentsViewModel.openAddAppointmentDialog(petId)},
         onAddPetClick = { customerId -> navController.navigate("add-pet/$customerId") },
         onViewPet = { petId ->
             petViewModel.readPet(petId)

@@ -25,16 +25,6 @@ import coil.compose.AsyncImage
 import com.dev.groomi.pets.dto.enums.PetSpecies
 import java.util.UUID
 
-//UUID id,
-//UUID customerId,
-//String name,
-//PetSpecies species,
-//String breed,
-//PetGender gender,
-//LocalDate dateOfBirth,
-//BigDecimal weight,
-//String notes,
-//String photoUrl
 
 
 @Composable
@@ -46,7 +36,7 @@ fun PetCard(
     notes: String?,
     photoUrl: String?,
     onViewPet: (UUID?) -> Unit,
-    onBookPet: () -> Unit
+    onBookPet: (UUID?) -> Unit
 ) {
 
      fun producePhoto(): String {
@@ -126,7 +116,7 @@ fun PetCard(
                         )
                     }
                     Button(
-                        onClick = onBookPet
+                        onClick = {onBookPet(id)}
                     ) {
                         Text(
                             text = "Book",

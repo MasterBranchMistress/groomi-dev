@@ -28,7 +28,7 @@ import java.util.UUID
 fun CustomerPetsSection(
     petsUistate: OwnerPetsUistate,
     onViewPet: (UUID?) -> Unit,
-    onBookPet: () -> Unit,
+    onBookPet: (UUID?) -> Unit,
     onAddPetClick: () -> Unit
 ) {
     val pets = petsUistate.pets
@@ -107,7 +107,7 @@ fun CustomerPetsSection(
                             species = pet.species,
                             notes = pet.notes,
                             onViewPet = { onViewPet(pet.id) },
-                            onBookPet = onBookPet
+                            onBookPet = {onBookPet(pet.id)}
                         )
                     }
                 }

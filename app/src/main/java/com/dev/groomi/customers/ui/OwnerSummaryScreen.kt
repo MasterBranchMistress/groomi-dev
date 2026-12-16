@@ -139,7 +139,7 @@ fun OwnerSummaryScreen(
                         petsUistate = petsUiState,
                         onAddPetClick = { onAddPetClick(ownerSummaryUiState.ownerId) },
                         onViewPet = onViewPet,
-                        onBookPet = {onBookPet(petUiState.pet.id)},
+                        onBookPet = onBookPet,
                     )
                 }
             }
@@ -165,7 +165,7 @@ fun OwnerSummaryScreen(
                 petUiState =  petUiState,
                 uiState = createAppointmentsUiState,
                 groomerOptions = emptyList(),
-                serviceOptions = emptyList(),
+                serviceOptions = createAppointmentsUiState.availableServices,
                 onDismiss = onCloseCreateAppointmentDialog,
                 onCreateAppointment = {},
                 onServiceSelected = onServiceSelected,
