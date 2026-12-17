@@ -40,11 +40,7 @@ import coil.compose.AsyncImage
 import com.dev.groomi.appointment.ui.components.AppointmentMultiSelectionField
 import com.dev.groomi.appointment.ui.components.AppointmentSelectionField
 import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
-import com.dev.groomi.appointment.ui.components.DropdownOption
-import com.dev.groomi.appointment.ui.components.dropdown_dto.CustomerDropdownOption
 import com.dev.groomi.appointment.ui.components.dropdown_dto.GroomerDropdownOption
-import com.dev.groomi.appointment.ui.components.dropdown_dto.PetDropdownOption
-import com.dev.groomi.appointment.ui.components.dropdown_dto.ServiceDropdownOption
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
 import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
 import com.dev.groomi.pets.viewmodel.PetUiState
@@ -60,7 +56,7 @@ fun CreateAppointmentDialog(
     ownerSummaryUiState: OwnerSummaryUiState,
     petUiState: PetUiState,
     uiState: CreateAppointmentUiState,
-    groomerOptions: List<GroomerDropdownOption>,
+    groomerOptions: List<com.dev.groomi.business.dto.dropdown.GroomerDropdownOption>,
     onDismiss: () -> Unit,
     onCreateAppointment: () -> Unit,
     onServiceSelected: (List<UUID>) -> Unit,
@@ -242,7 +238,13 @@ fun CreateAppointmentDialog(
                         placeholder = "Unassigned",
                         options = groomerOptions.map {
                             groomer ->
-                            DropdownOption(groomer.id, groomer.name)
+                            GroomerDropdownOption(
+                                groomer.memberId,
+                                groomer.groomerId,
+                                groomer.groomerFirstName,
+                                groomer.groomerLastName,
+                                groomer.userType
+                            )
                         },
                         selectedId = uiState.assignedGroomerId,
                         onSelected = onGroomerSelected,
@@ -347,10 +349,10 @@ fun CreateAppointmentDialog(
 
                 // Bottom action
                 Button(
-                    enabled = !uiState.isLoading &&
-                            uiState.serviceIds?.isNotEmpty() == true &&
-                            uiState.appointmentDate.toString().isNotBlank() &&
-                            uiState.endDate.isNotBlank(),
+                    enabled = !uiState.isLoading
+                            && uiState.serviceIds.isNotEmpty()
+                            && uiState.appointmentDate.toString().isNotBlank()
+                            && uiState.appointmentTime.isNotBlank(),
                     onClick = onCreateAppointment,
                     modifier = Modifier
                         .fillMaxWidth()

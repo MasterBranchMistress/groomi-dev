@@ -1,5 +1,6 @@
 package com.dev.groomi.dashboard.repository
 
+import android.util.Log
 import com.dev.groomi.dashboard.api.DashboardApi
 import com.dev.groomi.dashboard.dto.LoadUserDashboardRequest
 import com.dev.groomi.dashboard.dto.LoadUserDashboardResponse
@@ -31,6 +32,7 @@ class DashboardRepository @Inject constructor(
         assert(token != null)
         return try {
             val response = api.loadUserDashboard(LoadUserDashboardRequest(token))
+            Log.d("GROOMER_DASH: ", response.toString())
             LoadUserDashboardResult.Success(
                 data = response
             )

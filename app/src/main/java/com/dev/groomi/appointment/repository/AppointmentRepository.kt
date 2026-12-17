@@ -1,5 +1,8 @@
 package com.dev.groomi.appointment.repository
 
+import android.os.Build
+import android.util.Log
+import androidx.annotation.RequiresApi
 import com.dev.groomi.appointment.api.AppointmentApi
 import com.dev.groomi.appointment.dto.create.CreateAppointmentRequest
 import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsRequest
@@ -7,6 +10,7 @@ import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
 import retrofit2.HttpException
 import java.io.IOException
+import java.time.LocalDateTime
 import java.util.UUID
 import javax.inject.Inject
 
@@ -15,14 +19,15 @@ class AppointmentRepository @Inject constructor(
     private val tokenManager: TokenManager
 ) : AppointmentRepositoryInterface {
 
+    @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun createAppointment(
         businessId: UUID?,
         customerId: UUID?,
         petId: UUID,
         assignedGroomerId: UUID?,
         serviceIds: List<UUID>?,
-        appointmentDate: String,
-        endDate: String,
+        appointmentDate: LocalDateTime?,
+        endDate: LocalDateTime,
         notes: String
     ): CreateAppointmentResult {
         return try {
@@ -33,19 +38,20 @@ class AppointmentRepository @Inject constructor(
                     petId,
                     assignedGroomerId,
                     serviceIds,
-                    appointmentDate,
-                    endDate,
+                    appointmentDate.toString(),
+                    appointmentDate.toString(),
                     notes,
                     tokenManager.getToken().toString()
                 )
             )
+            Log.d("CREATE_APP_RESPONSE: ", response.toString())
             CreateAppointmentResult.Success(
                 response
             )
         } catch (error: HttpException) {
             val errorResponse = parseErrorMessage(error)
+            Log.d("CREATE_APP_RESPONSE: ", errorResponse)
             CreateAppointmentResult.Failure(errorResponse)
-        } catch (error: IOException) {
             CreateAppointmentResult.Failure(
                 "Network Unavailable. Check your internet connection and try again."
             )

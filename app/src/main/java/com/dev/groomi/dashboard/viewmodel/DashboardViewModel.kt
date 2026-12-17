@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dev.groomi.dashboard.repository.DashboardRepositoryInterface
 import com.dev.groomi.dashboard.repository.LoadUserDashboardResult
+import com.dev.groomi.shared.enums.UserType
 import com.dev.groomi.shared.ui.components.search.GroomiSearchData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -21,7 +22,9 @@ data class DashboardUiState(
     val firstName: String = "",
     val lastName: String = "",
     val email: String = "",
+    val businessGroupId: UUID? =  null,
     val businessId: UUID? = null,
+    val userType: UserType? = UserType.EMPLOYEE,
     val error: String? = null
 )
 
@@ -45,7 +48,9 @@ class DashboardViewModel @Inject constructor(
                             firstName = user.firstName,
                             lastName = user.lastName,
                             email = user.email,
+                            businessGroupId = user.businessGroupId,
                             businessId = user.businessId,
+                            userType = user.userType,
                             error = null
                         )
                     }

@@ -1,5 +1,6 @@
 package com.dev.groomi.appointment.dto.create
 
+import java.time.LocalDateTime
 import java.util.UUID
 
 data class CreateAppointmentRequest(
@@ -8,8 +9,8 @@ data class CreateAppointmentRequest(
     val petId: UUID,
     val assignedGroomerId: UUID?,
     val serviceIds: List<UUID>?,
-    val appointmentDate: String,
-    val endDate: String,
+    val appointmentDate: String?,
+    val endDate: String?,
     val notes: String,
     val groomerToken: String
 )

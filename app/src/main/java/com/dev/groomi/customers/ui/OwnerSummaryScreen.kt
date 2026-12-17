@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
 import com.dev.groomi.appointment.ui.modals.CreateAppointmentDialog
 import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
@@ -68,6 +67,7 @@ fun OwnerSummaryScreen(
     onDeleteCustomerClick: () -> Unit,
     onDismissDeleteCustomerClick: () -> Unit,
     onConfirmDeleteCustomer: (UUID?) -> Unit,
+    onCreateAppointment: () -> Unit,
     appointmentsUiState: AppointmentsUiState,
     createAppointmentsUiState: CreateAppointmentUiState,
     onCloseCreateAppointmentDialog: () -> Unit,
@@ -164,10 +164,10 @@ fun OwnerSummaryScreen(
                 ownerSummaryUiState =  ownerSummaryUiState,
                 petUiState =  petUiState,
                 uiState = createAppointmentsUiState,
-                groomerOptions = emptyList(),
+                groomerOptions = createAppointmentsUiState.groomerList,
                 serviceOptions = createAppointmentsUiState.availableServices,
                 onDismiss = onCloseCreateAppointmentDialog,
-                onCreateAppointment = {},
+                onCreateAppointment = onCreateAppointment,
                 onServiceSelected = onServiceSelected,
                 onGroomerSelected = onGroomerSelected,
                 onAppointmentDateChange = onAppointmentDateChange,
@@ -220,6 +220,7 @@ private fun OwnerSummaryScreenPreview() {
             onAppointmentTimeChange = {},
             onNotesChange = {},
             onBookPet = {},
+            onCreateAppointment = {},
             petUiState = PetUiState()
         )
     }

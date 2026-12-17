@@ -20,7 +20,6 @@ import com.dev.groomi.customers.viewmodel.UpdateCustomerViewModel
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
 import com.dev.groomi.pets.viewmodel.OwnersPetsViewModel
 import com.dev.groomi.pets.viewmodel.PetViewModel
-import com.dev.groomi.services.viewmodel.ServicesViewModel
 import com.dev.groomi.shared.navigation.Screen
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -68,6 +67,7 @@ fun OwnerSummaryRoute(
         onBookPet = {petId ->
             petViewModel.readPet(petId)
             createAppointmentViewModel.onLoadAvailableServices(dashboardUiState.businessId)
+            createAppointmentViewModel.onLoadGroomers(dashboardUiState.businessGroupId)
             appointmentsViewModel.openAddAppointmentDialog(petId)},
         onAddPetClick = { customerId -> navController.navigate("add-pet/$customerId") },
         onViewPet = { petId ->
@@ -128,6 +128,24 @@ fun OwnerSummaryRoute(
         onAppointmentDateChange = createAppointmentViewModel::onAppointmentDateChange,
         onAppointmentTimeChange = createAppointmentViewModel::onAppointmentTimeChange,
         onNotesChange = createAppointmentViewModel::onNotesChange,
+        onCreateAppointment = {
+            createAppointmentViewModel.onCreateAppointment(
+                dashboardUiState.businessId,
+                customerId,
+                onSuccess = {
+                    appointmentsViewModel.closeAppointmentDialog()
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Appointment created successfully.")
+                    }
+                    createAppointmentViewModel.onReset()
+                },
+                onFailure = {
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Failed to create appointment. Please try again later.")
+                    }
+                }
+            )
+        },
         onSendInvoiceClick = {},
         petUiState = petUiState,
     )

@@ -3,6 +3,7 @@ package com.dev.groomi.appointment.repository
 import com.dev.groomi.appointment.dto.create.CreateAppointmentResponse
 import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsResponse
 import com.dev.groomi.shared.network.ApiResponse
+import java.time.LocalDateTime
 import java.util.UUID
 
 
@@ -28,8 +29,8 @@ sealed interface ReadAllAppointmentsResult {
         petId: UUID,
         assignedGroomerId: UUID?,
         serviceIds: List<UUID>?,
-        appointmentDate: String,
-        endDate: String,
+        appointmentDate: LocalDateTime?,
+        endDate: LocalDateTime,
         notes: String,
         ): CreateAppointmentResult
 

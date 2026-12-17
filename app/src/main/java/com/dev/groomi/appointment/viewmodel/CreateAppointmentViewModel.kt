@@ -1,17 +1,21 @@
 package com.dev.groomi.appointment.viewmodel
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dev.groomi.appointment.repository.AppointmentRepositoryInterface
 import com.dev.groomi.appointment.repository.CreateAppointmentResult
 import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
+import com.dev.groomi.business.dto.dropdown.GroomerDropdownOption
+import com.dev.groomi.business.repository.BusinessRepositoryInterface
+import com.dev.groomi.business.repository.ReadGroomerDropdownResult
 import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.pets.viewmodel.PetUiState
 import com.dev.groomi.services.repository.ReadAllServicesResult
-import com.dev.groomi.services.repository.ServiceRepository
+import com.dev.groomi.services.repository.ServiceRepositoryInterface
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +23,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import java.util.UUID
 import javax.inject.Inject
 
@@ -37,6 +43,7 @@ data class CreateAppointmentUiState(
     val notes: String = "",
     val calculatedEndTime: String = "",
     val availableServices: List<AppointmentServiceOption> = emptyList(),
+    val groomerList: List<GroomerDropdownOption> = emptyList(),
     val totalDurationMinutes: Int = 0
 )
 
@@ -44,7 +51,8 @@ data class CreateAppointmentUiState(
 @HiltViewModel
 class CreateAppointmentViewModel @Inject constructor(
     private val repository: AppointmentRepositoryInterface,
-    private val serviceRepository: ServiceRepository
+    private val serviceRepository: ServiceRepositoryInterface,
+    private val businessRepository: BusinessRepositoryInterface
 ) : ViewModel() {
 
 
@@ -96,7 +104,7 @@ class CreateAppointmentViewModel @Inject constructor(
                 serviceIds = serviceIds,
                 totalDurationMinutes = it.availableServices
                     .filter { service ->
-                        serviceIds.orEmpty().contains(service.serviceId)
+                        serviceIds.contains(service.serviceId)
                     }
                     .sumOf { it.durationMinutes }
             )
@@ -117,40 +125,92 @@ class CreateAppointmentViewModel @Inject constructor(
         }
     }
 
+
     @RequiresApi(Build.VERSION_CODES.O)
-    suspend fun onCreateAppointment(
+    fun onCreateAppointment(
+        businessId: UUID?,
+        customerId: UUID?,
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
-    ){
-       setLoadingState(true)
-        try{
-            when(val result = repository.createAppointment(
-                dashboardUiState.value.businessId,
-                ownerUiState.value.ownerId,
-                petUiState.value.pet.id,
-                uiState.value.assignedGroomerId,
-                uiState.value.serviceIds,
-                uiState.value.appointmentDate.toString(),
-                uiState.value.appointmentTime,
-                uiState.value.notes
-            )){
-                is CreateAppointmentResult.Success -> {
-                    setLoadingState(false)
-                    onSuccess()
+    ) {
+        viewModelScope.launch {
+            setLoadingState(true)
+
+            try {
+                val appointmentDateTime = LocalDateTime.of(
+                    uiState.value.appointmentDate,
+                    LocalTime.parse(uiState.value.appointmentTime)
+                )
+
+                Log.d("CREATE_APP_DEBUG", "========== REQUEST ==========")
+                Log.d("CREATE_APP_DEBUG", "Business ID: $businessId")
+                Log.d("CREATE_APP_DEBUG", "Customer ID: $customerId")
+                Log.d("CREATE_APP_DEBUG", "Pet ID: ${petUiState.value.pet.id}")
+                Log.d("CREATE_APP_DEBUG", "Assigned Groomer: ${uiState.value.assignedGroomerId}")
+                Log.d("CREATE_APP_DEBUG", "Service IDs: ${uiState.value.serviceIds}")
+                Log.d("CREATE_APP_DEBUG", "Appointment Date: $appointmentDateTime")
+                Log.d("CREATE_APP_DEBUG", "Appointment Time: ${uiState.value.appointmentTime}")
+                Log.d("CREATE_APP_DEBUG", "Notes: ${uiState.value.notes}")
+
+
+                val result = repository.createAppointment(
+                    businessId,
+                    customerId,
+                    petUiState.value.pet.id,
+                    uiState.value.assignedGroomerId,
+                    uiState.value.serviceIds,
+                    appointmentDateTime,
+                    LocalDateTime.now(),
+                    uiState.value.notes
+                )
+
+                Log.d("CREATE_APP_DEBUG", "========== RESPONSE ==========")
+
+                when (result) {
+                    is CreateAppointmentResult.Success -> {
+                        Log.d("CREATE_APP_DEBUG", "Status: SUCCESS")
+                        Log.d("CREATE_APP_DEBUG", "Response: ${result.data}")
+
+                        setLoadingState(false)
+                        onSuccess()
+                    }
+
+                    is CreateAppointmentResult.Failure -> {
+                        Log.e("CREATE_APP_DEBUG", "Status: FAILURE")
+                        Log.e("CREATE_APP_DEBUG", "Error: ${result.error}")
+
+                        setLoadingState(false)
+                        onFailure(result.error)
+                    }
                 }
 
-                is CreateAppointmentResult.Failure -> {
-                    setLoadingState(false)
-                    onFailure(result.error)
+            } catch (error: Exception) {
+                Log.e("CREATE_APP_DEBUG", "========== EXCEPTION ==========")
+                Log.e("CREATE_APP_DEBUG", "Type: ${error::class.java.name}")
+                Log.e("CREATE_APP_DEBUG", "Message: ${error.message}")
+                Log.e("CREATE_APP_DEBUG", "Stack trace:", error)
+
+                setLoadingState(false)
+
+                _uiState.update {
+                    it.copy(error = error.message.toString())
                 }
+
+                onFailure(error.message ?: "An unexpected error occurred.")
             }
-        }catch (error: Exception){
-            setLoadingState(false)
-            _uiState.update {
-                it.copy(
-                    error = error.message.toString()
-                )
-            }
+        }
+    }
+
+
+    fun onReset(){
+        _uiState.update {
+            it.copy(
+                isLoading = false,
+                assignedGroomerId = null,
+                serviceIds = emptyList(),
+                appointmentTime = "",
+                notes = ""
+            )
         }
     }
 
@@ -194,8 +254,46 @@ class CreateAppointmentViewModel @Inject constructor(
             }
         }
     }
-
-
+    fun onLoadGroomers(businessGroupId: UUID?){
+        viewModelScope.launch {
+            setLoadingState(true)
+            try{
+                when(val result = businessRepository.readGroomerDropdownOptions(businessGroupId)){
+                    is ReadGroomerDropdownResult.Success -> {
+                        val groomers =  result.data.data.groomerList.map {
+                            groomer ->
+                            GroomerDropdownOption(
+                                groomer.memberId,
+                                groomer.groomerId,
+                                groomer.groomerFirstName,
+                                groomer.groomerLastName,
+                                groomer.userType
+                            )
+                        }
+                        _uiState.update {
+                            it.copy(
+                                groomerList = groomers
+                            )
+                        }
+                        setLoadingState(false)
+                    }
+                    is ReadGroomerDropdownResult.Failure -> {
+                        setLoadingState(false)
+                        _uiState.update {
+                            it.copy(error = result.error)
+                        }
+                    }
+                }
+            }catch (error: Exception){
+                setLoadingState(false)
+                _uiState.update {
+                    it.copy(
+                        error = error.message.toString()
+                    )
+                }
+            }
+        }
+    }
     private fun setLoadingState(isLoading: Boolean) {
         _uiState.update {
             it.copy(isLoading = isLoading)
