@@ -21,26 +21,19 @@ class AppointmentRepository @Inject constructor(
 
     @RequiresApi(Build.VERSION_CODES.O)
     override suspend fun createAppointment(
-        businessId: UUID?,
-        customerId: UUID?,
-        petId: UUID,
-        assignedGroomerId: UUID?,
-        serviceIds: List<UUID>?,
-        appointmentDate: LocalDateTime?,
-        endDate: LocalDateTime,
-        notes: String
+        request: CreateAppointmentRequest
     ): CreateAppointmentResult {
         return try {
             val response = api.createAppointment(
                 CreateAppointmentRequest(
-                    businessId,
-                    customerId,
-                    petId,
-                    assignedGroomerId,
-                    serviceIds,
-                    appointmentDate.toString(),
-                    appointmentDate.toString(),
-                    notes,
+                    request.businessId,
+                    request.customerId,
+                    request.petId,
+                    request.assignedGroomerId,
+                    request.serviceIds,
+                    request.appointmentDate,
+                    request.appointmentDate,
+                    request.notes,
                     tokenManager.getToken().toString()
                 )
             )
@@ -50,7 +43,7 @@ class AppointmentRepository @Inject constructor(
             )
         } catch (error: HttpException) {
             val errorResponse = parseErrorMessage(error)
-            Log.d("CREATE_APP_RESPONSE: ", errorResponse)
+            Log.d("CREATE_APP_RESPONSE ERR: ", errorResponse)
             CreateAppointmentResult.Failure(errorResponse)
             CreateAppointmentResult.Failure(
                 "Network Unavailable. Check your internet connection and try again."

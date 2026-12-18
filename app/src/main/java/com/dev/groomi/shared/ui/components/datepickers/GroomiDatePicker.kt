@@ -35,7 +35,7 @@ private val dateFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy")
 @Composable
 fun GroomiDatePicker(
     value: String?,
-    onDateSelected: (LocalDate) -> Unit,
+    onDateSelected: (LocalDate?) -> Unit,
     modifier: Modifier = Modifier,
     label: String = "Date of Birth",
     allowFuture: Boolean

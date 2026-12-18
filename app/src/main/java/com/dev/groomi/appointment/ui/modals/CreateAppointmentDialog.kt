@@ -48,6 +48,7 @@ import com.dev.groomi.shared.ui.components.datepickers.GroomiDatePicker
 import com.dev.groomi.shared.ui.components.timepicker.GroomiTimePicker
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 import java.time.LocalDate
+import java.time.LocalTime
 import java.util.UUID
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -58,11 +59,11 @@ fun CreateAppointmentDialog(
     uiState: CreateAppointmentUiState,
     groomerOptions: List<com.dev.groomi.business.dto.dropdown.GroomerDropdownOption>,
     onDismiss: () -> Unit,
-    onCreateAppointment: () -> Unit,
+    onCreateAppointment: (UUID?) -> Unit,
     onServiceSelected: (List<UUID>) -> Unit,
     onGroomerSelected: (UUID?) -> Unit,
-    onAppointmentDateChange: (LocalDate) -> Unit,
-    onAppointmentTimeChange: (String) -> Unit,
+    onAppointmentDateChange: (LocalDate?) -> Unit,
+    onAppointmentTimeChange: (LocalTime?) -> Unit,
     onNotesChange: (String) -> Unit,
     serviceOptions: List<AppointmentServiceOption>
 ) {
@@ -276,7 +277,7 @@ fun CreateAppointmentDialog(
                         )
 
                         GroomiDatePicker(
-                            value = uiState.appointmentDate.toString(),
+                            value = uiState.chosenAppointmentDate,
                             onDateSelected = onAppointmentDateChange,
                             label = "Appointment Start Date",
                             allowFuture = true
@@ -288,7 +289,7 @@ fun CreateAppointmentDialog(
                         )
 
                         GroomiTimePicker(
-                            value = uiState.appointmentTime,
+                            value = uiState.chosenAppointmentTime,
                             onValueChange = onAppointmentTimeChange
                         )
 
@@ -351,9 +352,9 @@ fun CreateAppointmentDialog(
                 Button(
                     enabled = !uiState.isLoading
                             && uiState.serviceIds.isNotEmpty()
-                            && uiState.appointmentDate.toString().isNotBlank()
-                            && uiState.appointmentTime.isNotBlank(),
-                    onClick = onCreateAppointment,
+                            && uiState.chosenAppointmentDate.isNotBlank()
+                            && uiState.chosenAppointmentTime.isNotBlank(),
+                    onClick = {onCreateAppointment(uiState.petId)},
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp, vertical = 16.dp)

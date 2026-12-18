@@ -21,8 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.dev.groomi.appointment.dto.read.ReadAppointmentResponse
 import com.dev.groomi.shared.utils.toDisplayDate
 import com.dev.groomi.shared.utils.toDisplayTime
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
+import com.dev.groomi.shared.utils.toLocalDateTimeOrNull
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -53,34 +52,45 @@ fun AppointmentCardFull(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val appointmentDateTime = appointment.appointmentDate.toLocalDateTimeOrNull()
+
                 Text(
-                    text = "${appointment.serviceIds[0].name} w/ ${appointment.pet.name}" +
-                            " @ ${LocalDateTime.parse(appointment.appointmentDate).toDisplayTime()}",
+                    text = "${appointment.serviceIds.firstOrNull()?.name ?: "Service"} " +
+                            "w/ ${appointment.pet.name}" +
+                            (appointmentDateTime?.let {
+                                " @ ${it.toDisplayTime()}"
+                            } ?: ""),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
 
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Text(
+                        text = appointment.appointmentStatus ?: "UNKNOWN"
+                            .replace("_", " "),
+                        modifier = Modifier.padding(
+                            horizontal = 10.dp,
+                            vertical = 5.dp
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
             }
+            val appointmentDateTimeDesc = appointment.appointmentDate.toLocalDateTimeOrNull()
+            val endDateTime = appointment.endDate.toLocalDateTimeOrNull()
 
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.primaryContainer
-            ) {
-                Text(
-                    text = appointment.appointmentStatus ?: "UNKNOWN"
-                        .replace("_", " "),
-                    modifier = Modifier.padding(
-                        horizontal = 10.dp,
-                        vertical = 5.dp
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
             Text(
-                text = "${LocalDateTime.parse(appointment.appointmentDate).toDisplayDate()}: " +
-                        "${LocalDateTime.parse(appointment.appointmentDate).toDisplayTime()} - " +
-                        LocalDateTime.parse(appointment.endDate).toDisplayTime(),
+                text = if (appointmentDateTimeDesc != null && endDateTime != null) {
+                    "${appointmentDateTimeDesc.toDisplayDate()}: " +
+                            "${appointmentDateTimeDesc.toDisplayTime()} - " +
+                            endDateTime.toDisplayTime()
+                } else {
+                    "${appointment.appointmentDate} - ${appointment.endDate}"
+                },
                 style = MaterialTheme.typography.bodyMedium
             )
 

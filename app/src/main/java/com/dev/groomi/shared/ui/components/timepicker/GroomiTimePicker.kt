@@ -1,6 +1,8 @@
 
 package com.dev.groomi.shared.ui.components.timepicker
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,12 +24,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import java.time.LocalTime
 import java.util.Calendar
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun GroomiTimePicker(
     value: String,
-    onValueChange: (String) -> Unit,
+    onValueChange: (LocalTime) -> Unit,
     label: String = "Appointment Start Time"
 ) {
     var isDialogOpen by remember { mutableStateOf(false) }
@@ -56,7 +60,7 @@ fun GroomiTimePicker(
     if (isDialogOpen) {
         GroomiTimePickerDialog(
             onConfirm = { time ->
-                onValueChange(time)
+                onValueChange(LocalTime.parse(time))
                 isDialogOpen = false
             },
             onDismiss = {

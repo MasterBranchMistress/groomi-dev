@@ -41,6 +41,7 @@ import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 import java.time.LocalDate
+import java.time.LocalTime
 import java.util.UUID
 import kotlin.uuid.ExperimentalUuidApi
 
@@ -67,14 +68,14 @@ fun OwnerSummaryScreen(
     onDeleteCustomerClick: () -> Unit,
     onDismissDeleteCustomerClick: () -> Unit,
     onConfirmDeleteCustomer: (UUID?) -> Unit,
-    onCreateAppointment: () -> Unit,
     appointmentsUiState: AppointmentsUiState,
     createAppointmentsUiState: CreateAppointmentUiState,
     onCloseCreateAppointmentDialog: () -> Unit,
     onServiceSelected: (List<UUID>) -> Unit,
     onGroomerSelected: (UUID?) -> Unit,
-    onAppointmentDateChange: (LocalDate) -> Unit,
-    onAppointmentTimeChange: (String) -> Unit,
+    onAppointmentDateChange: (LocalDate?) -> Unit,
+    onAppointmentTimeChange: (LocalTime?) -> Unit,
+    onCreateAppointment: (UUID) -> Unit,
     onNotesChange: (String) -> Unit,
     petsUiState: OwnerPetsUistate,
     petUiState: PetUiState,
@@ -167,7 +168,7 @@ fun OwnerSummaryScreen(
                 groomerOptions = createAppointmentsUiState.groomerList,
                 serviceOptions = createAppointmentsUiState.availableServices,
                 onDismiss = onCloseCreateAppointmentDialog,
-                onCreateAppointment = onCreateAppointment,
+                onCreateAppointment = {onCreateAppointment(petUiState.pet.id)},
                 onServiceSelected = onServiceSelected,
                 onGroomerSelected = onGroomerSelected,
                 onAppointmentDateChange = onAppointmentDateChange,

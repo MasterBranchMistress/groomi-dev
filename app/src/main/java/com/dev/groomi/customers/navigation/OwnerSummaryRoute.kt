@@ -128,10 +128,11 @@ fun OwnerSummaryRoute(
         onAppointmentDateChange = createAppointmentViewModel::onAppointmentDateChange,
         onAppointmentTimeChange = createAppointmentViewModel::onAppointmentTimeChange,
         onNotesChange = createAppointmentViewModel::onNotesChange,
-        onCreateAppointment = {
+        onCreateAppointment = {petId ->
             createAppointmentViewModel.onCreateAppointment(
                 dashboardUiState.businessId,
                 customerId,
+                petId,
                 onSuccess = {
                     appointmentsViewModel.closeAppointmentDialog()
                     scope.launch {

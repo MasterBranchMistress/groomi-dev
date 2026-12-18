@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dev.groomi.appointment.dto.create.CreateAppointmentRequest
 import com.dev.groomi.appointment.repository.AppointmentRepositoryInterface
 import com.dev.groomi.appointment.repository.CreateAppointmentResult
 import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
@@ -37,13 +38,15 @@ data class CreateAppointmentUiState(
     val petId: UUID? = null,
     val assignedGroomerId: UUID? = null,
     val serviceIds: List<UUID> = emptyList(),
-    val appointmentDate: LocalDate = LocalDate.now(),
-    val appointmentTime: String = "",
-    val endDate: String = "",
+    val chosenAppointmentDate: String = "",
+    val appointmentDate: LocalDate? = LocalDate.now(),
+    val chosenAppointmentTime: String = "",
+    val appointmentTime: LocalTime? = LocalTime.now(),
     val notes: String = "",
     val calculatedEndTime: String = "",
     val availableServices: List<AppointmentServiceOption> = emptyList(),
     val groomerList: List<GroomerDropdownOption> = emptyList(),
+    val groomerToken: String = "",
     val totalDurationMinutes: Int = 0
 )
 
@@ -83,13 +86,23 @@ class CreateAppointmentViewModel @Inject constructor(
         }
     }
 
-    fun onAppointmentTimeChange(appointmentTime: String) {
+    fun onAppointmentTimeChange(appointmentTime: LocalTime?) {
         _uiState.update {
             it.copy(
-                appointmentTime = appointmentTime
+                appointmentTime = appointmentTime,
+                chosenAppointmentTime = appointmentTime.toString()
             )
         }
     }
+//    fun onDOBChange(chosenLocalDate: LocalDate?){
+//        _uiState.update {
+//            it.copy(chosenLocalDate = chosenLocalDate,
+//                dateOfBirth = chosenLocalDate.toString(),
+//                error = "")
+//        }
+//    }
+
+
 
     fun onAssignedGroomerIdChange(assignedGroomerId: UUID?) {
         _uiState.update {
@@ -110,10 +123,11 @@ class CreateAppointmentViewModel @Inject constructor(
             )
         }
     }
-    fun onAppointmentDateChange(appointmentDate: LocalDate) {
+    fun onAppointmentDateChange(appointmentDate: LocalDate?) {
         _uiState.update {
             it.copy(
-                appointmentDate = appointmentDate
+                appointmentDate = appointmentDate,
+                chosenAppointmentDate = appointmentDate.toString()
             )
         }
     }
@@ -130,38 +144,44 @@ class CreateAppointmentViewModel @Inject constructor(
     fun onCreateAppointment(
         businessId: UUID?,
         customerId: UUID?,
+        petId: UUID?,
         onSuccess: () -> Unit,
         onFailure: (String) -> Unit
     ) {
         viewModelScope.launch {
             setLoadingState(true)
 
-            try {
-                val appointmentDateTime = LocalDateTime.of(
-                    uiState.value.appointmentDate,
-                    LocalTime.parse(uiState.value.appointmentTime)
-                )
+            val localDateTime = LocalDateTime.of(
+                uiState.value.appointmentDate,
+                uiState.value.appointmentTime
+            ).toString()
 
+
+
+            try {
                 Log.d("CREATE_APP_DEBUG", "========== REQUEST ==========")
                 Log.d("CREATE_APP_DEBUG", "Business ID: $businessId")
                 Log.d("CREATE_APP_DEBUG", "Customer ID: $customerId")
                 Log.d("CREATE_APP_DEBUG", "Pet ID: ${petUiState.value.pet.id}")
                 Log.d("CREATE_APP_DEBUG", "Assigned Groomer: ${uiState.value.assignedGroomerId}")
                 Log.d("CREATE_APP_DEBUG", "Service IDs: ${uiState.value.serviceIds}")
-                Log.d("CREATE_APP_DEBUG", "Appointment Date: $appointmentDateTime")
-                Log.d("CREATE_APP_DEBUG", "Appointment Time: ${uiState.value.appointmentTime}")
+                Log.d("CREATE_APP_DEBUG", "Appointment Date: $localDateTime")
+                Log.d("CREATE_APP_DEBUG", "Appointment Time: $localDateTime")
                 Log.d("CREATE_APP_DEBUG", "Notes: ${uiState.value.notes}")
 
 
                 val result = repository.createAppointment(
-                    businessId,
-                    customerId,
-                    petUiState.value.pet.id,
-                    uiState.value.assignedGroomerId,
-                    uiState.value.serviceIds,
-                    appointmentDateTime,
-                    LocalDateTime.now(),
-                    uiState.value.notes
+                    CreateAppointmentRequest(
+                        businessId,
+                        customerId,
+                        petId,
+                        uiState.value.assignedGroomerId,
+                        uiState.value.serviceIds,
+                        localDateTime,
+                        localDateTime, //calculate endtime from total duration
+                        uiState.value.notes,
+                        uiState.value.groomerToken
+                    )
                 )
 
                 Log.d("CREATE_APP_DEBUG", "========== RESPONSE ==========")
@@ -208,7 +228,10 @@ class CreateAppointmentViewModel @Inject constructor(
                 isLoading = false,
                 assignedGroomerId = null,
                 serviceIds = emptyList(),
-                appointmentTime = "",
+                appointmentDate = LocalDate.now(),
+                appointmentTime = LocalTime.now(),
+                chosenAppointmentDate = "",
+                chosenAppointmentTime = "",
                 notes = ""
             )
         }
