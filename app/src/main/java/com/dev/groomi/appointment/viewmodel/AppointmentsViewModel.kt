@@ -27,8 +27,10 @@ data class AppointmentsUiState(
     val businessId: UUID = UUID.randomUUID(),
     val appointments: List<ReadAppointmentResponse> = emptyList(),
     val addAppointmentDialogIsOpen: Boolean =  false,
-    val error: String = ""
-)
+    val error: String = "",
+    val searchQuery: String = ""
+) {
+}
 
 @HiltViewModel
 class AppointmentsViewModel @Inject constructor(
@@ -111,6 +113,12 @@ class AppointmentsViewModel @Inject constructor(
             )
         }
     }
-
+    fun onSearchQueryChange(searchQuery: String){
+        _appointmentsUiState.update {
+            it.copy(
+                searchQuery =  searchQuery
+            )
+        }
+    }
 
 }

@@ -66,5 +66,6 @@ fun DashboardRoute(
             )
         },
         appointmentsUiState = appointmentsUiState,
+        onSearchQueryChange = appointmentsViewModel::onSearchQueryChange,
     )
 }

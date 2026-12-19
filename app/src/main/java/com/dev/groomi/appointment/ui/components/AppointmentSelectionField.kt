@@ -36,7 +36,7 @@ fun AppointmentSelectionField(
     var expanded by remember { mutableStateOf(false) }
 
     val selectedLabel = options.firstOrNull {
-        it.memberId == selectedId
+        it.userId == selectedId
     }?.let {
         "${it.firstName} ${it.lastName}"
     } ?: placeholder
@@ -100,7 +100,7 @@ fun AppointmentSelectionField(
                         }
                     },
                     onClick = {
-                        onSelected(groomer.memberId)
+                        onSelected(groomer.userId)
                         expanded = false
                     }
                 )

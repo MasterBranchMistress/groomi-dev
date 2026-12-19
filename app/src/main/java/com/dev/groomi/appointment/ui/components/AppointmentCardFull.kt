@@ -64,21 +64,21 @@ fun AppointmentCardFull(
                     fontWeight = FontWeight.Bold
                 )
 
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = appointment.appointmentStatus ?: "UNKNOWN"
-                            .replace("_", " "),
-                        modifier = Modifier.padding(
-                            horizontal = 10.dp,
-                            vertical = 5.dp
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
+            }
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.primaryContainer
+            ) {
+                Text(
+                    text = appointment.appointmentStatus ?: "UNKNOWN"
+                        .replace("_", " "),
+                    modifier = Modifier.padding(
+                        horizontal = 10.dp,
+                        vertical = 5.dp
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             }
             val appointmentDateTimeDesc = appointment.appointmentDate.toLocalDateTimeOrNull()
             val endDateTime = appointment.endDate.toLocalDateTimeOrNull()

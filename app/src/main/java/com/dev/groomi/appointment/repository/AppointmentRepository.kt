@@ -32,7 +32,7 @@ class AppointmentRepository @Inject constructor(
                     request.assignedGroomerId,
                     request.serviceIds,
                     request.appointmentDate,
-                    request.appointmentDate,
+                    request.endDate,
                     request.notes,
                     tokenManager.getToken().toString()
                 )

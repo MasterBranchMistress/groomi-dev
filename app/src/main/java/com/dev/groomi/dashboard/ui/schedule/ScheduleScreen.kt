@@ -33,6 +33,7 @@ import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
+import com.dev.groomi.shared.ui.components.search.GroomiSearchBar
 import java.time.LocalDate
 import java.util.UUID
 
@@ -44,69 +45,95 @@ fun ScheduleScreen(
     uiState: AppointmentsUiState,
     modifier: Modifier,
     snackbarHostState: SnackbarHostState,
+    onSearchQueryChange: (String) -> Unit
 ) {
+    val filteredAppointments = uiState.appointments.filter { appointment ->
+        val searchText = uiState.searchQuery.trim()
+
+        appointment.customer.firstName.contains(searchText, ignoreCase = true) ||
+                appointment.customer.lastName.contains(searchText, ignoreCase = true) ||
+                appointment.pet.name.contains(searchText, ignoreCase = true) ||
+                appointment.groomerName?.contains(searchText, ignoreCase = true) == true ||
+                appointment.assignedGroomer?.contains(searchText, ignoreCase = true) == true
+    }
+
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         snackbarHost = {
             GroomiSnackbarHost(hostState = snackbarHostState)
         },
-    ) {  _ ->
+    ) {_  ->
         GroomiScreenBackground()
-        Column(
+        Box(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxSize().padding(horizontal = 16.dp)
         ) {
             Text(
                 text = "Manage Schedule",
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 16.dp)
+                fontWeight = FontWeight.SemiBold
             )
-            when {
-                uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator()
+            Column(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                GroomiSearchBar(
+                    query = uiState.searchQuery,
+                    onQueryChange = onSearchQueryChange,
+                    placeholder = "Search appointments...",
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+                when {
+                    uiState.isLoading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
                     }
-                }
 
-                uiState.error.isNotBlank() -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = uiState.error,
-                            color = MaterialTheme.colorScheme.error
-                        )
+                    uiState.error.isNotBlank() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = uiState.error,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
-                }
 
-                uiState.appointments.isEmpty() -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("No appointments yet")
+                    uiState.appointments.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("No appointments yet")
+                        }
                     }
-                }
 
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(
-                            horizontal = 16.dp,
-                            vertical = 8.dp
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(
-                            items = uiState.appointments,
-                            key = { it.id }
-                        ) { appointment ->
-                            AppointmentCardFull(appointment = appointment)
+                    filteredAppointments.isEmpty() -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("No appointments match this search")
+                        }
+                    }
+
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(
+                                items = filteredAppointments,
+                                key = { it.id }
+                            ) { appointment ->
+                                AppointmentCardFull(appointment = appointment)
+                            }
                         }
                     }
                 }

@@ -47,6 +47,7 @@ fun AppointmentsRoute(
         modifier = Modifier,
         snackbarHostState = snackbarHostState,
         uiState = uiState,
+        onSearchQueryChange = viewModel::onSearchQueryChange
     )
 }
 

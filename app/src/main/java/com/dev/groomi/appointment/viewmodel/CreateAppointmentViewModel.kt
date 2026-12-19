@@ -151,10 +151,14 @@ class CreateAppointmentViewModel @Inject constructor(
         viewModelScope.launch {
             setLoadingState(true)
 
-            val localDateTime = LocalDateTime.of(
+            val appointmentDateTime = LocalDateTime.of(
                 uiState.value.appointmentDate,
                 uiState.value.appointmentTime
-            ).toString()
+            )
+
+            val endDateTime = appointmentDateTime.plusMinutes(
+                uiState.value.totalDurationMinutes.toLong()
+            )
 
 
 
@@ -165,8 +169,8 @@ class CreateAppointmentViewModel @Inject constructor(
                 Log.d("CREATE_APP_DEBUG", "Pet ID: ${petUiState.value.pet.id}")
                 Log.d("CREATE_APP_DEBUG", "Assigned Groomer: ${uiState.value.assignedGroomerId}")
                 Log.d("CREATE_APP_DEBUG", "Service IDs: ${uiState.value.serviceIds}")
-                Log.d("CREATE_APP_DEBUG", "Appointment Date: $localDateTime")
-                Log.d("CREATE_APP_DEBUG", "Appointment Time: $localDateTime")
+                Log.d("CREATE_APP_DEBUG", "Appointment Date: $appointmentDateTime")
+                Log.d("CREATE_APP_DEBUG", "Appointment Time: $endDateTime")
                 Log.d("CREATE_APP_DEBUG", "Notes: ${uiState.value.notes}")
 
 
@@ -177,8 +181,8 @@ class CreateAppointmentViewModel @Inject constructor(
                         petId,
                         uiState.value.assignedGroomerId,
                         uiState.value.serviceIds,
-                        localDateTime,
-                        localDateTime, //calculate endtime from total duration
+                        appointmentDateTime.toString(),
+                        endDateTime.toString(),
                         uiState.value.notes,
                         uiState.value.groomerToken
                     )

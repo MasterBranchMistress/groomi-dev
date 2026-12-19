@@ -28,6 +28,7 @@ fun DashboardScreen(
     onAddCustomer: () -> Unit,
     onAddAppointment: () -> Unit,
     onCustomerSelected: (UUID) -> Unit,
+    onSearchQueryChange: (String) -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
@@ -47,6 +48,7 @@ fun DashboardScreen(
                 modifier = Modifier,
                 snackbarHostState = snackbarHostState,
                 uiState = appointmentsUiState,
+                onSearchQueryChange = onSearchQueryChange,
             )
         },
         customersContent = {
@@ -76,6 +78,7 @@ private fun HomeScreenPreview() {
         onCustomerSelected = {},
         snackbarHostState = SnackbarHostState(),
         appointmentsUiState = AppointmentsUiState(),
+        onSearchQueryChange = {},
     )
 }
 
