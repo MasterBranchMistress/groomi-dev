@@ -1,7 +1,13 @@
+
 package com.dev.groomi.services.ui
 
-import android.app.Service
-import androidx.compose.foundation.layout.*
+import android.annotation.SuppressLint
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -25,9 +31,9 @@ import com.dev.groomi.services.viewmodel.UpdateServiceUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.shared.ui.components.search.GroomiSearchBar
-import java.math.BigDecimal
 import java.util.UUID
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ServicesScreen(
@@ -36,13 +42,13 @@ fun ServicesScreen(
     serviceUiState: ServiceUiState,
     updateServiceUiState: UpdateServiceUiState,
     onBack: () -> Unit,
-    onEditService: (UUID) -> Unit, //open edit dialog
+    onEditService: (UUID) -> Unit,
     onOpenDeleteDialog: (UUID) -> Unit,
     onAddService: () -> Unit,
     onDismissDeleteDialog: () -> Unit,
     onDeleteService: (UUID) -> Unit,
     onDismissCreateServiceDialog: () -> Unit,
-    onCreateService:() -> Unit,
+    onCreateService: () -> Unit,
     onServiceNameChange: (String) -> Unit,
     onServiceDescriptionChange: (String) -> Unit,
     onServicePriceChange: (String) -> Unit,
@@ -57,7 +63,6 @@ fun ServicesScreen(
     onEditServiceDescriptionChange: (String) -> Unit,
     onEditServicePriceChange: (String) -> Unit,
     onEditServiceIsActiveChange: (Boolean) -> Unit
-
 ) {
     var searchQuery by rememberSaveable {
         mutableStateOf("")
@@ -66,9 +71,11 @@ fun ServicesScreen(
     val filteredServices = servicesUiState.services.filter { service ->
         val searchText = searchQuery.trim()
 
-        service.name.contains(searchText, ignoreCase = true) ||
+        searchText.isEmpty() ||
+                service.name.contains(searchText, ignoreCase = true) ||
                 service.description.contains(searchText, ignoreCase = true)
     }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         snackbarHost = {
@@ -76,9 +83,7 @@ fun ServicesScreen(
         },
         topBar = {
             TopAppBar(
-                title = {
-                    Text("Services")
-                },
+                title = { Text("Services") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -91,7 +96,7 @@ fun ServicesScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = onAddService, //open dialog
+                onClick = onAddService,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ) {
@@ -102,22 +107,26 @@ fun ServicesScreen(
             }
         },
         floatingActionButtonPosition = FabPosition.End
-    ) { innerPadding ->
+    ) { _ ->
         GroomiScreenBackground()
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(horizontal = 16.dp)
         ) {
-                Text(
-                    text = "Manage Services",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier =  Modifier.padding(horizontal = 16.dp)
-                )
             Column(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = 55.dp)
             ) {
+                GroomiSearchBar(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    placeholder = "Search services...",
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+
                 when {
                     servicesUiState.isLoading -> {
                         Box(
@@ -129,11 +138,15 @@ fun ServicesScreen(
                     }
 
                     servicesUiState.error.isNotEmpty() -> {
-                        Text(
-                            text = servicesUiState.error,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.padding(16.dp)
-                        )
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = servicesUiState.error,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
 
                     filteredServices.isEmpty() -> {
@@ -144,10 +157,11 @@ fun ServicesScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (searchQuery.isNotBlank())
+                                text = if (searchQuery.isNotBlank()) {
                                     "No services found."
-                                else
-                                    "No services added yet.",
+                                } else {
+                                    "No services added yet."
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -157,27 +171,22 @@ fun ServicesScreen(
                     else -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                horizontal = 16.dp,
-                            ),
+                            contentPadding = PaddingValues(vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            item {
-                                GroomiSearchBar(
-                                    query = searchQuery,
-                                    onQueryChange = { searchQuery = it },
-                                    placeholder = "Search services..."
-                                )
-                            }
                             items(
                                 items = filteredServices,
                                 key = { it.serviceId }
                             ) { service ->
                                 ServiceListItem(
                                     service = service,
-                                    onEdit = {onEditService(service.serviceId)},
-                                    onDelete = {onOpenDeleteDialog(service.serviceId)},
-                                    onDismiss = {},
+                                    onEdit = {
+                                        onEditService(service.serviceId)
+                                    },
+                                    onDelete = {
+                                        onOpenDeleteDialog(service.serviceId)
+                                    },
+                                    onDismiss = {}
                                 )
                             }
                         }
@@ -185,6 +194,7 @@ fun ServicesScreen(
                 }
             }
         }
+
         if (serviceUiState.confirmDeleteServiceDialogIsOpen) {
             ConfirmDeleteServiceDialog(
                 service = serviceUiState,
@@ -196,6 +206,7 @@ fun ServicesScreen(
                 }
             )
         }
+
         if (serviceUiState.addServiceDialogIsOpen) {
             AddServiceDialog(
                 uiState = addServiceUiState,
@@ -208,6 +219,7 @@ fun ServicesScreen(
                 onServiceIsActiveChange = onServiceIsActiveChange
             )
         }
+
         if (serviceUiState.updateServiceDialogIsOpen) {
             UpdateServiceDialog(
                 uiState = updateServiceUiState,

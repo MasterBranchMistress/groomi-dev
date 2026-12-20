@@ -20,7 +20,7 @@ enum class GroomiDestination(
 ) {
     DASHBOARD("My Dashboard", "Home"),
     SCHEDULE("My Schedule", "My Schedule"),
-    CUSTOMERS("Customers", "Customers"),
+    CUSTOMERS("My Customers", "My Customers"),
     ACCOUNT("My Account", "Account")
 }
 

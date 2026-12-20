@@ -54,8 +54,9 @@ fun DashboardScreen(
         customersContent = {
             CustomersScreen(
                 customersUiState = customersUiState,
-                onCustomerSelected = onCustomerSelected
-                )
+                onCustomerSelected = onCustomerSelected,
+                snackbarHostState = snackbarHostState
+            )
         },
 //        accountContent = {
 //            AccountScreen()

@@ -31,6 +31,7 @@ import com.dev.groomi.appointment.ui.components.dropdown_dto.ServiceDropdownOpti
 import com.dev.groomi.appointment.ui.modals.CreateAppointmentDialog
 import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
+import com.dev.groomi.dashboard.ui.schedule.components.ScheduleTopFilters
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.shared.ui.components.search.GroomiSearchBar
@@ -63,19 +64,28 @@ fun ScheduleScreen(
         snackbarHost = {
             GroomiSnackbarHost(hostState = snackbarHostState)
         },
-    ) {_  ->
+    ) { _ ->
         GroomiScreenBackground()
         Box(
             modifier = Modifier
-                .fillMaxSize().padding(horizontal = 16.dp)
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
         ) {
-            Text(
-                text = "Manage Schedule",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
-            )
             Column(
                 modifier = Modifier.fillMaxSize()
+            ) {
+                Text(
+                    text = "Manage Schedule",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+                ScheduleTopFilters(
+                    selectedFilter = "All",
+                    onFilterSelected = {}
+                )
+            }
+            Column(
+                modifier = Modifier.fillMaxSize().padding(top = 30.dp)
             ) {
                 GroomiSearchBar(
                     query = uiState.searchQuery,
