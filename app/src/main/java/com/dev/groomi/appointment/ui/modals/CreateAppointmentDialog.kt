@@ -40,8 +40,8 @@ import coil.compose.AsyncImage
 import com.dev.groomi.appointment.ui.components.AppointmentMultiSelectionField
 import com.dev.groomi.appointment.ui.components.AppointmentSelectionField
 import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
-import com.dev.groomi.appointment.ui.components.dropdown_dto.GroomerDropdownOption
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
+import com.dev.groomi.business.dto.dropdown.GroomerDropdownOption
 import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
 import com.dev.groomi.pets.viewmodel.PetUiState
 import com.dev.groomi.shared.ui.components.datepickers.GroomiDatePicker
@@ -57,7 +57,7 @@ fun CreateAppointmentDialog(
     ownerSummaryUiState: OwnerSummaryUiState,
     petUiState: PetUiState,
     uiState: CreateAppointmentUiState,
-    groomerOptions: List<com.dev.groomi.business.dto.dropdown.GroomerDropdownOption>,
+    groomerOptions: List<GroomerDropdownOption>,
     onDismiss: () -> Unit,
     onCreateAppointment: (UUID?) -> Unit,
     onServiceSelected: (List<UUID>) -> Unit,

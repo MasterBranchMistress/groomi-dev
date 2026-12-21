@@ -6,7 +6,7 @@ import java.util.UUID
 data class ReadAppointmentResponse(
     val id: UUID,
     val business: AppointmentBusinessResponse,
-    val assignedGroomer: String?,
+    val assignedGroomer: UUID?,
     val groomerName: String?,
     val customer: AppointmentCustomerResponse,
     val pet: AppointmentPetResponse,

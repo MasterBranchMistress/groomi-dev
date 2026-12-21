@@ -48,7 +48,7 @@ data class DashboardSummary(
             "Bella",
             "Full Grooming",
             "12:00 PM",
-            AppointmentStatus.UPCOMING
+            AppointmentStatus.PENDING
         ),
         DashboardAppointment(
             "4",
@@ -56,7 +56,7 @@ data class DashboardSummary(
             "Rocky",
             "Nail Trimming",
             "2:30 PM",
-            AppointmentStatus.UPCOMING
+            AppointmentStatus.PENDING
         )
     ),
 

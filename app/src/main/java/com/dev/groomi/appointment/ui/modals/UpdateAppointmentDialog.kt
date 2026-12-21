@@ -39,8 +39,10 @@ import coil.compose.AsyncImage
 import com.dev.groomi.appointment.ui.components.AppointmentMultiSelectionField
 import com.dev.groomi.appointment.ui.components.AppointmentSelectionField
 import com.dev.groomi.appointment.ui.components.AppointmentServiceOption
-import com.dev.groomi.appointment.ui.components.dropdown_dto.GroomerDropdownOption
+import com.dev.groomi.appointment.ui.components.AppointmentStatusDropdown
 import com.dev.groomi.appointment.viewmodel.UpdateAppointmentUiState
+import com.dev.groomi.business.dto.dropdown.GroomerDropdownOption
+import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 import com.dev.groomi.shared.ui.components.datepickers.GroomiDatePicker
 import com.dev.groomi.shared.ui.components.timepicker.GroomiTimePicker
 import java.time.LocalDate
@@ -51,14 +53,13 @@ import java.util.UUID
 @Composable
 fun UpdateAppointmentDialog(
     uiState: UpdateAppointmentUiState,
-    groomerOptions: List<GroomerDropdownOption>,
-    serviceOptions: List<AppointmentServiceOption>,
     onDismiss: () -> Unit,
     onUpdateAppointment: () -> Unit,
     onServiceSelected: (List<UUID>) -> Unit,
     onGroomerSelected: (UUID?) -> Unit,
     onAppointmentDateChange: (LocalDate?) -> Unit,
     onAppointmentTimeChange: (LocalTime?) -> Unit,
+    onStatusChange: (AppointmentStatus) -> Unit,
     onNotesChange: (String) -> Unit
 ) {
     BasicAlertDialog(
@@ -201,7 +202,7 @@ fun UpdateAppointmentDialog(
                     AppointmentMultiSelectionField(
                         label = "Services",
                         placeholder = "Select services",
-                        options = serviceOptions,
+                        options = uiState.availableServices,
                         selectedIds = uiState.serviceIds,
                         onSelected = onServiceSelected
                     )
@@ -227,10 +228,22 @@ fun UpdateAppointmentDialog(
                     AppointmentSelectionField(
                         label = "Assigned Groomer",
                         placeholder = "Unassigned",
-                        options = groomerOptions,
+                        options = uiState.groomerList.map {groomer ->
+                            GroomerDropdownOption(
+                                groomer.memberId,
+                                groomer.groomerId,
+                                groomer.groomerFirstName,
+                                groomer.groomerLastName,
+                                groomer.userType
+                            )
+                        },
                         selectedId = uiState.assignedGroomerId,
                         onSelected = onGroomerSelected,
                         allowNone = true
+                    )
+                    AppointmentStatusDropdown(
+                        selectedStatus = uiState.appointmentStatus,
+                        onStatusSelected = onStatusChange
                     )
 
                     // Appointment Schedule
@@ -316,17 +329,19 @@ fun UpdateAppointmentDialog(
                         )
                     }
 
-                    OutlinedTextField(
-                        value = uiState.notes,
-                        onValueChange = onNotesChange,
-                        label = { Text("Notes") },
-                        placeholder = {
-                            Text("Special instructions or additional details")
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        minLines = 3,
-                        maxLines = 5
-                    )
+                    uiState.notes?.let {
+                        OutlinedTextField(
+                            value = it,
+                            onValueChange = onNotesChange,
+                            label = { Text("Notes") },
+                            placeholder = {
+                                Text("Special instructions or additional details")
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            minLines = 3,
+                            maxLines = 5
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
                 }
@@ -334,7 +349,7 @@ fun UpdateAppointmentDialog(
                 // Bottom action
                 Button(
                     enabled = !uiState.isLoading
-                            && uiState.serviceIds.isNotEmpty()
+                            && uiState.serviceIds?.isNotEmpty() == true
                             && uiState.chosenAppointmentDate.isNotBlank()
                             && uiState.chosenAppointmentTime.isNotBlank(),
                     onClick = onUpdateAppointment,

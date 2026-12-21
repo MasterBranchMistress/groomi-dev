@@ -1,3 +1,3 @@
 package com.dev.groomi.dashboard.dto.dashboard_summary
 
-enum class AppointmentStatus { UPCOMING, IN_PROGRESS, COMPLETED, CANCELLED, DELAYED}
+enum class AppointmentStatus { CANCELLED, IN_PROGRESS, COMPLETED, CONFIRMED, PENDING, NO_SHOW}

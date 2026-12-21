@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -17,6 +18,7 @@ import com.dev.groomi.customers.viewmodel.AllOwnersViewModel
 import com.dev.groomi.dashboard.ui.DashboardScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
 import com.dev.groomi.shared.navigation.Screen
+import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -43,6 +45,7 @@ fun DashboardRoute(
         }
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     DashboardScreen(
         onAppointmentClick = {},
@@ -70,6 +73,32 @@ fun DashboardRoute(
         appointmentsUiState = appointmentsUiState,
         onSearchQueryChange = appointmentsViewModel::onSearchQueryChange,
         onSelectedFilterChange = appointmentsViewModel::onSelectFilterChange,
-        updateAppointmentUiState = updateAppointmentUiState
+        updateAppointmentUiState = updateAppointmentUiState,
+        onOpenUpdateAppointmentDialog = { appointmentId ->
+            updateAppointmentViewModel.initialize(appointmentId, uiState.businessId)
+            appointmentsViewModel.onOpenUpdateDialog()
+        },
+        onServiceSelected = updateAppointmentViewModel::onServiceIdsChange,
+        onNotesChange = updateAppointmentViewModel::onNotesChange,
+        onGroomerSelected = updateAppointmentViewModel::onAssignedGroomerIdChange,
+        onAppointmentTimeChange = updateAppointmentViewModel::onAppointmentTimeChange,
+        onAppointmentDateChange = updateAppointmentViewModel::onAppointmentDateChange,
+        onDismissUpdateAppointmentDialog = appointmentsViewModel::onCloseUpdateDialog,
+        onUpdateAppointment = {
+            updateAppointmentViewModel.onUpdateAppointment(
+                onSuccess = {
+                    appointmentsViewModel.onCloseUpdateDialog()
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Appointment Successfully Updated")
+                    }
+                },
+                onFailure = { message ->
+                    scope.launch {
+                        snackbarHostState.showSnackbar("Appointment Could Not Be Updated. Please try again later. $message")
+                    }
+                }
+            )
+        },
+        onAppointmentStatusChange = updateAppointmentViewModel::onStatusChange
     )
 }

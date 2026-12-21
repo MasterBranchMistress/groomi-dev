@@ -34,6 +34,7 @@ import com.dev.groomi.appointment.ui.modals.UpdateAppointmentDialog
 import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
 import com.dev.groomi.appointment.viewmodel.UpdateAppointmentUiState
+import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 import com.dev.groomi.dashboard.ui.schedule.components.ScheduleTopFilters
 import com.dev.groomi.pets.viewmodel.PetUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
@@ -42,6 +43,7 @@ import com.dev.groomi.shared.ui.components.search.GroomiSearchBar
 import com.dev.groomi.shared.utils.toDisplayDate
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.util.UUID
 
 
@@ -55,8 +57,16 @@ fun ScheduleScreen(
     snackbarHostState: SnackbarHostState,
     onSearchQueryChange: (String) -> Unit,
     onSelectedFilterChange: (String) -> Unit,
-    onUpdateAppointment: (UUID) -> Unit,
-    onOpenDeleteAppointmentModal: (UUID) -> Unit
+    onOpenUpdateAppointmentDialog: (UUID) -> Unit,
+    onOpenDeleteAppointmentModal: (UUID) -> Unit,
+    onServiceSelected: (List<UUID>) -> Unit,
+    onGroomerSelected: (UUID?) -> Unit,
+    onNotesChange: (String?) -> Unit,
+    onAppointmentTimeChange: (LocalTime?) -> Unit,
+    onAppointmentDateChange: (LocalDate?) -> Unit,
+    onAppointmentStatusChange:(AppointmentStatus) -> Unit,
+    onDismissUpdateAppointmentDialog: () -> Unit,
+    onUpdateAppointment: () -> Unit
 ) {
     val filteredAppointments = uiState.appointments.filter { appointment ->
         val searchText = uiState.searchQuery.trim()
@@ -67,8 +77,7 @@ fun ScheduleScreen(
                     appointment.customer.firstName.contains(searchText, ignoreCase = true) ||
                     appointment.customer.lastName.contains(searchText, ignoreCase = true) ||
                     appointment.pet.name.contains(searchText, ignoreCase = true) ||
-                    appointment.groomerName?.contains(searchText, ignoreCase = true) == true ||
-                    appointment.assignedGroomer?.contains(searchText, ignoreCase = true) == true
+                    appointment.groomerName?.contains(searchText, ignoreCase = true) == true
 
         val matchesFilter = when (selectedFilter) {
             "All" -> true
@@ -177,8 +186,10 @@ fun ScheduleScreen(
                             ) { appointment ->
                                 AppointmentCardFull(
                                     appointment = appointment,
-                                    onUpdate = {onUpdateAppointment(appointment.id)},
-                                    onDelete = {onOpenDeleteAppointmentModal(appointment.id)}
+                                    onOpenUpdateDialog = {
+                                        onOpenUpdateAppointmentDialog(appointment.id)
+                                    },
+                                    onDelete = {onOpenDeleteAppointmentModal(appointment.id)},
                                 )
                             }
                         }
@@ -186,19 +197,18 @@ fun ScheduleScreen(
                 }
             }
         }
-        if(uiState.updateAppointmentDialogIsOpen){
-            UpdateAppointmentDialog(
-                uiState = updateAppointmentUiState,
-                groomerOptions = updateAppointmentUiState.groomerList,
-                serviceOptions = updateAppointmentUiState.availableServices,
-                onDismiss = {},
-                onUpdateAppointment = {},
-                onServiceSelected = {  },
-                onGroomerSelected = {},
-                onAppointmentDateChange = {  },
-                onAppointmentTimeChange = {},
-                onNotesChange = {}
-            )
-        }
+    }
+    if(uiState.updateAppointmentDialogIsOpen){
+        UpdateAppointmentDialog(
+            uiState = updateAppointmentUiState,
+            onDismiss = onDismissUpdateAppointmentDialog,
+            onUpdateAppointment = onUpdateAppointment,
+            onServiceSelected = onServiceSelected,
+            onGroomerSelected = onGroomerSelected,
+            onAppointmentDateChange = onAppointmentDateChange,
+            onAppointmentTimeChange = onAppointmentTimeChange,
+            onNotesChange = onNotesChange,
+            onStatusChange = onAppointmentStatusChange,
+        )
     }
 }

@@ -125,12 +125,13 @@ class AppointmentsViewModel @Inject constructor(
             )
         }
     }
-    fun onOpenUpdateDialog(){
+        fun onOpenUpdateDialog(){
         _appointmentsUiState.update {
             it.copy(
                 updateAppointmentDialogIsOpen = true
             )
         }
+            Log.e("UPDATE_APPOINTMENT", appointmentsUiState.value.updateAppointmentDialogIsOpen.toString())
     }
     fun onCloseUpdateDialog(){
         _appointmentsUiState.update {

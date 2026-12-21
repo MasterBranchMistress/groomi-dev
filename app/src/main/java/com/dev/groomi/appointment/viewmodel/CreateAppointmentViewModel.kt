@@ -94,16 +94,6 @@ class CreateAppointmentViewModel @Inject constructor(
             )
         }
     }
-//    fun onDOBChange(chosenLocalDate: LocalDate?){
-//        _uiState.update {
-//            it.copy(chosenLocalDate = chosenLocalDate,
-//                dateOfBirth = chosenLocalDate.toString(),
-//                error = "")
-//        }
-//    }
-
-
-
     fun onAssignedGroomerIdChange(assignedGroomerId: UUID?) {
         _uiState.update {
             it.copy(
@@ -160,20 +150,7 @@ class CreateAppointmentViewModel @Inject constructor(
                 uiState.value.totalDurationMinutes.toLong()
             )
 
-
-
             try {
-                Log.d("CREATE_APP_DEBUG", "========== REQUEST ==========")
-                Log.d("CREATE_APP_DEBUG", "Business ID: $businessId")
-                Log.d("CREATE_APP_DEBUG", "Customer ID: $customerId")
-                Log.d("CREATE_APP_DEBUG", "Pet ID: ${petUiState.value.pet.id}")
-                Log.d("CREATE_APP_DEBUG", "Assigned Groomer: ${uiState.value.assignedGroomerId}")
-                Log.d("CREATE_APP_DEBUG", "Service IDs: ${uiState.value.serviceIds}")
-                Log.d("CREATE_APP_DEBUG", "Appointment Date: $appointmentDateTime")
-                Log.d("CREATE_APP_DEBUG", "Appointment Time: $endDateTime")
-                Log.d("CREATE_APP_DEBUG", "Notes: ${uiState.value.notes}")
-
-
                 val result = repository.createAppointment(
                     CreateAppointmentRequest(
                         businessId,
@@ -192,34 +169,21 @@ class CreateAppointmentViewModel @Inject constructor(
 
                 when (result) {
                     is CreateAppointmentResult.Success -> {
-                        Log.d("CREATE_APP_DEBUG", "Status: SUCCESS")
-                        Log.d("CREATE_APP_DEBUG", "Response: ${result.data}")
-
                         setLoadingState(false)
                         onSuccess()
                     }
 
                     is CreateAppointmentResult.Failure -> {
-                        Log.e("CREATE_APP_DEBUG", "Status: FAILURE")
-                        Log.e("CREATE_APP_DEBUG", "Error: ${result.error}")
-
                         setLoadingState(false)
                         onFailure(result.error)
                     }
                 }
 
             } catch (error: Exception) {
-                Log.e("CREATE_APP_DEBUG", "========== EXCEPTION ==========")
-                Log.e("CREATE_APP_DEBUG", "Type: ${error::class.java.name}")
-                Log.e("CREATE_APP_DEBUG", "Message: ${error.message}")
-                Log.e("CREATE_APP_DEBUG", "Stack trace:", error)
-
                 setLoadingState(false)
-
                 _uiState.update {
                     it.copy(error = error.message.toString())
                 }
-
                 onFailure(error.message ?: "An unexpected error occurred.")
             }
         }

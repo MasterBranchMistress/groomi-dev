@@ -16,15 +16,16 @@ import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 fun AppointmentStatusLabel(status: AppointmentStatus) {
 
     val label = when (status) {
-        AppointmentStatus.UPCOMING -> "Upcoming"
+        AppointmentStatus.PENDING -> "Pending"
         AppointmentStatus.IN_PROGRESS -> "In Progress"
         AppointmentStatus.COMPLETED -> "Completed"
         AppointmentStatus.CANCELLED -> "Cancelled"
-        AppointmentStatus.DELAYED -> "Delayed"
+        AppointmentStatus.CONFIRMED -> "Confirmed"
+        AppointmentStatus.NO_SHOW -> "No Show"
     }
 
     val containerColor = when (status) {
-        AppointmentStatus.UPCOMING ->
+        AppointmentStatus.PENDING ->
             MaterialTheme.colorScheme.secondaryContainer
 
         AppointmentStatus.IN_PROGRESS ->
@@ -36,14 +37,16 @@ fun AppointmentStatusLabel(status: AppointmentStatus) {
         AppointmentStatus.CANCELLED ->
             MaterialTheme.colorScheme.errorContainer
 
-        AppointmentStatus.DELAYED ->
+        AppointmentStatus.NO_SHOW ->
             MaterialTheme.colorScheme.onSecondaryContainer
 
+        AppointmentStatus.CONFIRMED ->
+            MaterialTheme.colorScheme.onPrimaryContainer
 
     }
 
     val contentColor = when (status) {
-        AppointmentStatus.UPCOMING ->
+        AppointmentStatus.PENDING ->
             MaterialTheme.colorScheme.onSecondaryContainer
 
         AppointmentStatus.IN_PROGRESS ->
@@ -55,8 +58,13 @@ fun AppointmentStatusLabel(status: AppointmentStatus) {
         AppointmentStatus.CANCELLED ->
             MaterialTheme.colorScheme.onErrorContainer
 
-        AppointmentStatus.DELAYED ->
+        AppointmentStatus.NO_SHOW ->
             MaterialTheme.colorScheme.onSecondaryContainer
+
+        AppointmentStatus.CONFIRMED ->
+            MaterialTheme.colorScheme.onPrimaryContainer
+
+
     }
 
     Surface(

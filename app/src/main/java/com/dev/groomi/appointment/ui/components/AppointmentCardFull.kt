@@ -30,7 +30,7 @@ import com.dev.groomi.shared.utils.toLocalDateTimeOrNull
 @Composable
 fun AppointmentCardFull(
     appointment: ReadAppointmentResponse,
-    onUpdate: () -> Unit,
+    onOpenUpdateDialog: () -> Unit,
     onDelete: () -> Unit
 ) {
 
@@ -162,7 +162,7 @@ fun AppointmentCardFull(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(
-                    onClick = onUpdate
+                    onClick = onOpenUpdateDialog
                 ) {
                     Text("Edit")
                 }

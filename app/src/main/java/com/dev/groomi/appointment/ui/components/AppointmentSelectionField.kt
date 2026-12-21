@@ -19,7 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.dev.groomi.appointment.ui.components.dropdown_dto.GroomerDropdownOption
+import com.dev.groomi.business.dto.dropdown.GroomerDropdownOption
+
 import java.util.UUID
 
 
@@ -36,9 +37,9 @@ fun AppointmentSelectionField(
     var expanded by remember { mutableStateOf(false) }
 
     val selectedLabel = options.firstOrNull {
-        it.userId == selectedId
+        it.groomerId == selectedId
     }?.let {
-        "${it.firstName} ${it.lastName}"
+        "${it.groomerFirstName} ${it.groomerLastName}"
     } ?: placeholder
 
     ExposedDropdownMenuBox(
@@ -86,13 +87,13 @@ fun AppointmentSelectionField(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "${groomer.firstName} ${groomer.lastName}",
+                                text = "${groomer.groomerFirstName} ${groomer.groomerLastName}",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Medium
                             )
 
                             Text(
-                                text = groomer.role.toString().lowercase()
+                                text = groomer.userType.toString().lowercase()
                                     .replaceFirstChar { it.uppercase() },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -100,7 +101,7 @@ fun AppointmentSelectionField(
                         }
                     },
                     onClick = {
-                        onSelected(groomer.userId)
+                        onSelected(groomer.groomerId)
                         expanded = false
                     }
                 )
