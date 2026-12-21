@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.dev.groomi.appointment.viewmodel.AppointmentsViewModel
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentViewModel
+import com.dev.groomi.appointment.viewmodel.UpdateAppointmentViewModel
 import com.dev.groomi.customers.viewmodel.AllOwnersViewModel
 import com.dev.groomi.dashboard.ui.DashboardScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
@@ -24,12 +25,13 @@ fun DashboardRoute(
     viewModel: DashboardViewModel = hiltViewModel(),
     customerViewModel: AllOwnersViewModel = hiltViewModel(),
     appointmentsViewModel: AppointmentsViewModel =  hiltViewModel(),
-    createAppointmentViewModel: CreateAppointmentViewModel =  hiltViewModel()
+    createAppointmentViewModel: CreateAppointmentViewModel =  hiltViewModel(),
+    updateAppointmentViewModel: UpdateAppointmentViewModel =  hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val customersUiState by customerViewModel.uiState.collectAsStateWithLifecycle()
     val appointmentsUiState by appointmentsViewModel.appointmentsUiState.collectAsStateWithLifecycle()
-    val createAppointmentUiState by createAppointmentViewModel.uiState.collectAsStateWithLifecycle()
+    val updateAppointmentUiState by updateAppointmentViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.loadUserDashboard()
@@ -67,5 +69,7 @@ fun DashboardRoute(
         },
         appointmentsUiState = appointmentsUiState,
         onSearchQueryChange = appointmentsViewModel::onSearchQueryChange,
+        onSelectedFilterChange = appointmentsViewModel::onSelectFilterChange,
+        updateAppointmentUiState = updateAppointmentUiState
     )
 }

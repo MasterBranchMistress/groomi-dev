@@ -7,14 +7,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
-import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
+import com.dev.groomi.appointment.viewmodel.UpdateAppointmentUiState
 import com.dev.groomi.customers.ui.CustomersScreen
 import com.dev.groomi.customers.viewmodel.AllCustomersUiState
 import com.dev.groomi.dashboard.ui.schedule.ScheduleScreen
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.layouts.GroomiMainScreen
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
-import java.time.LocalDate
 import java.util.UUID
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -22,6 +21,7 @@ import java.util.UUID
 fun DashboardScreen(
     customersUiState: AllCustomersUiState,
     appointmentsUiState: AppointmentsUiState,
+    updateAppointmentUiState: UpdateAppointmentUiState,
     onAppointmentClick: (String) -> Unit,
     onViewSchedule: () -> Unit,
     onViewServices: () -> Unit,
@@ -29,6 +29,7 @@ fun DashboardScreen(
     onAddAppointment: () -> Unit,
     onCustomerSelected: (UUID) -> Unit,
     onSearchQueryChange: (String) -> Unit,
+    onSelectedFilterChange: (String) -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
@@ -49,6 +50,10 @@ fun DashboardScreen(
                 snackbarHostState = snackbarHostState,
                 uiState = appointmentsUiState,
                 onSearchQueryChange = onSearchQueryChange,
+                onSelectedFilterChange = onSelectedFilterChange,
+                onUpdateAppointment = {},
+                onOpenDeleteAppointmentModal = {},
+                updateAppointmentUiState = updateAppointmentUiState
             )
         },
         customersContent = {
@@ -80,6 +85,8 @@ private fun HomeScreenPreview() {
         snackbarHostState = SnackbarHostState(),
         appointmentsUiState = AppointmentsUiState(),
         onSearchQueryChange = {},
+        onSelectedFilterChange = {},
+        updateAppointmentUiState = UpdateAppointmentUiState(),
     )
 }
 

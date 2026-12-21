@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +29,9 @@ import com.dev.groomi.shared.utils.toLocalDateTimeOrNull
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AppointmentCardFull(
-    appointment: ReadAppointmentResponse
+    appointment: ReadAppointmentResponse,
+    onUpdate: () -> Unit,
+    onDelete: () -> Unit
 ) {
 
     val totalDuration = appointment.serviceIds.sumOf {
@@ -52,7 +56,8 @@ fun AppointmentCardFull(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val appointmentDateTime = appointment.appointmentDate.toLocalDateTimeOrNull()
+                val appointmentDateTime =
+                    appointment.appointmentDate.toLocalDateTimeOrNull()
 
                 Text(
                     text = "${appointment.serviceIds.firstOrNull()?.name ?: "Service"} " +
@@ -63,15 +68,14 @@ fun AppointmentCardFull(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
-
             }
+
             Surface(
                 shape = MaterialTheme.shapes.small,
                 color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Text(
-                    text = appointment.appointmentStatus ?: "UNKNOWN"
-                        .replace("_", " "),
+                    text = appointment.appointmentStatus.replace("_", " "),
                     modifier = Modifier.padding(
                         horizontal = 10.dp,
                         vertical = 5.dp
@@ -80,11 +84,18 @@ fun AppointmentCardFull(
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
-            val appointmentDateTimeDesc = appointment.appointmentDate.toLocalDateTimeOrNull()
-            val endDateTime = appointment.endDate.toLocalDateTimeOrNull()
+
+            val appointmentDateTimeDesc =
+                appointment.appointmentDate.toLocalDateTimeOrNull()
+
+            val endDateTime =
+                appointment.endDate.toLocalDateTimeOrNull()
 
             Text(
-                text = if (appointmentDateTimeDesc != null && endDateTime != null) {
+                text = if (
+                    appointmentDateTimeDesc != null &&
+                    endDateTime != null
+                ) {
                     "${appointmentDateTimeDesc.toDisplayDate()}: " +
                             "${appointmentDateTimeDesc.toDisplayTime()} - " +
                             endDateTime.toDisplayTime()
@@ -107,12 +118,14 @@ fun AppointmentCardFull(
             )
 
             Text(
-                text = appointment.groomerName.let {
+                text = appointment.groomerName?.let {
                     "Assigned groomer: $it"
                 } ?: "Unassigned",
                 style = MaterialTheme.typography.bodyMedium
             )
+
             HorizontalDivider()
+
             Text(
                 text = "Services",
                 style = MaterialTheme.typography.titleSmall,
@@ -138,6 +151,29 @@ fun AppointmentCardFull(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            HorizontalDivider()
+
+            // Actions
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = onUpdate
+                ) {
+                    Text("Edit")
+                }
+                TextButton(
+                    onClick = onDelete,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text("Delete")
+                }
             }
         }
     }

@@ -12,25 +12,29 @@ import com.dev.groomi.appointment.repository.ReadAllAppointmentsResult
 import com.dev.groomi.customers.repository.OwnerRepository
 import com.dev.groomi.dashboard.repository.DashboardRepository
 import com.dev.groomi.pets.repository.PetRepository
+import com.dev.groomi.shared.utils.toDisplayDate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.UUID
 import javax.inject.Inject
 
 data class AppointmentsUiState(
     val isLoading: Boolean = false,
-    val assignedGroomerId: UUID? = null,
+    val assignedGroomerId: UUID? =  null,
     val businessId: UUID = UUID.randomUUID(),
     val appointments: List<ReadAppointmentResponse> = emptyList(),
     val addAppointmentDialogIsOpen: Boolean =  false,
+    val updateAppointmentDialogIsOpen: Boolean =  false,
     val error: String = "",
-    val searchQuery: String = ""
-) {
-}
+    val searchQuery: String = "",
+    val selectedFilter: String = "All"
+)
 
 @HiltViewModel
 class AppointmentsViewModel @Inject constructor(
@@ -55,6 +59,7 @@ class AppointmentsViewModel @Inject constructor(
 
             try {
                 Log.d("GROOMI_BUSINESS_ID", "business id for appointment: $businessId")
+
                 when (val result = repository.readAllAppointments(
                     businessId = businessId,
                 )) {
@@ -117,6 +122,32 @@ class AppointmentsViewModel @Inject constructor(
         _appointmentsUiState.update {
             it.copy(
                 searchQuery =  searchQuery
+            )
+        }
+    }
+    fun onOpenUpdateDialog(){
+        _appointmentsUiState.update {
+            it.copy(
+                updateAppointmentDialogIsOpen = true
+            )
+        }
+    }
+    fun onCloseUpdateDialog(){
+        _appointmentsUiState.update {
+            it.copy(
+                updateAppointmentDialogIsOpen = false
+            )
+        }
+    }
+
+
+
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun onSelectFilterChange(selectedFilter: String) {
+        _appointmentsUiState.update {
+            it.copy(
+                selectedFilter = selectedFilter
             )
         }
     }

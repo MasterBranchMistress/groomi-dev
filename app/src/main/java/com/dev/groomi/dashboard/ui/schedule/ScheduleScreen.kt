@@ -2,6 +2,7 @@ package com.dev.groomi.dashboard.ui.schedule
 
 import android.annotation.SuppressLint
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,13 +30,18 @@ import androidx.compose.ui.unit.dp
 import com.dev.groomi.appointment.ui.components.AppointmentCardFull
 import com.dev.groomi.appointment.ui.components.dropdown_dto.ServiceDropdownOption
 import com.dev.groomi.appointment.ui.modals.CreateAppointmentDialog
+import com.dev.groomi.appointment.ui.modals.UpdateAppointmentDialog
 import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentUiState
+import com.dev.groomi.appointment.viewmodel.UpdateAppointmentUiState
 import com.dev.groomi.dashboard.ui.schedule.components.ScheduleTopFilters
+import com.dev.groomi.pets.viewmodel.PetUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.shared.ui.components.search.GroomiSearchBar
+import com.dev.groomi.shared.utils.toDisplayDate
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.UUID
 
 
@@ -44,18 +50,43 @@ import java.util.UUID
 @Composable
 fun ScheduleScreen(
     uiState: AppointmentsUiState,
+    updateAppointmentUiState: UpdateAppointmentUiState,
     modifier: Modifier,
     snackbarHostState: SnackbarHostState,
-    onSearchQueryChange: (String) -> Unit
+    onSearchQueryChange: (String) -> Unit,
+    onSelectedFilterChange: (String) -> Unit,
+    onUpdateAppointment: (UUID) -> Unit,
+    onOpenDeleteAppointmentModal: (UUID) -> Unit
 ) {
     val filteredAppointments = uiState.appointments.filter { appointment ->
         val searchText = uiState.searchQuery.trim()
+        val selectedFilter = uiState.selectedFilter
 
-        appointment.customer.firstName.contains(searchText, ignoreCase = true) ||
-                appointment.customer.lastName.contains(searchText, ignoreCase = true) ||
-                appointment.pet.name.contains(searchText, ignoreCase = true) ||
-                appointment.groomerName?.contains(searchText, ignoreCase = true) == true ||
-                appointment.assignedGroomer?.contains(searchText, ignoreCase = true) == true
+        val matchesSearch =
+            searchText.isEmpty() ||
+                    appointment.customer.firstName.contains(searchText, ignoreCase = true) ||
+                    appointment.customer.lastName.contains(searchText, ignoreCase = true) ||
+                    appointment.pet.name.contains(searchText, ignoreCase = true) ||
+                    appointment.groomerName?.contains(searchText, ignoreCase = true) == true ||
+                    appointment.assignedGroomer?.contains(searchText, ignoreCase = true) == true
+
+        val matchesFilter = when (selectedFilter) {
+            "All" -> true
+
+            else -> {
+                if (selectedFilter.contains("Today", ignoreCase = true)) {
+                    Log.d("APP1-DATE: ", appointment.appointmentDate.contains(LocalDate.now().toString()).toString())
+                    appointment.appointmentDate.contains(LocalDate.now().toString().trim(), ignoreCase = true)
+                } else {
+                    appointment.appointmentStatus.equals(
+                        selectedFilter,
+                        ignoreCase = true
+                    )
+                }
+            }
+        }
+
+        matchesSearch && matchesFilter
     }
 
 
@@ -80,12 +111,14 @@ fun ScheduleScreen(
                     fontWeight = FontWeight.SemiBold
                 )
                 ScheduleTopFilters(
-                    selectedFilter = "All",
-                    onFilterSelected = {}
+                    selectedFilter = uiState.selectedFilter,
+                    onFilterSelected = onSelectedFilterChange
                 )
             }
             Column(
-                modifier = Modifier.fillMaxSize().padding(top = 30.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = 30.dp)
             ) {
                 GroomiSearchBar(
                     query = uiState.searchQuery,
@@ -142,12 +175,30 @@ fun ScheduleScreen(
                                 items = filteredAppointments,
                                 key = { it.id }
                             ) { appointment ->
-                                AppointmentCardFull(appointment = appointment)
+                                AppointmentCardFull(
+                                    appointment = appointment,
+                                    onUpdate = {onUpdateAppointment(appointment.id)},
+                                    onDelete = {onOpenDeleteAppointmentModal(appointment.id)}
+                                )
                             }
                         }
                     }
                 }
             }
+        }
+        if(uiState.updateAppointmentDialogIsOpen){
+            UpdateAppointmentDialog(
+                uiState = updateAppointmentUiState,
+                groomerOptions = updateAppointmentUiState.groomerList,
+                serviceOptions = updateAppointmentUiState.availableServices,
+                onDismiss = {},
+                onUpdateAppointment = {},
+                onServiceSelected = {  },
+                onGroomerSelected = {},
+                onAppointmentDateChange = {  },
+                onAppointmentTimeChange = {},
+                onNotesChange = {}
+            )
         }
     }
 }

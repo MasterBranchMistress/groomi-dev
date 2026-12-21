@@ -13,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.dev.groomi.appointment.viewmodel.AppointmentsViewModel
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentViewModel
+import com.dev.groomi.appointment.viewmodel.UpdateAppointmentViewModel
 import com.dev.groomi.dashboard.ui.schedule.ScheduleScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
 import com.dev.groomi.pets.viewmodel.OwnersPetsViewModel
@@ -29,11 +30,13 @@ fun AppointmentsRoute(
     val createAppointmentViewModel: CreateAppointmentViewModel =  hiltViewModel()
     val serviceViewModel: ServicesViewModel = hiltViewModel()
     val ownerViewModel: OwnersPetsViewModel =  hiltViewModel()
+    val updateAppointmentViewModel: UpdateAppointmentViewModel = hiltViewModel()
     val dashboardViewModel: DashboardViewModel =  hiltViewModel()
     val uiState by viewModel.appointmentsUiState.collectAsStateWithLifecycle()
     val serviceUiState by serviceViewModel.uiState.collectAsStateWithLifecycle()
     val dashboardUiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
     val createAppointmentUiState by createAppointmentViewModel.uiState.collectAsStateWithLifecycle()
+    val updateAppointmentUiState by updateAppointmentViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
@@ -47,7 +50,14 @@ fun AppointmentsRoute(
         modifier = Modifier,
         snackbarHostState = snackbarHostState,
         uiState = uiState,
-        onSearchQueryChange = viewModel::onSearchQueryChange
+        onSearchQueryChange = viewModel::onSearchQueryChange,
+        onSelectedFilterChange = viewModel::onSelectFilterChange,
+        onUpdateAppointment = { appointmentId ->
+            updateAppointmentViewModel.initialize(appointmentId)
+            viewModel.onOpenUpdateDialog()
+        },
+        onOpenDeleteAppointmentModal = {},
+        updateAppointmentUiState = updateAppointmentUiState
     )
 }
 

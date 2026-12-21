@@ -4,6 +4,10 @@ import com.dev.groomi.appointment.dto.create.CreateAppointmentRequest
 import com.dev.groomi.appointment.dto.create.CreateAppointmentResponse
 import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsRequest
 import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsResponse
+import com.dev.groomi.appointment.dto.read.ReadAppointmentRequest
+import com.dev.groomi.appointment.dto.read.ReadAppointmentResponse
+import com.dev.groomi.appointment.dto.update.UpdateAppointmentRequest
+import com.dev.groomi.appointment.dto.update.UpdateAppointmentResponse
 import com.dev.groomi.shared.network.ApiResponse
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -18,6 +22,17 @@ interface AppointmentApi {
     suspend fun readAllAppointments(
         @Body request: ReadAllAppointmentsRequest
     ): ApiResponse<ReadAllAppointmentsResponse>
+
+    @POST("appointments/update-appointment")
+    suspend fun updateAppointment(
+        @Body request: UpdateAppointmentRequest
+    ): ApiResponse<UpdateAppointmentResponse>
+
+    @POST("appointments/read-appointment")
+    suspend fun readAppointment(
+        @Body request: ReadAppointmentRequest
+    ): ApiResponse<ReadAppointmentResponse>
+
 
 
 }

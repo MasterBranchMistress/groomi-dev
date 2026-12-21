@@ -6,11 +6,12 @@ import androidx.annotation.RequiresApi
 import com.dev.groomi.appointment.api.AppointmentApi
 import com.dev.groomi.appointment.dto.create.CreateAppointmentRequest
 import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsRequest
+import com.dev.groomi.appointment.dto.read.ReadAppointmentRequest
+import com.dev.groomi.appointment.dto.update.UpdateAppointmentRequest
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
 import retrofit2.HttpException
 import java.io.IOException
-import java.time.LocalDateTime
 import java.util.UUID
 import javax.inject.Inject
 
@@ -68,6 +69,57 @@ class AppointmentRepository @Inject constructor(
             ReadAllAppointmentsResult.Failure(parseErrorMessage(error))
         } catch (error: IOException) {
             ReadAllAppointmentsResult.Failure(
+                "Network Unavailable. Check your internet connection and try again."
+            )
+        }
+    }
+
+    override suspend fun updateAppointment(request: UpdateAppointmentRequest): UpdateAppointmentResult {
+        return try{
+            val response = api.updateAppointment(
+                UpdateAppointmentRequest(
+                    request.appointmentId,
+                    request.customerId,
+                    request.petId,
+                    request.assignedGroomerId,
+                    request.serviceIds,
+                    request.appointmentDate,
+                    request.endDate,
+                    request.notes,
+                    request.cancellationReason,
+                    request.appointmentStatus,
+                    tokenManager.getToken().toString()
+                )
+            )
+            UpdateAppointmentResult.Success(response)
+        }catch (
+            error: HttpException
+        ) {
+            UpdateAppointmentResult.Failure(parseErrorMessage(error))
+        } catch (error: IOException) {
+            UpdateAppointmentResult.Failure(
+                "Network Unavailable. Check your internet connection and try again."
+            )
+        }
+
+
+    }
+
+    override suspend fun readAppointment(appointmentId: UUID?): ReadAppointmentResult {
+        return try {
+            val response = api.readAppointment(
+                ReadAppointmentRequest(
+                    appointmentId,
+                    tokenManager.getToken().toString()
+                )
+            )
+            ReadAppointmentResult.Success(response)
+        }catch (
+            error: HttpException
+        ) {
+            ReadAppointmentResult.Failure(parseErrorMessage(error))
+        } catch (error: IOException) {
+            ReadAppointmentResult.Failure(
                 "Network Unavailable. Check your internet connection and try again."
             )
         }
