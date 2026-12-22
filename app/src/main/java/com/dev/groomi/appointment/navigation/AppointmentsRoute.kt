@@ -83,7 +83,8 @@ fun AppointmentsRoute(
                 }
             )
         },
-        onAppointmentStatusChange = updateAppointmentViewModel::onStatusChange
+        onAppointmentStatusChange = updateAppointmentViewModel::onStatusChange,
+        onCancellationReasonChange = updateAppointmentViewModel::onCancellationReasonChange,
     )
 }
 

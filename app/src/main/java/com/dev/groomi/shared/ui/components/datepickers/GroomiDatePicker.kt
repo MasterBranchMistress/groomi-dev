@@ -105,18 +105,25 @@ private fun GroomiDatePickerModal(
             ?.atStartOfDay(ZoneOffset.UTC)
             ?.toInstant()
             ?.toEpochMilli(),
-        yearRange = 1900..if (allowFuture) today.year + 100 else today.year,
+        yearRange = if (allowFuture) {
+            today.year..today.year + 100
+        } else {
+            1900..today.year
+        },
         selectableDates = object : androidx.compose.material3.SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                 val selectedDate = Instant.ofEpochMilli(utcTimeMillis)
                     .atZone(ZoneOffset.UTC)
                     .toLocalDate()
 
-                return allowFuture && selectedDate.isAfter(today) || !selectedDate.isAfter(today)
+                return if (allowFuture) {
+                    !selectedDate.isBefore(today)
+                } else {
+                    !selectedDate.isAfter(today)
+                }
             }
         }
     )
-
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {

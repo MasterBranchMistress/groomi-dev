@@ -1,7 +1,6 @@
 package com.dev.groomi.dashboard.ui
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -15,6 +14,7 @@ import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 import com.dev.groomi.dashboard.ui.schedule.ScheduleScreen
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.layouts.GroomiMainScreen
+import com.dev.groomi.user.ui.UserSettingsScreen
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import java.time.LocalDate
 import java.time.LocalTime
@@ -34,7 +34,7 @@ fun DashboardScreen(
     onCustomerSelected: (UUID) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onSelectedFilterChange: (String) -> Unit,
-    onOpenUpdateAppointmentDialog:(UUID?) -> Unit,
+    onOpenUpdateAppointmentDialog: (UUID?) -> Unit,
     onServiceSelected: (List<UUID>?) -> Unit,
     onNotesChange: (String?) -> Unit,
     onGroomerSelected: (UUID?) -> Unit,
@@ -42,7 +42,8 @@ fun DashboardScreen(
     onAppointmentDateChange: (LocalDate?) -> Unit,
     onDismissUpdateAppointmentDialog: () -> Unit,
     onUpdateAppointment: () -> Unit,
-    onAppointmentStatusChange:(AppointmentStatus) -> Unit,
+    onCancellationReasonChange: (String) -> Unit,
+    onAppointmentStatusChange: (AppointmentStatus) -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
@@ -57,38 +58,39 @@ fun DashboardScreen(
                     onViewServices = onViewServices
                 )
             },
-        scheduleContent = {
-            ScheduleScreen(
-                modifier = Modifier,
-                snackbarHostState = snackbarHostState,
-                uiState = appointmentsUiState,
-                onSearchQueryChange = onSearchQueryChange,
-                onSelectedFilterChange = onSelectedFilterChange,
-                onOpenDeleteAppointmentModal = {},
-                updateAppointmentUiState = updateAppointmentUiState,
-                onOpenUpdateAppointmentDialog = { appointmentId ->
-                    onOpenUpdateAppointmentDialog(appointmentId)
-                },
-                onServiceSelected = onServiceSelected,
-                onGroomerSelected = onGroomerSelected,
-                onNotesChange = onNotesChange,
-                onAppointmentTimeChange = onAppointmentTimeChange,
-                onAppointmentDateChange = onAppointmentDateChange,
-                onDismissUpdateAppointmentDialog = onDismissUpdateAppointmentDialog,
-                onUpdateAppointment = onUpdateAppointment,
-                onAppointmentStatusChange = onAppointmentStatusChange
-            )
-        },
-        customersContent = {
-            CustomersScreen(
-                customersUiState = customersUiState,
-                onCustomerSelected = onCustomerSelected,
-                snackbarHostState = snackbarHostState
-            )
-        },
-//        accountContent = {
-//            AccountScreen()
-//        }
+            scheduleContent = {
+                ScheduleScreen(
+                    modifier = Modifier,
+                    snackbarHostState = snackbarHostState,
+                    uiState = appointmentsUiState,
+                    onSearchQueryChange = onSearchQueryChange,
+                    onSelectedFilterChange = onSelectedFilterChange,
+                    onOpenDeleteAppointmentModal = {},
+                    updateAppointmentUiState = updateAppointmentUiState,
+                    onOpenUpdateAppointmentDialog = { appointmentId ->
+                        onOpenUpdateAppointmentDialog(appointmentId)
+                    },
+                    onServiceSelected = onServiceSelected,
+                    onGroomerSelected = onGroomerSelected,
+                    onNotesChange = onNotesChange,
+                    onAppointmentTimeChange = onAppointmentTimeChange,
+                    onAppointmentDateChange = onAppointmentDateChange,
+                    onDismissUpdateAppointmentDialog = onDismissUpdateAppointmentDialog,
+                    onUpdateAppointment = onUpdateAppointment,
+                    onAppointmentStatusChange = onAppointmentStatusChange,
+                    onCancellationReasonChange = onCancellationReasonChange
+                )
+            },
+            customersContent = {
+                CustomersScreen(
+                    customersUiState = customersUiState,
+                    onCustomerSelected = onCustomerSelected,
+                    snackbarHostState = snackbarHostState
+                )
+            },
+            accountContent = {
+                UserSettingsScreen()
+            }
         )
     }
 }
@@ -119,6 +121,7 @@ private fun HomeScreenPreview() {
         onDismissUpdateAppointmentDialog = {},
         onUpdateAppointment = {},
         onAppointmentStatusChange = {},
+        onCancellationReasonChange = {},
     )
 }
 

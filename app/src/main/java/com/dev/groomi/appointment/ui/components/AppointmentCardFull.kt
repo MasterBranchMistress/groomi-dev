@@ -5,12 +5,20 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,12 +26,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.appointment.dto.read.ReadAppointmentResponse
+import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 import com.dev.groomi.shared.utils.toDisplayDate
 import com.dev.groomi.shared.utils.toDisplayTime
 import com.dev.groomi.shared.utils.toLocalDateTimeOrNull
+import com.dev.groomi.ui.theme.Amethyst
+import java.time.LocalDateTime
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -37,6 +49,21 @@ fun AppointmentCardFull(
     val totalDuration = appointment.serviceIds.sumOf {
         it.duration
     }
+    val canBeEdited = appointment.appointmentDate
+        .toLocalDateTimeOrNull()
+        ?.isAfter(LocalDateTime.now()) == true
+
+    val appointmentDateTime = appointment.appointmentDate
+        .toLocalDateTimeOrNull()
+
+    val now = LocalDateTime.now()
+
+    val canBeStarted =
+        appointmentDateTime != null &&
+                !now.isBefore(appointmentDateTime.minusHours(2)) &&
+                !now.isAfter(appointmentDateTime.plusHours(2)) &&
+                appointment.appointmentStatus.equals("CONFIRMED", ignoreCase = true) &&
+                appointment.assignedGroomer != null
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -152,27 +179,42 @@ fun AppointmentCardFull(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-
-            HorizontalDivider()
-
+            if(canBeStarted || canBeEdited){
+                HorizontalDivider()
+            }
             // Actions
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(
-                    onClick = onOpenUpdateDialog
-                ) {
-                    Text("Edit")
+                if (canBeEdited) {
+                    TextButton(onClick = onOpenUpdateDialog) {
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Edit")
+                    }
                 }
-                TextButton(
-                    onClick = onDelete,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Text("Delete")
+
+                if(canBeStarted){
+                    TextButton(
+                        onClick = onDelete,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = Amethyst
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Start")
+                    }
                 }
             }
         }

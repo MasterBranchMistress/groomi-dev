@@ -30,7 +30,7 @@ fun GroomiMainScreen(
     dashboardContent: @Composable () -> Unit,
     scheduleContent: @Composable () -> Unit,
     customersContent: @Composable () -> Unit,
-//    accountContent: @Composable () -> Unit
+    accountContent: @Composable () -> Unit
 ) {
     var selectedTab by rememberSaveable {
         mutableStateOf(GroomiDestination.DASHBOARD)
@@ -122,8 +122,7 @@ fun GroomiMainScreen(
                 GroomiDestination.DASHBOARD -> dashboardContent()
                 GroomiDestination.SCHEDULE -> scheduleContent()
                 GroomiDestination.CUSTOMERS -> customersContent()
-//                GroomiDestination.ACCOUNT -> accountContent()
-                else -> {}
+                GroomiDestination.ACCOUNT -> accountContent()
             }
         }
     }

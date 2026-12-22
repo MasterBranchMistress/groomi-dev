@@ -57,7 +57,8 @@ data class UpdateAppointmentUiState(
     val calculatedEndTime: String = "",
     val availableServices: List<AppointmentServiceOption> = emptyList(),
     val groomerList: List<GroomerDropdownOption> = emptyList(),
-    val cancellationReason: String? = "",
+    val cancellationReason: String = "",
+    val appointmentIsBeingCancelled: Boolean =  false,
     val appointmentStatus: AppointmentStatus = AppointmentStatus.PENDING,
     val groomerToken: String = "",
     val totalDurationMinutes: Int = 0
@@ -222,6 +223,20 @@ class UpdateAppointmentViewModel @Inject constructor(
         _uiState.update {
             it.copy(appointmentStatus = status)
         }
+        if(uiState.value.appointmentStatus == AppointmentStatus.CANCELLED){
+            _uiState.update {
+                it.copy(
+                    appointmentIsBeingCancelled = true
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    appointmentIsBeingCancelled = false,
+                    cancellationReason = ""
+                )
+            }
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -276,6 +291,14 @@ class UpdateAppointmentViewModel @Inject constructor(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun onCancellationReasonChange(cancellationReason: String){
+        _uiState.update {
+            it.copy(
+                cancellationReason =  cancellationReason
+            )
+        }
+    }
     @RequiresApi(Build.VERSION_CODES.O)
     fun onUpdateAppointment(
         onSuccess: () -> Unit,

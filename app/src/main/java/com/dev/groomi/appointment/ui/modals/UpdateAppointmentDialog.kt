@@ -60,6 +60,7 @@ fun UpdateAppointmentDialog(
     onAppointmentDateChange: (LocalDate?) -> Unit,
     onAppointmentTimeChange: (LocalTime?) -> Unit,
     onStatusChange: (AppointmentStatus) -> Unit,
+    onCancellationReasonChange: (String) -> Unit,
     onNotesChange: (String) -> Unit
 ) {
     BasicAlertDialog(
@@ -245,7 +246,19 @@ fun UpdateAppointmentDialog(
                         selectedStatus = uiState.appointmentStatus,
                         onStatusSelected = onStatusChange
                     )
-
+                    if(uiState.appointmentIsBeingCancelled){
+                            OutlinedTextField(
+                                value = uiState.cancellationReason,
+                                onValueChange = onCancellationReasonChange,
+                                label = { Text("Cancellation Reason") },
+                                placeholder = {
+                                    Text("Why is this appointment being cancelled?")
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                minLines = 3,
+                                maxLines = 5
+                            )
+                    }
                     // Appointment Schedule
                     Column(
                         verticalArrangement = Arrangement.spacedBy(12.dp)

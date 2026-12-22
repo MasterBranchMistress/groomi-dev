@@ -99,6 +99,7 @@ fun DashboardRoute(
                 }
             )
         },
-        onAppointmentStatusChange = updateAppointmentViewModel::onStatusChange
+        onAppointmentStatusChange = updateAppointmentViewModel::onStatusChange,
+        onCancellationReasonChange = updateAppointmentViewModel::onCancellationReasonChange
     )
 }

@@ -65,6 +65,7 @@ fun ScheduleScreen(
     onAppointmentTimeChange: (LocalTime?) -> Unit,
     onAppointmentDateChange: (LocalDate?) -> Unit,
     onAppointmentStatusChange:(AppointmentStatus) -> Unit,
+    onCancellationReasonChange: (String) -> Unit,
     onDismissUpdateAppointmentDialog: () -> Unit,
     onUpdateAppointment: () -> Unit
 ) {
@@ -209,6 +210,7 @@ fun ScheduleScreen(
             onAppointmentTimeChange = onAppointmentTimeChange,
             onNotesChange = onNotesChange,
             onStatusChange = onAppointmentStatusChange,
+            onCancellationReasonChange = onCancellationReasonChange,
         )
     }
 }

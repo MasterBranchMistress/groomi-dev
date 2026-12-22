@@ -1,19 +1,34 @@
-
 package com.dev.groomi.services.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.services.dto.read.ReadServiceResponse
-import com.dev.groomi.services.ui.modals.ConfirmDeleteServiceDialog
 import com.dev.groomi.services.viewmodel.ServiceUiState
-import com.dev.groomi.services.viewmodel.ServicesUiState
 import java.util.UUID
 
 
@@ -102,6 +117,12 @@ fun ServiceListItem(
             ) {
                 DropdownMenuItem(
                     text = { Text("Edit") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = "Edit service"
+                        )
+                    },
                     onClick = {
                         menuExpanded = false
                         onEdit(service.serviceId)
@@ -113,6 +134,13 @@ fun ServiceListItem(
                         Text(
                             "Delete",
                             color = MaterialTheme.colorScheme.error
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Delete,
+                            contentDescription = "Delete service",
+                            tint = MaterialTheme.colorScheme.error
                         )
                     },
                     onClick = {
