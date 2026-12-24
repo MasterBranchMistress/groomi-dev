@@ -12,6 +12,7 @@ import com.dev.groomi.customers.ui.CustomersScreen
 import com.dev.groomi.customers.viewmodel.AllCustomersUiState
 import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 import com.dev.groomi.dashboard.ui.schedule.ScheduleScreen
+import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.layouts.GroomiMainScreen
 import com.dev.groomi.user.ui.UserSettingsScreen
@@ -23,6 +24,7 @@ import java.util.UUID
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun DashboardScreen(
+    dashboardUiState: DashboardUiState,
     customersUiState: AllCustomersUiState,
     appointmentsUiState: AppointmentsUiState,
     updateAppointmentUiState: UpdateAppointmentUiState,
@@ -89,7 +91,9 @@ fun DashboardScreen(
                 )
             },
             accountContent = {
-                UserSettingsScreen()
+                UserSettingsScreen(
+                    dashboardUiState = dashboardUiState
+                )
             }
         )
     }
@@ -122,6 +126,7 @@ private fun HomeScreenPreview() {
         onUpdateAppointment = {},
         onAppointmentStatusChange = {},
         onCancellationReasonChange = {},
+        dashboardUiState = DashboardUiState(),
     )
 }
 

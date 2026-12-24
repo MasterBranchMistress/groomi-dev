@@ -1,14 +1,11 @@
 package com.dev.groomi.user.ui
 
 import android.annotation.SuppressLint
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,35 +16,44 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.dev.groomi.R
-import semestauikit.data.MenuSetting
-import semestauikit.data.accountMenu
-import semestauikit.data.applicationMenu
-import semestauikit.data.othersMenu
+import com.dev.groomi.dashboard.viewmodel.DashboardUiState
+import com.dev.groomi.user.menu.MenuSettingId
+import com.dev.groomi.user.menu.SingleLineMenu
+import com.dev.groomi.user.menu.accountMenu
+import com.dev.groomi.user.menu.applicationMenu
+import com.dev.groomi.user.menu.othersMenu
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
+
 
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UserSettingsScreen() {
+fun UserSettingsScreen(
+    dashboardUiState: DashboardUiState
+) {
+    val verified =  dashboardUiState.emailVerified;
+    var expandedMenu by remember { mutableStateOf<MenuSettingId?>(null) }
     SemestaUIKitTheme {
         Column(
             modifier = Modifier
@@ -62,32 +68,31 @@ fun UserSettingsScreen() {
                     .fillMaxWidth()
                     .padding(16.dp)
             ) {
-                Image(
-                    painter = painterResource(R.drawable.sample_user_profile_07),
-                    contentDescription = "Avatar",
-                    contentScale = ContentScale.Crop,
+                AsyncImage(
+                    model = dashboardUiState.photoUrl,
+                    contentDescription = "User Profile Photo",
                     modifier = Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
+                        .size(60.dp)
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop
                 )
 
                 Column(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        text = "Jordan Smith",
+                        text = "${dashboardUiState.firstName} ${dashboardUiState.lastName}",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
-                        text = "jordan.smith@website.com",
+                        text = dashboardUiState.email,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -102,18 +107,33 @@ fun UserSettingsScreen() {
                             vertical = 8.dp
                         )
                 ) {
-                    Icon(
-                        imageVector = ImageVector.vectorResource(R.drawable.verified_24px),
-                        contentDescription = "Verified",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    if(verified){
+                        Icon(
+                            imageVector = ImageVector.vectorResource(R.drawable.verified_24px),
+                            contentDescription = "Verified",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
 
-                    Text(
-                        text = "Verified",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                        Text(
+                            text = "Verified",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    } else {
+                        Icon(
+                            imageVector = ImageVector.vectorResource(R.drawable.help_24px),
+                            contentDescription = "Verified",
+                            tint = Color.Gray,
+                            modifier = Modifier.size(18.dp)
+                        )
+
+                        Text(
+                            text = "Unverified",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
 
@@ -124,8 +144,35 @@ fun UserSettingsScreen() {
                     MenuTitle("Account Settings")
                 }
 
-                items(accountMenu) { menu ->
-                    SingleLineMenu(menu)
+                items(accountMenu) { setting ->
+                    SingleLineMenu(
+                        menu = setting,
+                        isExpanded = expandedMenu == setting.id,
+                        onClick = {
+                            expandedMenu =
+                                if (expandedMenu == setting.id) null
+                                else setting.id
+                        }
+                    ) {
+                        when (setting.id) {
+                            MenuSettingId.PERSONAL_INFORMATION -> {
+                                Text("Personal Info")
+                            }
+
+                            MenuSettingId.BUSINESS_SETTINGS -> {
+                                Text("Personal Info")
+                            }
+
+                            MenuSettingId.PASSWORD_SECURITY -> {
+                                Text("Password")
+                            }
+                            MenuSettingId.NOTIFICATIONS -> {
+                                Text("Notification Settings")
+                            }
+
+                            else -> {}
+                        }
+                    }
                 }
 
                 item {
@@ -133,7 +180,14 @@ fun UserSettingsScreen() {
                 }
 
                 items(applicationMenu) { menu ->
-                    SingleLineMenu(menu)
+                    SingleLineMenu(
+                        menu,
+                        isExpanded = false,
+                        onClick = {},
+                        content = {}
+                    )
+
+
                 }
 
                 item {
@@ -141,7 +195,14 @@ fun UserSettingsScreen() {
                 }
 
                 items(othersMenu) { menu ->
-                    SingleLineMenu(menu)
+                    SingleLineMenu(
+                        menu,
+                        isExpanded = false,
+                        onClick = {},
+                        content = {}
+                    )
+
+
                 }
             }
         }
@@ -158,49 +219,13 @@ private fun MenuTitle(title: String) {
     )
 }
 
-@Composable
-private fun SingleLineMenu(menu: MenuSetting) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        modifier = Modifier
-            .clickable { }
-            .fillMaxWidth()
-            .padding(16.dp)
-    ) {
-        Icon(
-            imageVector = ImageVector.vectorResource(menu.icon),
-            contentDescription = menu.title,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-        )
-        Text(
-            text = menu.title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f)
-        )
-
-        if (menu.supportingText != null) {
-            Text(
-                text = menu.supportingText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-            )
-        }
-
-        Icon(
-            imageVector = ImageVector.vectorResource(R.drawable.keyboard_arrow_right_24px),
-            contentDescription = "Arrow",
-            tint = MaterialTheme.colorScheme.outline.copy(alpha = 0.8f)
-        )
-    }
-}
-
 
 @Preview
 @Composable
 private fun UserSettingsScreenPreview() {
     SemestaUIKitTheme {
-        UserSettingsScreen()
+        UserSettingsScreen(
+            dashboardUiState = DashboardUiState()
+        )
     }
 }

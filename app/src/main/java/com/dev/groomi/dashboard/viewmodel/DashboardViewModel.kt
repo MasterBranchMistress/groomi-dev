@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.dev.groomi.dashboard.repository.DashboardRepositoryInterface
 import com.dev.groomi.dashboard.repository.LoadUserDashboardResult
 import com.dev.groomi.shared.enums.UserType
-import com.dev.groomi.shared.ui.components.search.GroomiSearchData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +13,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
-import kotlin.math.log
 
 data class DashboardUiState(
     val isLoading: Boolean = false,
@@ -22,10 +20,12 @@ data class DashboardUiState(
     val firstName: String = "",
     val lastName: String = "",
     val email: String = "",
-    val businessGroupId: UUID? =  null,
+    val photoUrl: String? = "",
+    val businessGroupId: UUID? = null,
     val businessId: UUID? = null,
     val userType: UserType? = UserType.EMPLOYEE,
-    val error: String? = null
+    val error: String? = null,
+    val emailVerified: Boolean = false
 )
 
 @HiltViewModel
@@ -48,6 +48,8 @@ class DashboardViewModel @Inject constructor(
                             firstName = user.firstName,
                             lastName = user.lastName,
                             email = user.email,
+                            photoUrl = user.photoUrl,
+                            emailVerified =  user.emailVerified,
                             businessGroupId = user.businessGroupId,
                             businessId = user.businessId,
                             userType = user.userType,

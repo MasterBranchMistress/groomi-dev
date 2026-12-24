@@ -1,0 +1,14 @@
+package com.dev.groomi.user.menu
+
+enum class MenuSettingId {
+    PERSONAL_INFORMATION,
+    BUSINESS_SETTINGS,
+    PASSWORD_SECURITY,
+    NOTIFICATIONS,
+    LANGUAGE,
+    APPEARANCE,
+    DOWNLOAD_OPTIONS,
+    FAQ,
+    CONTACT_SUPPORT,
+    TERMS_OF_SERVICE
+}
