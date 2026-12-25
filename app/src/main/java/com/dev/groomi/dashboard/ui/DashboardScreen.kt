@@ -46,6 +46,7 @@ fun DashboardScreen(
     onUpdateAppointment: () -> Unit,
     onCancellationReasonChange: (String) -> Unit,
     onAppointmentStatusChange: (AppointmentStatus) -> Unit,
+    onEditPersonalInformation: () -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
@@ -92,7 +93,8 @@ fun DashboardScreen(
             },
             accountContent = {
                 UserSettingsScreen(
-                    dashboardUiState = dashboardUiState
+                    dashboardUiState = dashboardUiState,
+                    onEditPersonalInformation = onEditPersonalInformation
                 )
             }
         )
@@ -127,6 +129,7 @@ private fun HomeScreenPreview() {
         onAppointmentStatusChange = {},
         onCancellationReasonChange = {},
         dashboardUiState = DashboardUiState(),
+        onEditPersonalInformation = {},
     )
 }
 

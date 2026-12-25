@@ -42,15 +42,15 @@ import com.dev.groomi.user.menu.othersMenu
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-
-
+import com.dev.groomi.user.ui.setting_components.modals.PersonalInformationContent
 
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserSettingsScreen(
-    dashboardUiState: DashboardUiState
+    dashboardUiState: DashboardUiState,
+    onEditPersonalInformation: () -> Unit
 ) {
     val verified =  dashboardUiState.emailVerified;
     var expandedMenu by remember { mutableStateOf<MenuSettingId?>(null) }
@@ -66,7 +66,7 @@ fun UserSettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp)
+                    .padding(horizontal = 16.dp)
             ) {
                 AsyncImage(
                     model = dashboardUiState.photoUrl,
@@ -156,7 +156,10 @@ fun UserSettingsScreen(
                     ) {
                         when (setting.id) {
                             MenuSettingId.PERSONAL_INFORMATION -> {
-                                Text("Personal Info")
+                                PersonalInformationContent(
+                                    dashboardUiState,
+                                    onEditPersonalInformation
+                                )
                             }
 
                             MenuSettingId.BUSINESS_SETTINGS -> {
@@ -225,7 +228,8 @@ private fun MenuTitle(title: String) {
 private fun UserSettingsScreenPreview() {
     SemestaUIKitTheme {
         UserSettingsScreen(
-            dashboardUiState = DashboardUiState()
+            dashboardUiState = DashboardUiState(),
+            onEditPersonalInformation = {}
         )
     }
 }

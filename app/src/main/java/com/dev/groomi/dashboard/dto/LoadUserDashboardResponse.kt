@@ -7,6 +7,7 @@ data class LoadUserDashboardResponse(
     val firstName: String,
     val lastName: String,
     val email: String,
+    val phoneNumber: String,
     val photoUrl: String,
     val businessGroupId: UUID,
     val businessId: UUID,
