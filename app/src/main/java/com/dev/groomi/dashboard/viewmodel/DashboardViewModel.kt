@@ -16,6 +16,7 @@ import java.util.UUID
 
 data class DashboardUiState(
     val isLoading: Boolean = false,
+    val userId: UUID = UUID.randomUUID(),
     val userIsAuthenticated: Boolean = false,
     val firstName: String = "",
     val lastName: String = "",
@@ -46,6 +47,7 @@ class DashboardViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             userIsAuthenticated = true,
+                            userId = user.userId,
                             firstName = user.firstName,
                             lastName = user.lastName,
                             email = user.email,

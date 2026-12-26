@@ -14,6 +14,7 @@ import com.dev.groomi.customers.viewmodel.AllCustomersUiState
 import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 import com.dev.groomi.dashboard.ui.schedule.ScheduleScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
+import com.dev.groomi.feature.viewmodel.UpdateUserUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.layouts.GroomiMainScreen
 import com.dev.groomi.user.ui.UserSettingsScreen
@@ -30,6 +31,7 @@ fun DashboardScreen(
     appointmentsUiState: AppointmentsUiState,
     updateAppointmentUiState: UpdateAppointmentUiState,
     allBusinessesUiState: AllBusinessesUiState,
+    updateUserUiState: UpdateUserUiState,
     onAppointmentClick: (String) -> Unit,
     onViewSchedule: () -> Unit,
     onViewServices: () -> Unit,
@@ -50,6 +52,13 @@ fun DashboardScreen(
     onAppointmentStatusChange: (AppointmentStatus) -> Unit,
     onEditPersonalInformation: () -> Unit,
     onBusinessClick: (UUID) -> Unit,
+    onFirstNameChangeUpdate: (String) -> Unit,
+    onLastNameChangUpdate: (String) -> Unit,
+    onEmailChangeUpdate:(String) -> Unit,
+    onPhoneNumberChangeUpdate:(String?) -> Unit,
+    onPhotoUrlChangeUpdate:(String?) -> Unit,
+    onDismissUpdateProfileDialog: () -> Unit,
+    onUpdateProfile: () -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
@@ -99,7 +108,16 @@ fun DashboardScreen(
                     dashboardUiState = dashboardUiState,
                     onEditPersonalInformation = onEditPersonalInformation,
                     allBusinessesUiState = allBusinessesUiState,
-                    onBusinessClick = onBusinessClick
+                    onBusinessClick = onBusinessClick,
+                    updateUserUiState = updateUserUiState,
+                    onFirstNameChange = onFirstNameChangeUpdate,
+                    onLastNameChange = onLastNameChangUpdate,
+                    onEmailChange = onEmailChangeUpdate,
+                    onPhoneNumberChange = onPhoneNumberChangeUpdate,
+                    onChangePhotoUrl = onPhotoUrlChangeUpdate,
+                    onDismissUpdateProfileDialog = onDismissUpdateProfileDialog,
+                    onUpdateProfile = onUpdateProfile,
+                    snackbarHostState = snackbarHostState
                 )
             }
         )
@@ -137,6 +155,14 @@ private fun HomeScreenPreview() {
         onEditPersonalInformation = {},
         allBusinessesUiState = AllBusinessesUiState(),
         onBusinessClick = {},
+        updateUserUiState = UpdateUserUiState(),
+        onFirstNameChangeUpdate = {},
+        onLastNameChangUpdate = {},
+        onEmailChangeUpdate = {},
+        onPhoneNumberChangeUpdate = {},
+        onPhotoUrlChangeUpdate = {},
+        onUpdateProfile = {},
+        onDismissUpdateProfileDialog = {  },
     )
 }
 

@@ -13,12 +13,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.dev.groomi.appointment.viewmodel.AppointmentsViewModel
-import com.dev.groomi.appointment.viewmodel.CreateAppointmentViewModel
 import com.dev.groomi.appointment.viewmodel.UpdateAppointmentViewModel
 import com.dev.groomi.business.viewmodel.AllBusinessesViewModel
 import com.dev.groomi.customers.viewmodel.AllOwnersViewModel
 import com.dev.groomi.dashboard.ui.DashboardScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
+import com.dev.groomi.feature.viewmodel.UpdateUserViewModel
 import com.dev.groomi.shared.navigation.Screen
 import kotlinx.coroutines.launch
 
@@ -28,15 +28,16 @@ fun DashboardRoute(
     navController: NavController,
     viewModel: DashboardViewModel = hiltViewModel(),
     customerViewModel: AllOwnersViewModel = hiltViewModel(),
-    appointmentsViewModel: AppointmentsViewModel =  hiltViewModel(),
-    createAppointmentViewModel: CreateAppointmentViewModel =  hiltViewModel(),
-    updateAppointmentViewModel: UpdateAppointmentViewModel =  hiltViewModel(),
-    allBusinessesViewModel: AllBusinessesViewModel =  hiltViewModel()
+    appointmentsViewModel: AppointmentsViewModel = hiltViewModel(),
+    updateAppointmentViewModel: UpdateAppointmentViewModel = hiltViewModel(),
+    updateUserViewModel: UpdateUserViewModel = hiltViewModel(),
+    allBusinessesViewModel: AllBusinessesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val customersUiState by customerViewModel.uiState.collectAsStateWithLifecycle()
     val appointmentsUiState by appointmentsViewModel.appointmentsUiState.collectAsStateWithLifecycle()
     val updateAppointmentUiState by updateAppointmentViewModel.uiState.collectAsStateWithLifecycle()
+    val updateUserUiState by updateUserViewModel.uiState.collectAsStateWithLifecycle()
     val allBusinessesUiState by allBusinessesViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
@@ -47,7 +48,7 @@ fun DashboardRoute(
         uiState.businessId?.let { businessId ->
             appointmentsViewModel.readAllAppointments(businessId)
         }
-        uiState.businessGroupId?.let{ businessGroupId ->
+        uiState.businessGroupId?.let { businessGroupId ->
             allBusinessesViewModel.onLoadAllBusinesses(businessGroupId)
         }
     }
@@ -109,11 +110,28 @@ fun DashboardRoute(
         onAppointmentStatusChange = updateAppointmentViewModel::onStatusChange,
         onCancellationReasonChange = updateAppointmentViewModel::onCancellationReasonChange,
         dashboardUiState = uiState,
-        onEditPersonalInformation = {},
+        onEditPersonalInformation = {
+            updateUserViewModel.initializeSelf()
+            updateUserViewModel.onOpenUpdateUserDialog()
+        },
         allBusinessesUiState = allBusinessesUiState,
-        onBusinessClick = {
-            businessId ->
+        onBusinessClick = { businessId ->
             Log.d("BUSINESS CLICKED: ", businessId.toString())
-        }
+        },
+        updateUserUiState = updateUserUiState,
+        onFirstNameChangeUpdate = updateUserViewModel::onFirstNameChange,
+        onLastNameChangUpdate = updateUserViewModel::onLastNameChange,
+        onEmailChangeUpdate = updateUserViewModel::onEmailChange,
+        onPhoneNumberChangeUpdate = updateUserViewModel::onPhoneNumberChange,
+        onPhotoUrlChangeUpdate = updateUserViewModel::onPhotoUrlChange,
+        onUpdateProfile = {
+            updateUserViewModel.onUpdateUser()
+            updateUserViewModel.onCloseUpdateUserDialog()
+            scope.launch {
+                snackbarHostState.showSnackbar("Successfully Edited Profile.")
+            }
+            viewModel.loadUserDashboard()
+        },
+        onDismissUpdateProfileDialog = {updateUserViewModel.onCloseUpdateUserDialog()}
     )
 }

@@ -1,4 +1,4 @@
-package com.dev.groomi.user.ui.setting_components.modals
+package com.dev.groomi.user.ui.setting_components.content
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

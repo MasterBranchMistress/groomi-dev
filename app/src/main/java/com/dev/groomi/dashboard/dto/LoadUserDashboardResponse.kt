@@ -4,6 +4,7 @@ import com.dev.groomi.shared.enums.UserType
 import java.util.UUID
 
 data class LoadUserDashboardResponse(
+    val userId: UUID,
     val firstName: String,
     val lastName: String,
     val email: String,

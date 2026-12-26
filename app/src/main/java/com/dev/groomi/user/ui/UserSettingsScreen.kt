@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,10 +18,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,22 +34,22 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.dev.groomi.R
+import com.dev.groomi.business.viewmodel.AllBusinessesUiState
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
+import com.dev.groomi.feature.viewmodel.UpdateUserUiState
+import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.user.menu.MenuSettingId
 import com.dev.groomi.user.menu.SingleLineMenu
 import com.dev.groomi.user.menu.accountMenu
 import com.dev.groomi.user.menu.applicationMenu
 import com.dev.groomi.user.menu.othersMenu
+import com.dev.groomi.user.ui.setting_components.content.BusinessListContent
+import com.dev.groomi.user.ui.setting_components.content.PersonalInformationContent
+import com.dev.groomi.user.ui.setting_components.modals.UpdateProfileDialog
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import com.dev.groomi.business.viewmodel.AllBusinessesUiState
-import com.dev.groomi.user.ui.setting_components.modals.BusinessListContent
-import com.dev.groomi.user.ui.setting_components.modals.PersonalInformationContent
 import java.util.UUID
 
 
@@ -54,166 +59,220 @@ import java.util.UUID
 fun UserSettingsScreen(
     dashboardUiState: DashboardUiState,
     allBusinessesUiState: AllBusinessesUiState,
+    updateUserUiState: UpdateUserUiState,
     onEditPersonalInformation: () -> Unit,
-    onBusinessClick: (UUID) -> Unit
+    onBusinessClick: (UUID) -> Unit,
+    onFirstNameChange: (String) -> Unit,
+    onLastNameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPhoneNumberChange: (String?) -> Unit,
+    onChangePhotoUrl: (String?) -> Unit,
+    onDismissUpdateProfileDialog: () -> Unit,
+    onUpdateProfile: () -> Unit,
+    snackbarHostState: SnackbarHostState
 ) {
-    val verified =  dashboardUiState.emailVerified;
-    var expandedMenu by remember { mutableStateOf<MenuSettingId?>(null) }
+    val verified = dashboardUiState.emailVerified
+
+    var expandedMenu by remember {
+        mutableStateOf<MenuSettingId?>(null)
+    }
+
     SemestaUIKitTheme {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)
-        ) {
-            // Profile header
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-            ) {
-                AsyncImage(
-                    model = dashboardUiState.photoUrl,
-                    contentDescription = "User Profile Photo",
-                    modifier = Modifier
-                        .size(60.dp)
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop
+
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            snackbarHost = {
+                GroomiSnackbarHost(
+                    hostState = snackbarHostState
                 )
+            },
+            containerColor = MaterialTheme.colorScheme.surface
+        ) {_ ->
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+            ) {
 
                 Column(
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = "${dashboardUiState.firstName} ${dashboardUiState.lastName}",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Text(
-                        text = dashboardUiState.email,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outline,
-                            shape = RoundedCornerShape(16.dp)
-                        )
-                        .padding(
-                            horizontal = 10.dp,
-                            vertical = 8.dp
-                        )
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.surface)
                 ) {
-                    if(verified){
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.verified_24px),
-                            contentDescription = "Verified",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
 
-                        Text(
-                            text = "Verified",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    } else {
-                        Icon(
-                            imageVector = ImageVector.vectorResource(R.drawable.help_24px),
-                            contentDescription = "Verified",
-                            tint = Color.Gray,
-                            modifier = Modifier.size(18.dp)
-                        )
-
-                        Text(
-                            text = "Unverified",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            }
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                item {
-                    MenuTitle("Account Settings")
-                }
-
-                items(accountMenu) { setting ->
-                    SingleLineMenu(
-                        menu = setting,
-                        isExpanded = expandedMenu == setting.id,
-                        onClick = {
-                            expandedMenu =
-                                if (expandedMenu == setting.id) null
-                                else setting.id
-                        }
+                    // Profile Header
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
                     ) {
-                        when (setting.id) {
-                            MenuSettingId.PERSONAL_INFORMATION -> {
-                                PersonalInformationContent(
-                                    dashboardUiState,
-                                    onEditPersonalInformation
+
+                        AsyncImage(
+                            model = dashboardUiState.photoUrl,
+                            contentDescription = "User Profile Photo",
+                            modifier = Modifier
+                                .size(60.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "${dashboardUiState.firstName} ${dashboardUiState.lastName}",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(
+                                text = dashboardUiState.email,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.outline,
+                                    shape = RoundedCornerShape(16.dp)
+                                )
+                                .padding(
+                                    horizontal = 10.dp,
+                                    vertical = 8.dp
+                                )
+                        ) {
+                            if (verified) {
+                                Icon(
+                                    imageVector = ImageVector.vectorResource(
+                                        R.drawable.verified_24px
+                                    ),
+                                    contentDescription = "Verified",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+
+                                Text(
+                                    text = "Verified",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = ImageVector.vectorResource(
+                                        R.drawable.help_24px
+                                    ),
+                                    contentDescription = "Unverified",
+                                    tint = Color.Gray,
+                                    modifier = Modifier.size(18.dp)
+                                )
+
+                                Text(
+                                    text = "Unverified",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
+                        }
+                    }
 
-                            MenuSettingId.BUSINESS_SETTINGS -> {
-                                BusinessListContent(
-                                    allBusinessesUiState,
-                                    onBusinessClick = onBusinessClick
-                                )
-                            }
+                    // Settings Menus
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
 
-                            MenuSettingId.PASSWORD_SECURITY -> {
-                                Text("Password")
-                            }
-                            MenuSettingId.NOTIFICATIONS -> {
-                                Text("Notification Settings")
-                            }
+                        item {
+                            MenuTitle("Account Settings")
+                        }
 
-                            else -> {}
+                        items(accountMenu) { setting ->
+
+                            SingleLineMenu(
+                                menu = setting,
+                                isExpanded = expandedMenu == setting.id,
+                                onClick = {
+                                    expandedMenu =
+                                        if (expandedMenu == setting.id) null
+                                        else setting.id
+                                }
+                            ) {
+                                when (setting.id) {
+
+                                    MenuSettingId.PERSONAL_INFORMATION -> {
+                                        PersonalInformationContent(
+                                            dashboardUiState,
+                                            onEditPersonalInformation
+                                        )
+                                    }
+
+                                    MenuSettingId.BUSINESS_SETTINGS -> {
+                                        BusinessListContent(
+                                            allBusinessesUiState,
+                                            onBusinessClick = onBusinessClick
+                                        )
+                                    }
+
+                                    MenuSettingId.PASSWORD_SECURITY -> {
+                                        Text("Password")
+                                    }
+
+                                    MenuSettingId.NOTIFICATIONS -> {
+                                        Text("Notification Settings")
+                                    }
+
+                                    else -> {}
+                                }
+                            }
+                        }
+
+                        item {
+                            MenuTitle("App Settings")
+                        }
+
+                        items(applicationMenu) { menu ->
+                            SingleLineMenu(
+                                menu,
+                                isExpanded = false,
+                                onClick = {},
+                                content = {}
+                            )
+                        }
+
+                        item {
+                            MenuTitle("Others")
+                        }
+
+                        items(othersMenu) { menu ->
+                            SingleLineMenu(
+                                menu,
+                                isExpanded = false,
+                                onClick = {},
+                                content = {}
+                            )
                         }
                     }
                 }
 
-                item {
-                    MenuTitle("App Settings")
-                }
-
-                items(applicationMenu) { menu ->
-                    SingleLineMenu(
-                        menu,
-                        isExpanded = false,
-                        onClick = {},
-                        content = {}
+                // Edit Profile Dialog
+                if (updateUserUiState.updateUserDialogIsOpen) {
+                    UpdateProfileDialog(
+                        updateProfileUiState = updateUserUiState,
+                        isLoading = updateUserUiState.isLoading,
+                        onDismiss = onDismissUpdateProfileDialog,
+                        onFirstNameChange = onFirstNameChange,
+                        onLastNameChange = onLastNameChange,
+                        onEmailChange = onEmailChange,
+                        onPhoneNumberChange = onPhoneNumberChange,
+                        onChangePhoto = onChangePhotoUrl,
+                        onSave = onUpdateProfile
                     )
-
-
-                }
-
-                item {
-                    MenuTitle("Others")
-                }
-
-                items(othersMenu) { menu ->
-                    SingleLineMenu(
-                        menu,
-                        isExpanded = false,
-                        onClick = {},
-                        content = {}
-                    )
-
-
                 }
             }
         }
@@ -226,20 +285,11 @@ private fun MenuTitle(title: String) {
         text = title.uppercase(),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 8.dp, end = 16.dp)
-    )
-}
-
-
-@Preview
-@Composable
-private fun UserSettingsScreenPreview() {
-    SemestaUIKitTheme {
-        UserSettingsScreen(
-            dashboardUiState = DashboardUiState(),
-            onEditPersonalInformation = {},
-            allBusinessesUiState = AllBusinessesUiState(),
-            onBusinessClick = {}
+        modifier = Modifier.padding(
+            start = 16.dp,
+            top = 20.dp,
+            bottom = 8.dp,
+            end = 16.dp
         )
-    }
+    )
 }

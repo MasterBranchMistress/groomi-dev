@@ -12,6 +12,7 @@ import com.dev.groomi.shared.aws.api.AwsApi
 import com.dev.groomi.shared.local.auth.AuthInterceptor
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.network.NetworkConstants
+import com.dev.groomi.user.api.UserApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -109,6 +110,13 @@ object NetworkModule {
     fun provideBusinessApi(
         retrofit: Retrofit
     ): BusinessApi = retrofit.create(BusinessApi::class.java)
+
+
+    @Provides
+    @Singleton
+    fun provideUserApi(
+        retrofit: Retrofit
+    ): UserApi = retrofit.create(UserApi::class.java)
 
 
 }
