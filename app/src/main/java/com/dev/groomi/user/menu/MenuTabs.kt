@@ -43,24 +43,12 @@ val accountMenu = listOf(
 )
 
 val applicationMenu = listOf(
-//    MenuSetting(
-//        id = MenuSettingId.LANGUAGE,
-//        title = "Language",
-//        supportingText = "English",
-//        icon = R.drawable.language_24px
-//    ),
     MenuSetting(
         id = MenuSettingId.APPEARANCE,
         title = "Appearance",
         supportingText = "Light",
         icon = R.drawable.palette_24px
-    ),
-//    MenuSetting(
-//        id = MenuSettingId.DOWNLOAD_OPTIONS,
-//        title = "Download Options",
-//        supportingText = "Wifi Only",
-//        icon = R.drawable.download_24px
-//    ),
+    )
 )
 
 val othersMenu = listOf(

@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.UpdateAppointmentUiState
+import com.dev.groomi.business.viewmodel.AllBusinessesUiState
 import com.dev.groomi.customers.ui.CustomersScreen
 import com.dev.groomi.customers.viewmodel.AllCustomersUiState
 import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
@@ -28,6 +29,7 @@ fun DashboardScreen(
     customersUiState: AllCustomersUiState,
     appointmentsUiState: AppointmentsUiState,
     updateAppointmentUiState: UpdateAppointmentUiState,
+    allBusinessesUiState: AllBusinessesUiState,
     onAppointmentClick: (String) -> Unit,
     onViewSchedule: () -> Unit,
     onViewServices: () -> Unit,
@@ -47,6 +49,7 @@ fun DashboardScreen(
     onCancellationReasonChange: (String) -> Unit,
     onAppointmentStatusChange: (AppointmentStatus) -> Unit,
     onEditPersonalInformation: () -> Unit,
+    onBusinessClick: (UUID) -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
@@ -94,7 +97,9 @@ fun DashboardScreen(
             accountContent = {
                 UserSettingsScreen(
                     dashboardUiState = dashboardUiState,
-                    onEditPersonalInformation = onEditPersonalInformation
+                    onEditPersonalInformation = onEditPersonalInformation,
+                    allBusinessesUiState = allBusinessesUiState,
+                    onBusinessClick = onBusinessClick
                 )
             }
         )
@@ -130,6 +135,8 @@ private fun HomeScreenPreview() {
         onCancellationReasonChange = {},
         dashboardUiState = DashboardUiState(),
         onEditPersonalInformation = {},
+        allBusinessesUiState = AllBusinessesUiState(),
+        onBusinessClick = {},
     )
 }
 

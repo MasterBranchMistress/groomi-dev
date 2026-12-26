@@ -42,7 +42,10 @@ import com.dev.groomi.user.menu.othersMenu
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import com.dev.groomi.business.viewmodel.AllBusinessesUiState
+import com.dev.groomi.user.ui.setting_components.modals.BusinessListContent
 import com.dev.groomi.user.ui.setting_components.modals.PersonalInformationContent
+import java.util.UUID
 
 
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -50,7 +53,9 @@ import com.dev.groomi.user.ui.setting_components.modals.PersonalInformationConte
 @Composable
 fun UserSettingsScreen(
     dashboardUiState: DashboardUiState,
-    onEditPersonalInformation: () -> Unit
+    allBusinessesUiState: AllBusinessesUiState,
+    onEditPersonalInformation: () -> Unit,
+    onBusinessClick: (UUID) -> Unit
 ) {
     val verified =  dashboardUiState.emailVerified;
     var expandedMenu by remember { mutableStateOf<MenuSettingId?>(null) }
@@ -163,7 +168,10 @@ fun UserSettingsScreen(
                             }
 
                             MenuSettingId.BUSINESS_SETTINGS -> {
-                                Text("Personal Info")
+                                BusinessListContent(
+                                    allBusinessesUiState,
+                                    onBusinessClick = onBusinessClick
+                                )
                             }
 
                             MenuSettingId.PASSWORD_SECURITY -> {
@@ -229,7 +237,9 @@ private fun UserSettingsScreenPreview() {
     SemestaUIKitTheme {
         UserSettingsScreen(
             dashboardUiState = DashboardUiState(),
-            onEditPersonalInformation = {}
+            onEditPersonalInformation = {},
+            allBusinessesUiState = AllBusinessesUiState(),
+            onBusinessClick = {}
         )
     }
 }

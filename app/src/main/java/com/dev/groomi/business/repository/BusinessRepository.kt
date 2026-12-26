@@ -2,6 +2,8 @@ package com.dev.groomi.business.repository
 
 import android.util.Log
 import com.dev.groomi.business.api.BusinessApi
+import com.dev.groomi.business.dto.read.ReadAllBusinessesRequest
+import com.dev.groomi.business.dto.read.ReadBusinessRequest
 import com.dev.groomi.business.dto.read.ReadGroomerDropdownOptionsRequest
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
@@ -31,6 +33,36 @@ class BusinessRepository @Inject constructor(
             ReadGroomerDropdownResult.Failure(errorResponse)
         } catch (error: IOException) {
             ReadGroomerDropdownResult.Failure(
+                "Network Unavailable. Check your internet connection and try again."
+            )
+        }
+    }
+
+    override suspend fun readBusiness(businessId: UUID): ReadBusinessResult {
+        return try{
+            val response =  api.readBusiness(ReadBusinessRequest(businessId, tokenManager.getToken().toString()));
+            ReadBusinessResult.Success(response)
+        }catch (error: HttpException) {
+            Log.d("GROOMER_ERR: ", error.response().toString())
+            val errorResponse = parseErrorMessage(error)
+            ReadBusinessResult.Failure(errorResponse)
+        } catch (error: IOException) {
+            ReadBusinessResult.Failure(
+                "Network Unavailable. Check your internet connection and try again."
+            )
+        }
+    }
+
+    override suspend fun readAllBusinesses(businessGroupId: UUID): ReadAllBusinessesResult {
+        return try{
+            val response = api.readAllBusinesses(ReadAllBusinessesRequest(businessGroupId, tokenManager.getToken().toString()));
+            ReadAllBusinessesResult.Success(response)
+        }catch (error: HttpException) {
+            Log.d("GROOMER_ERR: ", error.response().toString())
+            val errorResponse = parseErrorMessage(error)
+            ReadAllBusinessesResult.Failure(errorResponse)
+        } catch (error: IOException) {
+            ReadAllBusinessesResult.Failure(
                 "Network Unavailable. Check your internet connection and try again."
             )
         }

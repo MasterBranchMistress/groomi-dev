@@ -1,6 +1,7 @@
 package com.dev.groomi.dashboard.navigation
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -14,6 +15,7 @@ import androidx.navigation.NavController
 import com.dev.groomi.appointment.viewmodel.AppointmentsViewModel
 import com.dev.groomi.appointment.viewmodel.CreateAppointmentViewModel
 import com.dev.groomi.appointment.viewmodel.UpdateAppointmentViewModel
+import com.dev.groomi.business.viewmodel.AllBusinessesViewModel
 import com.dev.groomi.customers.viewmodel.AllOwnersViewModel
 import com.dev.groomi.dashboard.ui.DashboardScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
@@ -28,12 +30,14 @@ fun DashboardRoute(
     customerViewModel: AllOwnersViewModel = hiltViewModel(),
     appointmentsViewModel: AppointmentsViewModel =  hiltViewModel(),
     createAppointmentViewModel: CreateAppointmentViewModel =  hiltViewModel(),
-    updateAppointmentViewModel: UpdateAppointmentViewModel =  hiltViewModel()
+    updateAppointmentViewModel: UpdateAppointmentViewModel =  hiltViewModel(),
+    allBusinessesViewModel: AllBusinessesViewModel =  hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val customersUiState by customerViewModel.uiState.collectAsStateWithLifecycle()
     val appointmentsUiState by appointmentsViewModel.appointmentsUiState.collectAsStateWithLifecycle()
     val updateAppointmentUiState by updateAppointmentViewModel.uiState.collectAsStateWithLifecycle()
+    val allBusinessesUiState by allBusinessesViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.loadUserDashboard()
@@ -42,6 +46,9 @@ fun DashboardRoute(
     LaunchedEffect(uiState.businessId) {
         uiState.businessId?.let { businessId ->
             appointmentsViewModel.readAllAppointments(businessId)
+        }
+        uiState.businessGroupId?.let{ businessGroupId ->
+            allBusinessesViewModel.onLoadAllBusinesses(businessGroupId)
         }
     }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -102,6 +109,11 @@ fun DashboardRoute(
         onAppointmentStatusChange = updateAppointmentViewModel::onStatusChange,
         onCancellationReasonChange = updateAppointmentViewModel::onCancellationReasonChange,
         dashboardUiState = uiState,
-        onEditPersonalInformation = {}
+        onEditPersonalInformation = {},
+        allBusinessesUiState = allBusinessesUiState,
+        onBusinessClick = {
+            businessId ->
+            Log.d("BUSINESS CLICKED: ", businessId.toString())
+        }
     )
 }
