@@ -2,6 +2,7 @@ package com.dev.groomi.business.repository
 
 import android.util.Log
 import com.dev.groomi.business.api.BusinessApi
+import com.dev.groomi.business.dto.create.CreateBusinessRequest
 import com.dev.groomi.business.dto.read.ReadAllBusinessesRequest
 import com.dev.groomi.business.dto.read.ReadBusinessRequest
 import com.dev.groomi.business.dto.read.ReadGroomerDropdownOptionsRequest
@@ -66,6 +67,35 @@ class BusinessRepository @Inject constructor(
                 "Network Unavailable. Check your internet connection and try again."
             )
         }
+    }
+
+    override suspend fun createBusiness(request: CreateBusinessRequest): CreateBusinessResult {
+        return try{
+            val response =  api.createBusiness(CreateBusinessRequest(
+                groomerToken = tokenManager.getToken().toString(),
+                businessGroupId = request.businessGroupId,
+                name = request.name,
+                email = request.email,
+                phoneNumber = request.phoneNumber,
+                addressLine1 = request.addressLine1,
+                addressLine2 = request.addressLine2,
+                city = request.city,
+                postalCode = request.postalCode,
+                country = request.country,
+                businessLogo = request.businessLogo
+            ));
+            CreateBusinessResult.Success(response)
+        } catch (error: HttpException) {
+            Log.d("GROOMER_ERR: ", error.response().toString())
+            val errorResponse = parseErrorMessage(error)
+            CreateBusinessResult.Failure(errorResponse)
+        } catch (error: IOException) {
+            CreateBusinessResult.Failure(
+                "Network Unavailable. Check your internet connection and try again."
+            )
+        }
+
+
     }
 }
 

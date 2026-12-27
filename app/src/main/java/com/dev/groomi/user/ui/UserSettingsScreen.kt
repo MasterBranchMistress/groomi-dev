@@ -7,17 +7,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddBusiness
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -37,7 +44,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.dev.groomi.R
+import com.dev.groomi.business.ui.components.modals.CreateBusinessDialog
 import com.dev.groomi.business.viewmodel.AllBusinessesUiState
+import com.dev.groomi.business.viewmodel.CreateBusinessUiState
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.feature.viewmodel.UpdateUserUiState
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
@@ -60,6 +69,7 @@ fun UserSettingsScreen(
     dashboardUiState: DashboardUiState,
     allBusinessesUiState: AllBusinessesUiState,
     updateUserUiState: UpdateUserUiState,
+    createBusinessUiState: CreateBusinessUiState,
     onEditPersonalInformation: () -> Unit,
     onBusinessClick: (UUID) -> Unit,
     onFirstNameChange: (String) -> Unit,
@@ -69,6 +79,19 @@ fun UserSettingsScreen(
     onChangePhotoUrl: (String?) -> Unit,
     onDismissUpdateProfileDialog: () -> Unit,
     onUpdateProfile: () -> Unit,
+    onDismissCreateBusinessDialog: () -> Unit,
+    onCreateBusinessNameChange: (String) -> Unit,
+    onCreateBusinessEmailChange: (String) -> Unit,
+    onCreateBusinessPhoneNumberChange: (String?) -> Unit,
+    onCreateBusinessAddressLine1Change: (String?) -> Unit,
+    onCreateBusinessAddressLine2Change: (String?) -> Unit,
+    onCreateBusinessCityChange: (String?) -> Unit,
+    onCreateBusinessPostalCodeChange: (String?) -> Unit,
+    onCreateBusinessStateChange: (String?) -> Unit,
+    onCreateBusinessCountryChange: (String?) -> Unit,
+    onCreateBusinessLogoChange: (String?) -> Unit,
+    onCreateNewBusiness: () -> Unit,
+    onOpenCreateBusinessDialog: () -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     val verified = dashboardUiState.emailVerified
@@ -215,7 +238,10 @@ fun UserSettingsScreen(
                                     MenuSettingId.BUSINESS_SETTINGS -> {
                                         BusinessListContent(
                                             allBusinessesUiState,
-                                            onBusinessClick = onBusinessClick
+                                            onBusinessClick = onBusinessClick,
+                                            onEditBusiness = {},
+                                            onDeleteBusiness = {},
+                                            onCreateBusiness = onOpenCreateBusinessDialog
                                         )
                                     }
 
@@ -272,6 +298,23 @@ fun UserSettingsScreen(
                         onPhoneNumberChange = onPhoneNumberChange,
                         onChangePhoto = onChangePhotoUrl,
                         onSave = onUpdateProfile
+                    )
+                }
+                if(createBusinessUiState.createBusinessDialogIsOpen){
+                    CreateBusinessDialog(
+                        uiState = createBusinessUiState,
+                        onDismiss = onDismissCreateBusinessDialog,
+                        onNameChange = onCreateBusinessNameChange,
+                        onEmailChange = onCreateBusinessEmailChange,
+                        onPhoneNumberChange = onCreateBusinessPhoneNumberChange,
+                        onAddressLine1Change = onCreateBusinessAddressLine1Change,
+                        onAddressLine2Change = onCreateBusinessAddressLine2Change,
+                        onCityChange = onCreateBusinessCityChange,
+                        onStateChange = onCreateBusinessStateChange,
+                        onPostalCodeChange = onCreateBusinessPostalCodeChange,
+                        onCountryChange = onCreateBusinessCountryChange,
+                        onBusinessLogoChange = onCreateBusinessLogoChange,
+                        onSave = onCreateNewBusiness
                     )
                 }
             }

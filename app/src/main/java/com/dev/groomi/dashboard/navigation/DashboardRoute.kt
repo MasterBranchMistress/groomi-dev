@@ -15,6 +15,7 @@ import androidx.navigation.NavController
 import com.dev.groomi.appointment.viewmodel.AppointmentsViewModel
 import com.dev.groomi.appointment.viewmodel.UpdateAppointmentViewModel
 import com.dev.groomi.business.viewmodel.AllBusinessesViewModel
+import com.dev.groomi.business.viewmodel.CreateBusinessViewModel
 import com.dev.groomi.customers.viewmodel.AllOwnersViewModel
 import com.dev.groomi.dashboard.ui.DashboardScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
@@ -31,7 +32,8 @@ fun DashboardRoute(
     appointmentsViewModel: AppointmentsViewModel = hiltViewModel(),
     updateAppointmentViewModel: UpdateAppointmentViewModel = hiltViewModel(),
     updateUserViewModel: UpdateUserViewModel = hiltViewModel(),
-    allBusinessesViewModel: AllBusinessesViewModel = hiltViewModel()
+    allBusinessesViewModel: AllBusinessesViewModel = hiltViewModel(),
+    createBusinessViewModel: CreateBusinessViewModel =  hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val customersUiState by customerViewModel.uiState.collectAsStateWithLifecycle()
@@ -39,6 +41,7 @@ fun DashboardRoute(
     val updateAppointmentUiState by updateAppointmentViewModel.uiState.collectAsStateWithLifecycle()
     val updateUserUiState by updateUserViewModel.uiState.collectAsStateWithLifecycle()
     val allBusinessesUiState by allBusinessesViewModel.uiState.collectAsStateWithLifecycle()
+    val createBusinessUiState by createBusinessViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.loadUserDashboard()
@@ -132,6 +135,28 @@ fun DashboardRoute(
             }
             viewModel.loadUserDashboard()
         },
-        onDismissUpdateProfileDialog = {updateUserViewModel.onCloseUpdateUserDialog()}
+        onDismissUpdateProfileDialog = updateUserViewModel::onCloseUpdateUserDialog,
+        createBusinessUiState = createBusinessUiState,
+        onDismissCreateBusinessDialog = createBusinessViewModel::onCloseCreateBusinessDialog,
+        onCreateBusinessNameChange = createBusinessViewModel::onNameChange,
+        onCreateBusinessEmailChange = createBusinessViewModel::onEmailChange,
+        onCreateBusinessPhoneNumberChange = createBusinessViewModel::onPhoneNumberChange,
+        onCreateBusinessAddressLine1Change = createBusinessViewModel::onAddressLine1Change,
+        onCreateBusinessAddressLine2Change = createBusinessViewModel::onAddressLine2Change,
+        onCreateBusinessCityChange = createBusinessViewModel::onCityChange,
+        onCreateBusinessPostalCodeChange = createBusinessViewModel::onPostalCodeChange,
+        onCreateBusinessStateChange = createBusinessViewModel::onStateChange,
+        onCreateBusinessCountryChange = createBusinessViewModel::onCountryChange,
+        onCreateBusinessLogoChange = createBusinessViewModel::onBusinessLogoChange,
+        onCreateNewBusiness = {
+            createBusinessViewModel.onCreateBusiness()
+            createBusinessViewModel.onCloseCreateBusinessDialog()
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    "Business Successfully Created."
+                )
+            }
+        },
+        onOpenCreateBusinessDialog = createBusinessViewModel::onOpenCreateBusinessDialog
     )
 }

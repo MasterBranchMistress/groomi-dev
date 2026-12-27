@@ -9,6 +9,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.UpdateAppointmentUiState
 import com.dev.groomi.business.viewmodel.AllBusinessesUiState
+import com.dev.groomi.business.viewmodel.CreateBusinessUiState
 import com.dev.groomi.customers.ui.CustomersScreen
 import com.dev.groomi.customers.viewmodel.AllCustomersUiState
 import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
@@ -31,6 +32,7 @@ fun DashboardScreen(
     appointmentsUiState: AppointmentsUiState,
     updateAppointmentUiState: UpdateAppointmentUiState,
     allBusinessesUiState: AllBusinessesUiState,
+    createBusinessUiState: CreateBusinessUiState,
     updateUserUiState: UpdateUserUiState,
     onAppointmentClick: (String) -> Unit,
     onViewSchedule: () -> Unit,
@@ -59,6 +61,19 @@ fun DashboardScreen(
     onPhotoUrlChangeUpdate:(String?) -> Unit,
     onDismissUpdateProfileDialog: () -> Unit,
     onUpdateProfile: () -> Unit,
+    onDismissCreateBusinessDialog: () -> Unit,
+    onCreateBusinessNameChange: (String) -> Unit,
+    onCreateBusinessEmailChange: (String) -> Unit,
+    onCreateBusinessPhoneNumberChange: (String?) -> Unit,
+    onCreateBusinessAddressLine1Change: (String?) -> Unit,
+    onCreateBusinessAddressLine2Change: (String?) -> Unit,
+    onCreateBusinessCityChange: (String?) -> Unit,
+    onCreateBusinessPostalCodeChange: (String?) -> Unit,
+    onCreateBusinessStateChange: (String?) -> Unit,
+    onCreateBusinessCountryChange: (String?) -> Unit,
+    onCreateBusinessLogoChange: (String?) -> Unit,
+    onCreateNewBusiness: () -> Unit,
+    onOpenCreateBusinessDialog: () -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
@@ -117,7 +132,21 @@ fun DashboardScreen(
                     onChangePhotoUrl = onPhotoUrlChangeUpdate,
                     onDismissUpdateProfileDialog = onDismissUpdateProfileDialog,
                     onUpdateProfile = onUpdateProfile,
-                    snackbarHostState = snackbarHostState
+                    snackbarHostState = snackbarHostState,
+                    createBusinessUiState = createBusinessUiState,
+                    onDismissCreateBusinessDialog = onDismissCreateBusinessDialog,
+                    onCreateBusinessNameChange = onCreateBusinessNameChange,
+                    onCreateBusinessEmailChange = onCreateBusinessEmailChange,
+                    onCreateBusinessPhoneNumberChange = onCreateBusinessPhoneNumberChange,
+                    onCreateBusinessAddressLine1Change = onCreateBusinessAddressLine1Change,
+                    onCreateBusinessAddressLine2Change = onCreateBusinessAddressLine2Change,
+                    onCreateBusinessCityChange = onCreateBusinessCityChange,
+                    onCreateBusinessPostalCodeChange = onCreateBusinessPostalCodeChange,
+                    onCreateBusinessStateChange = onCreateBusinessStateChange,
+                    onCreateBusinessCountryChange = onCreateBusinessCountryChange,
+                    onCreateBusinessLogoChange = onCreateBusinessLogoChange,
+                    onCreateNewBusiness = onCreateNewBusiness,
+                    onOpenCreateBusinessDialog = onOpenCreateBusinessDialog
                 )
             }
         )
@@ -162,7 +191,21 @@ private fun HomeScreenPreview() {
         onPhoneNumberChangeUpdate = {},
         onPhotoUrlChangeUpdate = {},
         onUpdateProfile = {},
-        onDismissUpdateProfileDialog = {  },
+        onDismissUpdateProfileDialog = { },
+        createBusinessUiState = CreateBusinessUiState(),
+        onDismissCreateBusinessDialog = {},
+        onCreateBusinessNameChange = {},
+        onCreateBusinessEmailChange = {},
+        onCreateBusinessPhoneNumberChange = {},
+        onCreateBusinessAddressLine1Change = {},
+        onCreateBusinessAddressLine2Change = {},
+        onCreateBusinessCityChange = {},
+        onCreateBusinessPostalCodeChange = {},
+        onCreateBusinessStateChange = {},
+        onCreateBusinessCountryChange = {},
+        onCreateBusinessLogoChange = {},
+        onCreateNewBusiness = {},
+        onOpenCreateBusinessDialog = {},
     )
 }
 

@@ -2,6 +2,7 @@ package com.dev.groomi.user.repository
 
 import android.content.Context
 import androidx.core.net.toUri
+import androidx.media3.common.util.Log
 import com.dev.groomi.shared.aws.api.AwsApi
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
@@ -32,7 +33,7 @@ request: UpdateUserRequest
                 lastName = request.lastName,
                 email = request.email,
                 phoneNumber = request.phoneNumber,
-                photoUrl = uploadedUrl,
+                photoUrl = uploadedUrl.toString(),
                 groomerToken = tokenManager.getToken().toString()
             );
             val response = api.updateUser(request)
