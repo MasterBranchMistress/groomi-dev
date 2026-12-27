@@ -119,7 +119,13 @@ fun DashboardRoute(
         },
         allBusinessesUiState = allBusinessesUiState,
         onBusinessClick = { businessId ->
-            Log.d("BUSINESS CLICKED: ", businessId.toString())
+            navController.navigate(
+                Screen.Business.route.replace(
+                    "{businessId}", businessId.toString()
+                )
+            )
+
+
         },
         updateUserUiState = updateUserUiState,
         onFirstNameChangeUpdate = updateUserViewModel::onFirstNameChange,

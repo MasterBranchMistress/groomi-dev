@@ -12,24 +12,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddBusiness
-import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,8 +33,6 @@ import java.util.UUID
 fun BusinessListContent(
     allBusinessesUiState: AllBusinessesUiState,
     onBusinessClick: (UUID) -> Unit,
-    onEditBusiness: (UUID) -> Unit,
-    onDeleteBusiness: (UUID) -> Unit,
     onCreateBusiness: () -> Unit
 ) {
     Column(
@@ -68,11 +55,6 @@ fun BusinessListContent(
             )
         } else {
             allBusinessesUiState.businesses.forEachIndexed { index, business ->
-
-                var menuExpanded by remember(business.id) {
-                    mutableStateOf(false)
-                }
-
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -104,65 +86,11 @@ fun BusinessListContent(
                                 fontWeight = FontWeight.Medium
                             )
 
-                            business.email?.let {
-                                Text(
-                                    text = it,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-
-                        // Business options
-                        androidx.compose.foundation.layout.Box {
-                            IconButton(
-                                onClick = { menuExpanded = true }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.MoreVert,
-                                    contentDescription = "Business options",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-
-                            DropdownMenu(
-                                expanded = menuExpanded,
-                                onDismissRequest = { menuExpanded = false }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text("Edit") },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Edit,
-                                            contentDescription = null
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        onEditBusiness(business.id)
-                                    }
-                                )
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            "Delete",
-                                            color = MaterialTheme.colorScheme.error
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Delete,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.error
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        onDeleteBusiness(business.id)
-                                    }
-                                )
-                            }
+                            Text(
+                                text = business.email,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
 

@@ -146,6 +146,7 @@ class UpdateAppointmentViewModel @Inject constructor(
                                             groomerId = groomer.groomerId,
                                             groomerFirstName = groomer.groomerFirstName,
                                             groomerLastName = groomer.groomerLastName,
+                                            photoUrl = groomer.photoUrl,
                                             userType = groomer.userType
                                         )
                                     }

@@ -229,15 +229,7 @@ fun UpdateAppointmentDialog(
                     AppointmentSelectionField(
                         label = "Assigned Groomer",
                         placeholder = "Unassigned",
-                        options = uiState.groomerList.map {groomer ->
-                            GroomerDropdownOption(
-                                groomer.memberId,
-                                groomer.groomerId,
-                                groomer.groomerFirstName,
-                                groomer.groomerLastName,
-                                groomer.userType
-                            )
-                        },
+                        options = uiState.groomerList,
                         selectedId = uiState.assignedGroomerId,
                         onSelected = onGroomerSelected,
                         allowNone = true

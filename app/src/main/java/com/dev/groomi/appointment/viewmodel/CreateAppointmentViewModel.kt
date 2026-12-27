@@ -251,6 +251,7 @@ class CreateAppointmentViewModel @Inject constructor(
             try{
                 when(val result = businessRepository.readGroomerDropdownOptions(businessGroupId)){
                     is ReadGroomerDropdownResult.Success -> {
+                        Log.e("LOAD_GROOMER_ERR: ", result.data.data.groomerList.toString())
                         val groomers =  result.data.data.groomerList.map {
                             groomer ->
                             GroomerDropdownOption(
@@ -258,6 +259,7 @@ class CreateAppointmentViewModel @Inject constructor(
                                 groomer.groomerId,
                                 groomer.groomerFirstName,
                                 groomer.groomerLastName,
+                                groomer.photoUrl,
                                 groomer.userType
                             )
                         }
@@ -270,6 +272,7 @@ class CreateAppointmentViewModel @Inject constructor(
                     }
                     is ReadGroomerDropdownResult.Failure -> {
                         setLoadingState(false)
+                        Log.e("LOAD_GROOMER_ERR: ", result.error)
                         _uiState.update {
                             it.copy(error = result.error)
                         }

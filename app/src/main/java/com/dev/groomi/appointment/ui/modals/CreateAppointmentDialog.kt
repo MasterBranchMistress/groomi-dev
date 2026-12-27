@@ -237,16 +237,7 @@ fun CreateAppointmentDialog(
                     AppointmentSelectionField(
                         label = "Assigned Groomer",
                         placeholder = "Unassigned",
-                        options = groomerOptions.map {
-                            groomer ->
-                            GroomerDropdownOption(
-                                groomer.memberId,
-                                groomer.groomerId,
-                                groomer.groomerFirstName,
-                                groomer.groomerLastName,
-                                groomer.userType
-                            )
-                        },
+                        options = uiState.groomerList,
                         selectedId = uiState.assignedGroomerId,
                         onSelected = onGroomerSelected,
                         allowNone = true

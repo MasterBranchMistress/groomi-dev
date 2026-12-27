@@ -1,13 +1,18 @@
 package com.dev.groomi.business.repository
 
+import android.content.Context
 import android.util.Log
+import androidx.core.net.toUri
 import com.dev.groomi.business.api.BusinessApi
 import com.dev.groomi.business.dto.create.CreateBusinessRequest
 import com.dev.groomi.business.dto.read.ReadAllBusinessesRequest
 import com.dev.groomi.business.dto.read.ReadBusinessRequest
 import com.dev.groomi.business.dto.read.ReadGroomerDropdownOptionsRequest
+import com.dev.groomi.shared.aws.api.AwsApi
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
+import com.dev.groomi.shared.utils.produceUrl
+import dagger.hilt.android.qualifiers.ApplicationContext
 import retrofit2.HttpException
 import java.io.IOException
 import java.util.UUID
@@ -15,7 +20,9 @@ import javax.inject.Inject
 
 class BusinessRepository @Inject constructor(
     private val api: BusinessApi,
-    private  val tokenManager: TokenManager
+    private  val tokenManager: TokenManager,
+    private val awsApi: AwsApi,
+    @param:ApplicationContext private val context: Context
 ) : BusinessRepositoryInterface {
 
     override suspend fun readGroomerDropdownOptions(businessGroupId: UUID?
@@ -70,6 +77,8 @@ class BusinessRepository @Inject constructor(
     }
 
     override suspend fun createBusiness(request: CreateBusinessRequest): CreateBusinessResult {
+        val photoUri = request.businessLogo?.toUri();
+        val uploadedUrl = produceUrl(photoUri, "business-logos", awsApi, context)
         return try{
             val response =  api.createBusiness(CreateBusinessRequest(
                 groomerToken = tokenManager.getToken().toString(),
@@ -82,7 +91,7 @@ class BusinessRepository @Inject constructor(
                 city = request.city,
                 postalCode = request.postalCode,
                 country = request.country,
-                businessLogo = request.businessLogo
+                businessLogo = uploadedUrl
             ));
             CreateBusinessResult.Success(response)
         } catch (error: HttpException) {
@@ -94,8 +103,6 @@ class BusinessRepository @Inject constructor(
                 "Network Unavailable. Check your internet connection and try again."
             )
         }
-
-
     }
 }
 

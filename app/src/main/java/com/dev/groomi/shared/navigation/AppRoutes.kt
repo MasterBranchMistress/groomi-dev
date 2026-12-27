@@ -50,4 +50,5 @@ sealed class Screen(val route: String) {
     object AddPetSuccess: Screen("add-pet-success")
     object UpdatePetSuccess: Screen("update-pet-success")
     object Services: Screen("services")
+    object Business: Screen("business/{businessId}")
 }

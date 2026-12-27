@@ -8,6 +8,7 @@ data class GroomerDropdownOption(
     val groomerId: UUID,
     val groomerFirstName: String,
     val groomerLastName: String,
+    val photoUrl: String?,
     val userType: UserType
 )
 

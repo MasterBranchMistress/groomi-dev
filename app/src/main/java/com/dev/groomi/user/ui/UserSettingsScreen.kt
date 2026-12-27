@@ -239,8 +239,6 @@ fun UserSettingsScreen(
                                         BusinessListContent(
                                             allBusinessesUiState,
                                             onBusinessClick = onBusinessClick,
-                                            onEditBusiness = {},
-                                            onDeleteBusiness = {},
                                             onCreateBusiness = onOpenCreateBusinessDialog
                                         )
                                     }

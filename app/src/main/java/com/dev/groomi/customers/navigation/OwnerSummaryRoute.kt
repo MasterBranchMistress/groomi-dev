@@ -1,6 +1,7 @@
 package com.dev.groomi.customers.navigation
 
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -55,6 +56,8 @@ fun OwnerSummaryRoute(
             viewModel.loadPetOwnerInformation(customerId)
             petsViewModel.readOwnersPets(customerId)
     }
+
+
     OwnerSummaryScreen(
         ownerSummaryUiState = ownerSummaryUiState,
         petsUiState = petsUiState,
@@ -64,11 +67,30 @@ fun OwnerSummaryRoute(
             updateCustomerViewModel.initialize(ownerSummaryUiState)
             viewModel.openUpdateCustomerModal()
         },
-        onBookPet = {petId ->
+        onBookPet = { petId ->
+            Log.d("BookPetFlow", "Starting booking flow")
+            Log.d("BookPetFlow", "Pet ID: $petId")
+            Log.d("BookPetFlow", "Business ID: ${dashboardUiState.businessId}")
+            Log.d("BookPetFlow", "Business Group ID: ${dashboardUiState.businessGroupId}")
+
+            Log.d("BookPetFlow", "Reading pet...")
             petViewModel.readPet(petId)
-            createAppointmentViewModel.onLoadAvailableServices(dashboardUiState.businessId)
-            createAppointmentViewModel.onLoadGroomers(dashboardUiState.businessGroupId)
-            appointmentsViewModel.openAddAppointmentDialog(petId)},
+
+            Log.d("BookPetFlow", "Loading available services...")
+            createAppointmentViewModel.onLoadAvailableServices(
+                dashboardUiState.businessId
+            )
+
+            Log.d("BookPetFlow", "Loading groomers...")
+            createAppointmentViewModel.onLoadGroomers(
+                dashboardUiState.businessGroupId
+            )
+
+            Log.d("BookPetFlow", "Opening appointment dialog...")
+            appointmentsViewModel.openAddAppointmentDialog(petId)
+
+            Log.d("BookPetFlow", "Booking flow dispatched")
+        },
         onAddPetClick = { customerId -> navController.navigate("add-pet/$customerId") },
         onViewPet = { petId ->
             petViewModel.readPet(petId)

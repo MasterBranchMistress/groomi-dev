@@ -19,6 +19,7 @@ import com.dev.groomi.auth.navigation.auth.RegisterRoute
 import com.dev.groomi.auth.navigation.auth.RegisterSuccessRoute
 import com.dev.groomi.auth.navigation.auth.ResetPasswordRoute
 import com.dev.groomi.auth.navigation.auth.SuccessfulAccountVerificationRoute
+import com.dev.groomi.business.navigation.BusinessSummaryRoute
 import com.dev.groomi.customers.navigation.AddCustomerRoute
 import com.dev.groomi.customers.navigation.AddCustomerSuccessRoute
 import com.dev.groomi.customers.navigation.CustomerListRoute
@@ -138,6 +139,26 @@ fun AppNavigation() {
                 businessId = businessId
             )
         }
+        composable(
+            route = Screen.Business.route,
+            arguments = listOf(
+                navArgument("businessId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val businessId = UUID.fromString(
+                backStackEntry.arguments?.getString("businessId")
+            )
+
+            BusinessSummaryRoute(
+                navController = navController,
+                businessId =  businessId
+            )
+        }
+
+
 
         composable(Screen.ForgotPassword.route) {
             ForgotPasswordRoute(navController)
