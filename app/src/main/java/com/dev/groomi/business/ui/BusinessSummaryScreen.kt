@@ -42,8 +42,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.dev.groomi.R
+import com.dev.groomi.business.ui.components.modals.DeleteBusinessDialog
+import com.dev.groomi.business.ui.components.modals.UpdateBusinessDialog
 import com.dev.groomi.business.ui.components.team.BusinessTeamSection
 import com.dev.groomi.business.viewmodel.BusinessUiState
+import com.dev.groomi.business.viewmodel.DeleteBusinessUiState
+import com.dev.groomi.business.viewmodel.UpdateBusinessUiState
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.ui.theme.Error
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
@@ -52,13 +56,27 @@ import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsApp
 @Composable
 fun BusinessSummaryScreen(
     uiState: BusinessUiState,
+    updateBusinessUiState: UpdateBusinessUiState,
+    deleteBusinessUiState: DeleteBusinessUiState,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onOpenUpdateBusinessDialog: () -> Unit,
     onOpenDeleteBusinessDialog: () -> Unit,
-    onOpenAddEmployeeDialog: () -> Unit
-
-
+    onOpenAddEmployeeDialog: () -> Unit,
+    onUpdateBusinessNameChange: (String) -> Unit,
+    onUpdateBusinessEmailChange: (String) -> Unit,
+    onUpdateBusinessPhoneNumberChange: (String?) -> Unit,
+    onUpdateBusinessAddressLine1Change: (String?) -> Unit,
+    onUpdateBusinessAddressLine2Change: (String?) -> Unit,
+    onUpdateBusinessCityChange: (String?) -> Unit,
+    onUpdateBusinessPostalCodeChange: (String?) -> Unit,
+    onUpdateBusinessStateChange: (String?) -> Unit,
+    onUpdateBusinessCountryChange: (String?) -> Unit,
+    onUpdateBusinessBusinessLogoChange: (String?) -> Unit,
+    onDismissUpdateBusinessDialog: () -> Unit,
+    onDismissDeleteBusinessDialog: () -> Unit,
+    onDeleteBusiness: () -> Unit,
+    onUpdateBusiness: () -> Unit
 ) {
     SemestaNewsAppTheme(false) {
         Scaffold(
@@ -349,6 +367,30 @@ fun BusinessSummaryScreen(
                     }
                 }
             }
+        }
+        if(updateBusinessUiState.updateBusinessDialogIsOpen){
+            UpdateBusinessDialog(
+                uiState = updateBusinessUiState,
+                onDismiss = onDismissUpdateBusinessDialog,
+                onNameChange = onUpdateBusinessNameChange,
+                onEmailChange = onUpdateBusinessEmailChange,
+                onPhoneNumberChange = onUpdateBusinessPhoneNumberChange,
+                onAddressLine1Change = onUpdateBusinessAddressLine1Change,
+                onAddressLine2Change = onUpdateBusinessAddressLine2Change,
+                onCityChange = onUpdateBusinessCityChange,
+                onStateChange = onUpdateBusinessStateChange,
+                onPostalCodeChange = onUpdateBusinessPostalCodeChange,
+                onCountryChange = onUpdateBusinessCountryChange,
+                onBusinessLogoChange = onUpdateBusinessBusinessLogoChange,
+                onSave = onUpdateBusiness
+            )
+        }
+        if(deleteBusinessUiState.deleteBusinessDialogIsOpen){
+            DeleteBusinessDialog(
+                uiState = deleteBusinessUiState,
+                onDismiss = onDismissDeleteBusinessDialog,
+                onDelete = onDeleteBusiness
+            )
         }
     }
 }

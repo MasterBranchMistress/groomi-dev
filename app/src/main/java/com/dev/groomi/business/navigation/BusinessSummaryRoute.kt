@@ -10,7 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.dev.groomi.business.viewmodel.DeleteBusinessViewModel
+import com.dev.groomi.business.viewmodel.UpdateBusinessViewModel
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 @Composable
@@ -19,7 +23,11 @@ fun BusinessSummaryRoute(
     businessId: UUID
 ) {
     val viewModel: ReadBusinessViewModel = hiltViewModel()
+    val updateBusinessViewModel: UpdateBusinessViewModel = hiltViewModel()
+    val deleteBusinessViewModel: DeleteBusinessViewModel =  hiltViewModel()
     val uiState by viewModel.uiState.collectAsState()
+    val updateBusinessUiState by updateBusinessViewModel.uiState.collectAsStateWithLifecycle()
+    val deleteBusinessUiState by deleteBusinessViewModel.uiState.collectAsStateWithLifecycle()
 
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -31,9 +39,52 @@ fun BusinessSummaryRoute(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onBackClick = { navController.popBackStack() },
-        onOpenUpdateBusinessDialog = {},
-        onOpenDeleteBusinessDialog = {},
+        onOpenUpdateBusinessDialog = {
+            val loaded = updateBusinessViewModel.initialize(businessId)
+            if (loaded.toString().isNotBlank()) {
+                updateBusinessViewModel.onOpenUpdateBusinessDialog()
+            }
+        },
+        onOpenDeleteBusinessDialog = {
+            val loaded = deleteBusinessViewModel.initialize(businessId)
+            if(loaded.toString().isNotBlank()){
+                deleteBusinessViewModel.onOpenDeleteBusinessDialog()
+            }
+        },
         onOpenAddEmployeeDialog = {},
+        updateBusinessUiState = updateBusinessUiState,
+        onUpdateBusinessNameChange = updateBusinessViewModel::onUpdateBusinessNameChange,
+        onUpdateBusinessEmailChange = updateBusinessViewModel::onUpdateBusinessEmailChange,
+        onUpdateBusinessPhoneNumberChange = updateBusinessViewModel::onUpdateBusinessPhoneNumberChange,
+        onUpdateBusinessAddressLine1Change = updateBusinessViewModel::onUpdateBusinessAddressLine1Change,
+        onUpdateBusinessAddressLine2Change = updateBusinessViewModel::onUpdateBusinessAddressLine2Change,
+        onUpdateBusinessCityChange = updateBusinessViewModel::onUpdateBusinessCityChange,
+        onUpdateBusinessPostalCodeChange = updateBusinessViewModel::onUpdateBusinessPostalCodeChange,
+        onUpdateBusinessStateChange = updateBusinessViewModel::onUpdateBusinessStateChange,
+        onUpdateBusinessCountryChange = updateBusinessViewModel::onUpdateBusinessCountryChange,
+        onUpdateBusinessBusinessLogoChange = updateBusinessViewModel::onUpdateBusinessBusinessLogoChange,
+        onDismissUpdateBusinessDialog = updateBusinessViewModel::onCloseUpdateBusinessDialog,
+        onUpdateBusiness = {
+            updateBusinessViewModel.onUpdateBusiness()
+            val loaded = viewModel.onLoadBusiness(businessId)
+            if (loaded.toString().isNotBlank()) {
+                updateBusinessViewModel.onCloseUpdateBusinessDialog()
+                scope.launch {
+                    snackbarHostState.showSnackbar("Business Updated Successfully.")
+                }
+            }
+        },
+        deleteBusinessUiState = deleteBusinessUiState,
+        onDismissDeleteBusinessDialog = deleteBusinessViewModel::onCloseDeleteBusinessDialog,
+        onDeleteBusiness = {
+            val deleted =  deleteBusinessViewModel.onDeleteBusiness(businessId)
+            if(deleted.toString().isNotBlank()){
+                deleteBusinessViewModel.onCloseDeleteBusinessDialog()
+                scope.launch {
+                    snackbarHostState.showSnackbar("Business Successfully Deleted.")
+                }
+            }
+        },
     )
 }
 
