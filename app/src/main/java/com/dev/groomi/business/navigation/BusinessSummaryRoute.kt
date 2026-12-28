@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.dev.groomi.business.viewmodel.DeleteBusinessViewModel
 import com.dev.groomi.business.viewmodel.UpdateBusinessViewModel
+import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -25,9 +26,11 @@ fun BusinessSummaryRoute(
     val viewModel: ReadBusinessViewModel = hiltViewModel()
     val updateBusinessViewModel: UpdateBusinessViewModel = hiltViewModel()
     val deleteBusinessViewModel: DeleteBusinessViewModel =  hiltViewModel()
+    val dashboardViewModel: DashboardViewModel =  hiltViewModel()
     val uiState by viewModel.uiState.collectAsState()
     val updateBusinessUiState by updateBusinessViewModel.uiState.collectAsStateWithLifecycle()
     val deleteBusinessUiState by deleteBusinessViewModel.uiState.collectAsStateWithLifecycle()
+    val dashboardUiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
 
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -47,7 +50,7 @@ fun BusinessSummaryRoute(
         },
         onOpenDeleteBusinessDialog = {
             val loaded = deleteBusinessViewModel.initialize(businessId)
-            if(loaded.toString().isNotBlank()){
+            if (loaded.toString().isNotBlank()) {
                 deleteBusinessViewModel.onOpenDeleteBusinessDialog()
             }
         },
@@ -77,14 +80,15 @@ fun BusinessSummaryRoute(
         deleteBusinessUiState = deleteBusinessUiState,
         onDismissDeleteBusinessDialog = deleteBusinessViewModel::onCloseDeleteBusinessDialog,
         onDeleteBusiness = {
-            val deleted =  deleteBusinessViewModel.onDeleteBusiness(businessId)
-            if(deleted.toString().isNotBlank()){
+            val deleted = deleteBusinessViewModel.onDeleteBusiness(businessId)
+            if (deleted.toString().isNotBlank()) {
                 deleteBusinessViewModel.onCloseDeleteBusinessDialog()
                 scope.launch {
                     snackbarHostState.showSnackbar("Business Successfully Deleted.")
                 }
             }
         },
+        dashboardUiState = dashboardUiState,
     )
 }
 

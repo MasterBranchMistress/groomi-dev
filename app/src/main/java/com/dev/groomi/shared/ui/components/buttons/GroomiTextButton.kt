@@ -22,10 +22,6 @@ fun GroomiTextButton(buttonText: String, temporaryText: String = "", onClick: ()
     TextButton(
         onClick = onClick,
         shape = RoundedCornerShape(Dimensions.ButtonCornerRadius),
-        colors = ButtonDefaults.buttonColors(
-            contentColor = RoyalOrchid,
-            containerColor = Color.Transparent,
-        ),
         modifier = Modifier
             .height(Dimensions.ButtonHeight)
             .fillMaxWidth(),

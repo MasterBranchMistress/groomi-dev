@@ -48,6 +48,8 @@ import com.dev.groomi.business.ui.components.team.BusinessTeamSection
 import com.dev.groomi.business.viewmodel.BusinessUiState
 import com.dev.groomi.business.viewmodel.DeleteBusinessUiState
 import com.dev.groomi.business.viewmodel.UpdateBusinessUiState
+import com.dev.groomi.dashboard.viewmodel.DashboardUiState
+import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.ui.theme.Error
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
@@ -58,6 +60,7 @@ fun BusinessSummaryScreen(
     uiState: BusinessUiState,
     updateBusinessUiState: UpdateBusinessUiState,
     deleteBusinessUiState: DeleteBusinessUiState,
+    dashboardUiState: DashboardUiState,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onOpenUpdateBusinessDialog: () -> Unit,
@@ -78,7 +81,7 @@ fun BusinessSummaryScreen(
     onDeleteBusiness: () -> Unit,
     onUpdateBusiness: () -> Unit
 ) {
-    SemestaNewsAppTheme(false) {
+    SemestaNewsAppTheme(dashboardUiState.themePreference.isDarkTheme()) {
         Scaffold(
             snackbarHost = {
                 GroomiSnackbarHost(snackbarHostState)

@@ -88,15 +88,7 @@ fun GroomiTextField(
                 VisualTransformation.None
             },
             keyboardOptions = keyboardOptions,
-            shape = RoundedCornerShape(16.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                unfocusedLabelColor = CarbonBlack,
-                focusedLabelColor = RoyalOrchid,
-                unfocusedBorderColor = if (errorMessage != null) Error else CarbonBlack,
-                focusedBorderColor = if (errorMessage != null) Error else RoyalOrchid,
-                cursorColor = CarbonBlack,
-                unfocusedSupportingTextColor = CarbonBlack,
-                focusedSupportingTextColor = Amethyst,
                 errorBorderColor = Error,
                 errorLabelColor = Error,
                 errorSupportingTextColor = Error

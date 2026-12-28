@@ -10,7 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
 import com.dev.groomi.pets.ui.PetSummaryScreen
 import com.dev.groomi.pets.viewmodel.PetViewModel
 import com.dev.groomi.pets.viewmodel.UpdatePetViewModel
@@ -25,18 +27,21 @@ fun PetSummaryRoute(
     petId: UUID
 ) {
     val petViewModel: PetViewModel = hiltViewModel()
+    val dashboardViewModel: DashboardViewModel =  hiltViewModel()
     val updatePetViewModel: UpdatePetViewModel =  hiltViewModel()
     val petUiState by petViewModel.uiState.collectAsState()
     val updatePetUiState by updatePetViewModel.uiState.collectAsState()
+    val dashboardUiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(petId) {
+        dashboardViewModel.loadUserDashboard()
         petViewModel.readPet(petId)
     }
     PetSummaryScreen(
         uiState = petUiState,
-        updatePetUiState =  updatePetUiState,
+        updatePetUiState = updatePetUiState,
         snackbarHostState = snackbarHostState,
         onOpenDeletePetDialog = { petViewModel.openDeleteDialog() },
         onBackClick = { navController.popBackStack() },
@@ -57,11 +62,12 @@ fun PetSummaryRoute(
                 }
             )
         },
-        onOpenUpdatePetDialog = { 
+        onOpenUpdatePetDialog = {
             updatePetViewModel.initialize(
                 pet = petUiState
             )
-            petViewModel.openUpdateDialog() },
+            petViewModel.openUpdateDialog()
+        },
         onClosePetDialog = { petViewModel.closeUpdateDialog() },
         onPetNameChange = updatePetViewModel::onNameChange,
         onPetSpeciesChange = updatePetViewModel::onSpeciesChange,
@@ -72,13 +78,16 @@ fun PetSummaryRoute(
         onPetGenderChange = updatePetViewModel::onGenderChange,
         onPetPhotoUrlChange = updatePetViewModel::onPhotoUrlChange,
         onSavePetEdit = {
-            updatePetViewModel.updatePet(petId,  {
+            updatePetViewModel.updatePet(petId, {
                 petViewModel.closeUpdateDialog()
                 navController.navigate(Screen.UpdatePetSuccess.route)
-            }, {error -> scope.launch {
-                snackbarHostState.showSnackbar(error)
-            }})
+            }, { error ->
+                scope.launch {
+                    snackbarHostState.showSnackbar(error)
+                }
+            })
         },
+        dashboardUiState = dashboardUiState,
     )
 }
 

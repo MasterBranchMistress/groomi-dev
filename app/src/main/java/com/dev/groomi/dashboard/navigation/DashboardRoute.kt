@@ -196,6 +196,10 @@ fun DashboardRoute(
         onDismissChangePasswordDialog = changePasswordViewModel::onCloseChangePasswordDialog,
         onCurrentPasswordChange = changePasswordViewModel::onCurrentPasswordChange,
         onConfirmPasswordChange = changePasswordViewModel::onConfirmPasswordChange,
-        onNewPasswordChange = changePasswordViewModel::onNewPasswordChange
+        onNewPasswordChange = changePasswordViewModel::onNewPasswordChange,
+        onThemeSelected = {theme ->
+            viewModel.onSwitchTheme(theme)
+            viewModel.updateAppTheme()
+        }
     )
 }

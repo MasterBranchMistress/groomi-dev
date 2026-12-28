@@ -27,6 +27,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.R
 import com.dev.groomi.customers.viewmodel.AddCustomerUiState
+import com.dev.groomi.dashboard.viewmodel.DashboardUiState
+import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.buttons.GroomiButton
 import com.dev.groomi.shared.ui.components.buttons.GroomiTextButton
@@ -47,10 +49,11 @@ fun AddCustomerScreen(
     uiState: AddCustomerUiState,
     onSubmit: () -> Unit,
     onCancel: () -> Unit,
-    snackbarHostState: SnackbarHostState
+    snackbarHostState: SnackbarHostState,
+    dashboardUiState: DashboardUiState
 ) {
 
-    SemestaNewsAppTheme(darkTheme = false) {
+    SemestaNewsAppTheme(darkTheme = dashboardUiState.themePreference.isDarkTheme()) {
         Scaffold(
             snackbarHost = {
                 GroomiSnackbarHost(hostState = snackbarHostState)
@@ -188,7 +191,8 @@ private fun AddCustomerScreenPreview() {
             uiState = AddCustomerUiState(),
             onSubmit = {},
             onCancel = {},
-            snackbarHostState = SnackbarHostState()
+            snackbarHostState = SnackbarHostState(),
+            dashboardUiState = DashboardUiState()
         )
     }
 }

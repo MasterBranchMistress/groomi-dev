@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.dev.groomi.R
 import com.dev.groomi.customers.ui.components.PetDetailRow
+import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.pets.dto.enums.PetGender
 import com.dev.groomi.pets.dto.enums.PetSpecies
 import com.dev.groomi.pets.dto.read.ReadPetResponse
@@ -52,6 +53,7 @@ import com.dev.groomi.pets.ui.modals.ConfirmDeletePetDialog
 import com.dev.groomi.pets.ui.modals.UpdatePetDialog
 import com.dev.groomi.pets.viewmodel.PetUiState
 import com.dev.groomi.pets.viewmodel.UpdatePetUiState
+import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.ui.theme.Error
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
@@ -64,6 +66,7 @@ import java.util.UUID
 fun PetSummaryScreen(
     uiState: PetUiState,
     updatePetUiState: UpdatePetUiState,
+    dashboardUiState: DashboardUiState,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onOpenDeletePetDialog: () -> Unit,
@@ -81,7 +84,7 @@ fun PetSummaryScreen(
     onPetPhotoUrlChange: (String?) -> Unit,
     onSavePetEdit: () -> Unit,
 ) {
-    SemestaNewsAppTheme(false) {
+    SemestaNewsAppTheme(dashboardUiState.themePreference.isDarkTheme()) {
         Scaffold(
             snackbarHost = {
                 GroomiSnackbarHost(snackbarHostState)
@@ -411,6 +414,7 @@ private fun PetSummaryScreenPreview() {
             onPetGenderChange = {},
             onPetPhotoUrlChange = {},
             onSavePetEdit = {},
-            )
+            dashboardUiState = DashboardUiState(),
+        )
     }
 }

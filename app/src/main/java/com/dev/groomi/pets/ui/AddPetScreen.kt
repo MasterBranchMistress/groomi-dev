@@ -34,9 +34,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.R
+import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.pets.dto.enums.PetGender
 import com.dev.groomi.pets.dto.enums.PetSpecies
 import com.dev.groomi.pets.viewmodel.AddPetUiState
+import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.buttons.GroomiButton
 import com.dev.groomi.shared.ui.components.buttons.GroomiTextButton
@@ -44,6 +46,7 @@ import com.dev.groomi.shared.ui.components.datepickers.GroomiDatePicker
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.shared.ui.components.images.ImageUploader
 import com.dev.groomi.shared.ui.components.inputs.text.GroomiTextField
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 import java.time.LocalDate
 import java.util.UUID
@@ -52,6 +55,7 @@ import java.util.UUID
 @Composable
 fun AddPetScreen(
     uiState: AddPetUiState,
+    dashboardUiState: DashboardUiState,
     onNameChange: (String) -> Unit,
     onSpeciesChange: (PetSpecies) -> Unit,
     onBreedChange: (String) -> Unit,
@@ -67,7 +71,7 @@ fun AddPetScreen(
     var speciesExpanded by remember { mutableStateOf(false) }
     var genderExpanded by remember { mutableStateOf(false) }
 
-    SemestaUIKitTheme {
+    SemestaNewsAppTheme(dashboardUiState.themePreference.isDarkTheme()) {
         Scaffold(
             snackbarHost = {
                 GroomiSnackbarHost(hostState = snackbarHostState)
@@ -343,7 +347,8 @@ private fun AddPetScreenPreview() {
             onPhotoUrlChange = {},
             onSubmit = {},
             onCancel = {},
-            snackbarHostState = SnackbarHostState()
+            snackbarHostState = SnackbarHostState(),
+            dashboardUiState = DashboardUiState()
         )
     }
 }

@@ -52,18 +52,23 @@ import com.dev.groomi.business.viewmodel.AllBusinessesUiState
 import com.dev.groomi.business.viewmodel.CreateBusinessUiState
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.feature.viewmodel.UpdateUserUiState
+import com.dev.groomi.shared.enums.ThemePreference
+import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.user.menu.MenuSettingId
 import com.dev.groomi.user.menu.SingleLineMenu
 import com.dev.groomi.user.menu.accountMenu
 import com.dev.groomi.user.menu.applicationMenu
 import com.dev.groomi.user.menu.othersMenu
+import com.dev.groomi.user.ui.setting_components.content.AppearanceContent
 import com.dev.groomi.user.ui.setting_components.content.BusinessListContent
+import com.dev.groomi.user.ui.setting_components.content.NotificationsPreferencesContent
 import com.dev.groomi.user.ui.setting_components.content.PasswordSecurityContent
 import com.dev.groomi.user.ui.setting_components.content.PersonalInformationContent
 import com.dev.groomi.user.ui.setting_components.modals.ChangePasswordDialog
 import com.dev.groomi.user.ui.setting_components.modals.UpdateProfileDialog
 import com.dev.groomi.user.viewmodel.ChangePasswordUiState
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 import java.util.UUID
 
@@ -109,6 +114,7 @@ fun UserSettingsScreen(
     onCurrentPasswordChange: (String) -> Unit,
     onNewPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
+    onThemeSelected: (ThemePreference) -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     val verified = dashboardUiState.emailVerified
@@ -117,8 +123,7 @@ fun UserSettingsScreen(
         mutableStateOf<MenuSettingId?>(null)
     }
 
-    SemestaUIKitTheme {
-
+    SemestaNewsAppTheme(darkTheme = dashboardUiState.themePreference.isDarkTheme()) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             snackbarHost = {
@@ -268,7 +273,7 @@ fun UserSettingsScreen(
                                     }
 
                                     MenuSettingId.NOTIFICATIONS -> {
-                                        Text("Notification Settings")
+                                        NotificationsPreferencesContent()
                                     }
 
                                     else -> {}
@@ -282,11 +287,25 @@ fun UserSettingsScreen(
 
                         items(applicationMenu) { menu ->
                             SingleLineMenu(
-                                menu,
-                                isExpanded = false,
-                                onClick = {},
-                                content = {}
-                            )
+                                menu = menu,
+                                isExpanded = expandedMenu == menu.id,
+                                onClick = {
+                                    expandedMenu =
+                                        if (expandedMenu == menu.id) null
+                                        else menu.id
+                                }
+                            ){
+                                when(menu.id){
+                                    MenuSettingId.APPEARANCE -> {
+                                        AppearanceContent(
+                                            onThemeSelected = onThemeSelected,
+                                            dashboardUiState = dashboardUiState,
+                                        )
+                                    }
+
+                                    else -> {}
+                                }
+                            }
                         }
 
                         item {

@@ -4,6 +4,8 @@ import android.util.Log
 import com.dev.groomi.dashboard.api.DashboardApi
 import com.dev.groomi.dashboard.dto.LoadUserDashboardRequest
 import com.dev.groomi.dashboard.dto.LoadUserDashboardResponse
+import com.dev.groomi.dashboard.dto.appearance.ChangeAppearanceRequest
+import com.dev.groomi.shared.enums.ThemePreference
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.network.ApiResponse
 import com.dev.groomi.shared.utils.parseErrorMessage
@@ -44,6 +46,24 @@ class DashboardRepository @Inject constructor(
             )
         } catch (_: IOException) {
             LoadUserDashboardResult.Failure(
+                "Network Unavailable. Check your internet connection and try again."
+            )
+        }
+    }
+
+    override suspend fun updateAppTheme(themePreference: ThemePreference): UpdateThemeResult {
+        return try{
+            val request = ChangeAppearanceRequest(themePreference, tokenManager.getToken().toString())
+            val response =  api.updateAppTheme(request)
+            UpdateThemeResult.Success(response)
+        } catch (error: HttpException) {
+            val errorResponse = parseErrorMessage(error)
+
+            UpdateThemeResult.Failure(
+                errorResponse
+            )
+        } catch (_: IOException) {
+            UpdateThemeResult.Failure(
                 "Network Unavailable. Check your internet connection and try again."
             )
         }

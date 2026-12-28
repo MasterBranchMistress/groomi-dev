@@ -33,9 +33,11 @@ import com.dev.groomi.customers.ui.modals.ConfirmDeleteCustomerDialog
 import com.dev.groomi.customers.ui.modals.UpdateCustomerDialog
 import com.dev.groomi.customers.viewmodel.OwnerSummaryUiState
 import com.dev.groomi.customers.viewmodel.UpdateCustomerUiState
+import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.pets.ui.sections.CustomerPetsSection
 import com.dev.groomi.pets.viewmodel.OwnerPetsUistate
 import com.dev.groomi.pets.viewmodel.PetUiState
+import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
@@ -51,6 +53,7 @@ import kotlin.uuid.ExperimentalUuidApi
 fun OwnerSummaryScreen(
     ownerSummaryUiState: OwnerSummaryUiState,
     updateCustomerUiState: UpdateCustomerUiState,
+    dashboardUiState: DashboardUiState,
     snackbarHostState: SnackbarHostState,
     onUpdateFirstName: (String) -> Unit,
     onUpdateLastName: (String) -> Unit,
@@ -81,7 +84,7 @@ fun OwnerSummaryScreen(
     petUiState: PetUiState,
 
     ) {
-    SemestaNewsAppTheme(darkTheme = false) {
+    SemestaNewsAppTheme(darkTheme = dashboardUiState.themePreference.isDarkTheme()) {
         Scaffold(
             snackbarHost = {
                 GroomiSnackbarHost(hostState = snackbarHostState)
@@ -222,7 +225,8 @@ private fun OwnerSummaryScreenPreview() {
             onNotesChange = {},
             onBookPet = {},
             onCreateAppointment = {},
-            petUiState = PetUiState()
+            petUiState = PetUiState(),
+            dashboardUiState = DashboardUiState()
         )
     }
 }

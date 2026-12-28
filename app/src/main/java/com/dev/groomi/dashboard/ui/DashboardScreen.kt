@@ -17,6 +17,8 @@ import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 import com.dev.groomi.dashboard.ui.schedule.ScheduleScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.feature.viewmodel.UpdateUserUiState
+import com.dev.groomi.shared.enums.ThemePreference
+import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.layouts.GroomiMainScreen
 import com.dev.groomi.user.ui.UserSettingsScreen
@@ -87,9 +89,10 @@ fun DashboardScreen(
     onCurrentPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
     onNewPasswordChange: (String) -> Unit,
-    snackbarHostState: SnackbarHostState
+    onThemeSelected: (ThemePreference) -> Unit,
+    snackbarHostState: SnackbarHostState,
 ) {
-    SemestaNewsAppTheme(darkTheme = false) {
+    SemestaNewsAppTheme(darkTheme = dashboardUiState.themePreference.isDarkTheme()) {
         GroomiScreenBackground()
         GroomiMainScreen(
             dashboardContent = {
@@ -170,7 +173,8 @@ fun DashboardScreen(
                     onCurrentPasswordChange = onCurrentPasswordChange,
                     onNewPasswordChange = onNewPasswordChange,
                     onConfirmPasswordChange = onConfirmPasswordChange,
-                    onOpenChangePasswordDialog = onOpenChangePasswordDialog
+                    onOpenChangePasswordDialog = onOpenChangePasswordDialog,
+                    onThemeSelected = onThemeSelected
                 )
             }
         )
@@ -241,6 +245,7 @@ private fun HomeScreenPreview() {
         onCurrentPasswordChange = {},
         onConfirmPasswordChange = {},
         onNewPasswordChange = {},
+        onThemeSelected = {}
     )
 }
 

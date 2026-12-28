@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
 import com.dev.groomi.services.ui.ServicesScreen
 import com.dev.groomi.services.viewmodel.AddServiceUiState
 import com.dev.groomi.services.viewmodel.AddServiceViewModel
@@ -22,14 +23,17 @@ fun ServicesRoute(
     businessId: UUID
 ) {
     val viewModel: ServicesViewModel = hiltViewModel()
+    val dashboardViewModel: DashboardViewModel =  hiltViewModel()
     val addServiceViewModel: AddServiceViewModel =  hiltViewModel()
     val updateServiceViewModel: UpdateServiceViewModel =  hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val serviceUiState by viewModel.serviceUiState.collectAsStateWithLifecycle()
     val addServiceUiState by addServiceViewModel.uiState.collectAsStateWithLifecycle()
     val updateServiceUiState by updateServiceViewModel.uiState.collectAsStateWithLifecycle()
+    val dashboardUiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(businessId) {
+        dashboardViewModel.loadUserDashboard()
         viewModel.readAllServices(businessId)
     }
 
@@ -108,7 +112,7 @@ fun ServicesRoute(
         onServiceIsActiveChange = addServiceViewModel::onServiceIsActiveChange,
         updateServiceUiState = updateServiceUiState,
         onDismissUpdateServiceDialog = viewModel::closeUpdateServiceDialog,
-        onSaveEditService = {serviceId ->
+        onSaveEditService = { serviceId ->
             updateServiceViewModel.updateService(serviceId, onSuccess = {
                 viewModel.readAllServices(businessId)
                 viewModel.closeUpdateServiceDialog()
@@ -127,6 +131,7 @@ fun ServicesRoute(
         onEditServiceDurationChange = updateServiceViewModel::onServiceDurationChange,
         onEditServiceDescriptionChange = updateServiceViewModel::onServiceDescriptionChange,
         onEditServicePriceChange = updateServiceViewModel::onServicePriceChange,
-        onEditServiceIsActiveChange =  updateServiceViewModel::onServiceIsActiveChange
+        onEditServiceIsActiveChange = updateServiceViewModel::onServiceIsActiveChange,
+        dashboardUiState = dashboardUiState
     )
 }

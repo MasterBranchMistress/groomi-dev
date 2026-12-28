@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dev.groomi.dashboard.repository.DashboardRepositoryInterface
 import com.dev.groomi.dashboard.repository.LoadUserDashboardResult
+import com.dev.groomi.dashboard.repository.UpdateThemeResult
+import com.dev.groomi.shared.enums.ThemePreference
 import com.dev.groomi.shared.enums.UserType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -25,6 +27,7 @@ data class DashboardUiState(
     val photoUrl: String? = "",
     val businessGroupId: UUID? = null,
     val businessId: UUID? = null,
+    val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val userType: UserType? = UserType.EMPLOYEE,
     val error: String? = null,
     val emailVerified: Boolean = false
@@ -56,6 +59,7 @@ class DashboardViewModel @Inject constructor(
                             emailVerified =  user.emailVerified,
                             businessGroupId = user.businessGroupId,
                             businessId = user.businessId,
+                            themePreference =  user.themePreference,
                             userType = user.userType,
                             error = null
                         )
@@ -75,5 +79,33 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
+    fun updateAppTheme(){
+        viewModelScope.launch {
+            when(val result =  repository.updateAppTheme(uiState.value.themePreference)){
+                is UpdateThemeResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            error = ""
+                        )
+                    }
+                }
+                is UpdateThemeResult.Failure -> {
+                    _uiState.update {
+                        it.copy(
+                            error = result.error
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun onSwitchTheme(themePreference: ThemePreference) {
+        _uiState.update {
+            it.copy(
+                themePreference = themePreference
+            )
+        }
+    }
 }
 

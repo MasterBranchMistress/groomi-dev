@@ -171,6 +171,7 @@ fun OwnerSummaryRoute(
         },
         onSendInvoiceClick = {},
         petUiState = petUiState,
+        dashboardUiState = dashboardUiState
     )
 }
 

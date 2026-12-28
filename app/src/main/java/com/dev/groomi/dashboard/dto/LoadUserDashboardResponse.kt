@@ -1,5 +1,6 @@
 package com.dev.groomi.dashboard.dto
 
+import com.dev.groomi.shared.enums.ThemePreference
 import com.dev.groomi.shared.enums.UserType
 import java.util.UUID
 
@@ -14,6 +15,7 @@ data class LoadUserDashboardResponse(
     val businessId: UUID,
     val businessGroupName: String,
     val businessName: String,
+    val themePreference: ThemePreference,
     val userType: UserType,
     val emailVerified: Boolean
 )
