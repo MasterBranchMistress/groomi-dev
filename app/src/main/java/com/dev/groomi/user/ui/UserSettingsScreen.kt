@@ -44,7 +44,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.dev.groomi.R
+import com.dev.groomi.auth.ui.modals.DeleteAccountDialog
+import com.dev.groomi.auth.viewmodel.DeleteAccountUiState
 import com.dev.groomi.business.ui.components.modals.CreateBusinessDialog
+import com.dev.groomi.business.ui.components.modals.DeleteBusinessDialog
 import com.dev.groomi.business.viewmodel.AllBusinessesUiState
 import com.dev.groomi.business.viewmodel.CreateBusinessUiState
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
@@ -56,8 +59,11 @@ import com.dev.groomi.user.menu.accountMenu
 import com.dev.groomi.user.menu.applicationMenu
 import com.dev.groomi.user.menu.othersMenu
 import com.dev.groomi.user.ui.setting_components.content.BusinessListContent
+import com.dev.groomi.user.ui.setting_components.content.PasswordSecurityContent
 import com.dev.groomi.user.ui.setting_components.content.PersonalInformationContent
+import com.dev.groomi.user.ui.setting_components.modals.ChangePasswordDialog
 import com.dev.groomi.user.ui.setting_components.modals.UpdateProfileDialog
+import com.dev.groomi.user.viewmodel.ChangePasswordUiState
 import com.semestalabs.semestauikit.ui.theme.SemestaUIKitTheme
 import java.util.UUID
 
@@ -70,6 +76,8 @@ fun UserSettingsScreen(
     allBusinessesUiState: AllBusinessesUiState,
     updateUserUiState: UpdateUserUiState,
     createBusinessUiState: CreateBusinessUiState,
+    deleteAccountUiState: DeleteAccountUiState,
+    changePasswordUiState: ChangePasswordUiState,
     onEditPersonalInformation: () -> Unit,
     onBusinessClick: (UUID) -> Unit,
     onFirstNameChange: (String) -> Unit,
@@ -91,7 +99,16 @@ fun UserSettingsScreen(
     onCreateBusinessCountryChange: (String?) -> Unit,
     onCreateBusinessLogoChange: (String?) -> Unit,
     onCreateNewBusiness: () -> Unit,
+    onOpenDeleteAccountDialog: () -> Unit,
+    onOpenChangePasswordDialog: () -> Unit,
     onOpenCreateBusinessDialog: () -> Unit,
+    onDismissDeleteAccountDialog: () -> Unit,
+    onDismissChangePasswordDialog: () -> Unit,
+    onUpdatePassword: () -> Unit,
+    onDeleteAccount: () -> Unit,
+    onCurrentPasswordChange: (String) -> Unit,
+    onNewPasswordChange: (String) -> Unit,
+    onConfirmPasswordChange: (String) -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     val verified = dashboardUiState.emailVerified
@@ -110,7 +127,7 @@ fun UserSettingsScreen(
                 )
             },
             containerColor = MaterialTheme.colorScheme.surface
-        ) {_ ->
+        ) { _ ->
 
             Box(
                 modifier = Modifier
@@ -244,7 +261,10 @@ fun UserSettingsScreen(
                                     }
 
                                     MenuSettingId.PASSWORD_SECURITY -> {
-                                        Text("Password")
+                                        PasswordSecurityContent(
+                                            onResetPassword = onOpenChangePasswordDialog,
+                                            onDeleteAccount = onOpenDeleteAccountDialog
+                                        )
                                     }
 
                                     MenuSettingId.NOTIFICATIONS -> {
@@ -298,7 +318,7 @@ fun UserSettingsScreen(
                         onSave = onUpdateProfile
                     )
                 }
-                if(createBusinessUiState.createBusinessDialogIsOpen){
+                if (createBusinessUiState.createBusinessDialogIsOpen) {
                     CreateBusinessDialog(
                         uiState = createBusinessUiState,
                         onDismiss = onDismissCreateBusinessDialog,
@@ -313,6 +333,23 @@ fun UserSettingsScreen(
                         onCountryChange = onCreateBusinessCountryChange,
                         onBusinessLogoChange = onCreateBusinessLogoChange,
                         onSave = onCreateNewBusiness
+                    )
+                }
+                if (deleteAccountUiState.deleteAccountDialogIsOpen) {
+                    DeleteAccountDialog(
+                        uiState = deleteAccountUiState,
+                        onDismiss = onDismissDeleteAccountDialog,
+                        onDelete = onDeleteAccount
+                    )
+                }
+                if(changePasswordUiState.changePasswordDialogIsOpen){
+                    ChangePasswordDialog(
+                        uiState = changePasswordUiState,
+                        onDismiss = onDismissChangePasswordDialog,
+                        onCurrentPasswordChange = onCurrentPasswordChange,
+                        onNewPasswordChange = onNewPasswordChange,
+                        onConfirmPasswordChange = onConfirmPasswordChange,
+                        onUpdatePassword = onUpdatePassword
                     )
                 }
             }

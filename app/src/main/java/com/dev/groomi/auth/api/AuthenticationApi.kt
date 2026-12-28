@@ -3,6 +3,8 @@ package com.dev.groomi.auth.api
 import androidx.media3.exoplayer.drm.ExoMediaDrm
 import com.dev.groomi.auth.dto.change_password.ChangePasswordRequest
 import com.dev.groomi.auth.dto.change_password.ChangePasswordResponse
+import com.dev.groomi.auth.dto.delete_account.DeleteAccountRequest
+import com.dev.groomi.auth.dto.delete_account.DeleteAccountResponse
 import com.dev.groomi.auth.dto.forgot_password.ForgotPasswordRequest
 import com.dev.groomi.auth.dto.forgot_password.ForgotPasswordResponse
 import com.dev.groomi.auth.dto.login.LoginRequest
@@ -15,6 +17,8 @@ import com.dev.groomi.auth.dto.verify_account.PendingAccountVerificationResponse
 import com.dev.groomi.auth.dto.verify_reset_password_token.VerifyResetPasswordTokenRequest
 import com.dev.groomi.auth.dto.verify_reset_password_token.VerifyResetPasswordTokenResponse
 import com.dev.groomi.shared.network.ApiResponse
+import com.dev.groomi.user.dto.change_password.LoggedInPasswordChangeRequest
+import com.dev.groomi.user.dto.change_password.LoggedInPasswordChangeResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -54,5 +58,19 @@ interface AuthenticationApi {
     suspend fun changePassword(
         @Body request: ChangePasswordRequest
     ): ApiResponse<ChangePasswordResponse>
+
+    @POST("auth/change-password-logged-in")
+    suspend fun changePasswordWhileLoggedIn(
+        @Body request: LoggedInPasswordChangeRequest
+    ): ApiResponse<LoggedInPasswordChangeResponse>
+
+
+
+    @POST("auth/delete-account")
+    suspend fun deleteAccount(
+        @Body request: DeleteAccountRequest
+    ): ApiResponse<DeleteAccountResponse>
+
+
 }
 

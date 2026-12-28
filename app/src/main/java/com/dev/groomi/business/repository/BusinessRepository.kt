@@ -106,6 +106,7 @@ class BusinessRepository @Inject constructor(
                     addressLine1 = request.addressLine1,
                     addressLine2 = request.addressLine2,
                     city = request.city,
+                    state =  request.state,
                     postalCode = request.postalCode,
                     country = request.country,
                     businessLogo = uploadedUrl

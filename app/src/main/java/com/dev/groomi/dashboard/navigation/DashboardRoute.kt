@@ -1,7 +1,6 @@
 package com.dev.groomi.dashboard.navigation
 
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -14,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.dev.groomi.appointment.viewmodel.AppointmentsViewModel
 import com.dev.groomi.appointment.viewmodel.UpdateAppointmentViewModel
+import com.dev.groomi.auth.viewmodel.DeleteAccountViewModel
 import com.dev.groomi.business.viewmodel.AllBusinessesViewModel
 import com.dev.groomi.business.viewmodel.CreateBusinessViewModel
 import com.dev.groomi.customers.viewmodel.AllOwnersViewModel
@@ -21,6 +21,7 @@ import com.dev.groomi.dashboard.ui.DashboardScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
 import com.dev.groomi.feature.viewmodel.UpdateUserViewModel
 import com.dev.groomi.shared.navigation.Screen
+import com.dev.groomi.user.viewmodel.ChangePasswordViewModel
 import kotlinx.coroutines.launch
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -33,7 +34,9 @@ fun DashboardRoute(
     updateAppointmentViewModel: UpdateAppointmentViewModel = hiltViewModel(),
     updateUserViewModel: UpdateUserViewModel = hiltViewModel(),
     allBusinessesViewModel: AllBusinessesViewModel = hiltViewModel(),
-    createBusinessViewModel: CreateBusinessViewModel =  hiltViewModel()
+    createBusinessViewModel: CreateBusinessViewModel =  hiltViewModel(),
+    deleteAccountViewModel: DeleteAccountViewModel =  hiltViewModel(),
+    changePasswordViewModel: ChangePasswordViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val customersUiState by customerViewModel.uiState.collectAsStateWithLifecycle()
@@ -42,6 +45,8 @@ fun DashboardRoute(
     val updateUserUiState by updateUserViewModel.uiState.collectAsStateWithLifecycle()
     val allBusinessesUiState by allBusinessesViewModel.uiState.collectAsStateWithLifecycle()
     val createBusinessUiState by createBusinessViewModel.uiState.collectAsStateWithLifecycle()
+    val deleteAccountUiState by deleteAccountViewModel.uiState.collectAsStateWithLifecycle()
+    val changePasswordUiState by changePasswordViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.loadUserDashboard()
@@ -163,6 +168,34 @@ fun DashboardRoute(
                 )
             }
         },
-        onOpenCreateBusinessDialog = createBusinessViewModel::onOpenCreateBusinessDialog
+        onOpenCreateBusinessDialog = createBusinessViewModel::onOpenCreateBusinessDialog,
+        onOpenDeleteAccountDialog = deleteAccountViewModel::onOpenDeleteAccountDialog,
+        onOpenChangePasswordDialog = changePasswordViewModel::onOpenChangePasswordDialog,
+        deleteAccountUiState = deleteAccountUiState,
+        onDismissDeleteAccountDialog = deleteAccountViewModel::onCloseDeleteAccountDialog,
+        onDeleteAccount = {
+            deleteAccountViewModel.onDeleteAccount(uiState.userId)
+            navController.navigate(Screen.Login.route)
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    "Account Deleted Successfully."
+                )
+            }
+        },
+        changePasswordUiState = changePasswordUiState,
+        onUpdatePassword = {
+            changePasswordViewModel.onSavePassword()
+            viewModel.loadUserDashboard()
+            changePasswordViewModel.onCloseChangePasswordDialog()
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    "Password Successfully Updated."
+                )
+            }
+        },
+        onDismissChangePasswordDialog = changePasswordViewModel::onCloseChangePasswordDialog,
+        onCurrentPasswordChange = changePasswordViewModel::onCurrentPasswordChange,
+        onConfirmPasswordChange = changePasswordViewModel::onConfirmPasswordChange,
+        onNewPasswordChange = changePasswordViewModel::onNewPasswordChange
     )
 }

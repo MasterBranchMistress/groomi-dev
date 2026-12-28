@@ -56,6 +56,7 @@ class CreateBusinessViewModel @Inject constructor(
                     country = uiState.value.country,
                     businessLogo = uiState.value.businessLogo,
                     groomerToken = uiState.value.groomerToken,
+                    state = uiState.value.state,
                 )
             )) {
                 is CreateBusinessResult.Success -> {

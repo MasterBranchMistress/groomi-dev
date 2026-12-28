@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.UpdateAppointmentUiState
+import com.dev.groomi.auth.viewmodel.DeleteAccountUiState
 import com.dev.groomi.business.viewmodel.AllBusinessesUiState
 import com.dev.groomi.business.viewmodel.CreateBusinessUiState
 import com.dev.groomi.customers.ui.CustomersScreen
@@ -19,6 +20,7 @@ import com.dev.groomi.feature.viewmodel.UpdateUserUiState
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.layouts.GroomiMainScreen
 import com.dev.groomi.user.ui.UserSettingsScreen
+import com.dev.groomi.user.viewmodel.ChangePasswordUiState
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import java.time.LocalDate
 import java.time.LocalTime
@@ -33,6 +35,8 @@ fun DashboardScreen(
     updateAppointmentUiState: UpdateAppointmentUiState,
     allBusinessesUiState: AllBusinessesUiState,
     createBusinessUiState: CreateBusinessUiState,
+    deleteAccountUiState: DeleteAccountUiState,
+    changePasswordUiState: ChangePasswordUiState,
     updateUserUiState: UpdateUserUiState,
     onAppointmentClick: (String) -> Unit,
     onViewSchedule: () -> Unit,
@@ -74,6 +78,15 @@ fun DashboardScreen(
     onCreateBusinessLogoChange: (String?) -> Unit,
     onCreateNewBusiness: () -> Unit,
     onOpenCreateBusinessDialog: () -> Unit,
+    onOpenDeleteAccountDialog: () -> Unit,
+    onOpenChangePasswordDialog: () -> Unit,
+    onDismissDeleteAccountDialog: () -> Unit,
+    onDeleteAccount: () -> Unit,
+    onUpdatePassword: () -> Unit,
+    onDismissChangePasswordDialog: () -> Unit,
+    onCurrentPasswordChange: (String) -> Unit,
+    onConfirmPasswordChange: (String) -> Unit,
+    onNewPasswordChange: (String) -> Unit,
     snackbarHostState: SnackbarHostState
 ) {
     SemestaNewsAppTheme(darkTheme = false) {
@@ -146,7 +159,18 @@ fun DashboardScreen(
                     onCreateBusinessCountryChange = onCreateBusinessCountryChange,
                     onCreateBusinessLogoChange = onCreateBusinessLogoChange,
                     onCreateNewBusiness = onCreateNewBusiness,
-                    onOpenCreateBusinessDialog = onOpenCreateBusinessDialog
+                    onOpenCreateBusinessDialog = onOpenCreateBusinessDialog,
+                    onOpenDeleteAccountDialog = onOpenDeleteAccountDialog,
+                    deleteAccountUiState = deleteAccountUiState,
+                    onDismissDeleteAccountDialog = onDismissDeleteAccountDialog,
+                    onDeleteAccount = onDeleteAccount,
+                    changePasswordUiState = changePasswordUiState,
+                    onDismissChangePasswordDialog = onDismissChangePasswordDialog,
+                    onUpdatePassword = onUpdatePassword,
+                    onCurrentPasswordChange = onCurrentPasswordChange,
+                    onNewPasswordChange = onNewPasswordChange,
+                    onConfirmPasswordChange = onConfirmPasswordChange,
+                    onOpenChangePasswordDialog = onOpenChangePasswordDialog
                 )
             }
         )
@@ -206,6 +230,17 @@ private fun HomeScreenPreview() {
         onCreateBusinessLogoChange = {},
         onCreateNewBusiness = {},
         onOpenCreateBusinessDialog = {},
+        onOpenDeleteAccountDialog = {},
+        onOpenChangePasswordDialog = {},
+        deleteAccountUiState = DeleteAccountUiState(),
+        onDismissDeleteAccountDialog = {},
+        onDeleteAccount = {},
+        changePasswordUiState = ChangePasswordUiState(),
+        onUpdatePassword = {},
+        onDismissChangePasswordDialog = {},
+        onCurrentPasswordChange = {},
+        onConfirmPasswordChange = {},
+        onNewPasswordChange = {},
     )
 }
 

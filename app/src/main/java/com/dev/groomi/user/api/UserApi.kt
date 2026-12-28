@@ -13,5 +13,6 @@ interface UserApi {
     suspend fun updateUser(
         @Body request: UpdateUserRequest
     ): ApiResponse<UpdateUserResponse>
+
 }
 
