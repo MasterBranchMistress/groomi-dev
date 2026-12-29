@@ -30,6 +30,7 @@ import com.dev.groomi.customers.ui.AddCustomerScreen
 import com.dev.groomi.customers.ui.DeleteCustomerSuccessScreen
 import com.dev.groomi.customers.ui.UpdateCustomerSuccessScreen
 import com.dev.groomi.dashboard.navigation.DashboardRoute
+import com.dev.groomi.employees.navigation.EmployeeSummaryRoute
 import com.dev.groomi.pets.navigation.AddPetRoute
 import com.dev.groomi.pets.navigation.AddPetSuccessRoute
 import com.dev.groomi.pets.navigation.DeletePetSuccessRoute
@@ -209,6 +210,44 @@ fun AppNavigation() {
             PetSummaryRoute(
                 navController = navController,
                 petId = petId
+            )
+        }
+
+        composable(Screen.DeletePetSuccess.route) {
+            DeletePetSuccessRoute(navController)
+        }
+        composable(
+            route = Screen.AddPet.route,
+            arguments = listOf(
+                navArgument("customerId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+
+            val customerId = UUID.fromString(
+                backStackEntry.arguments?.getString("customerId")
+            )
+            AddPetRoute(
+                navController = navController,
+                customerId = customerId
+            )
+        }
+
+        composable(
+            route = Screen.Employee.route,
+            arguments = listOf(
+                navArgument("userId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+            val userId = UUID.fromString(
+                backStackEntry.arguments?.getString("userId")
+            )
+            EmployeeSummaryRoute(
+                navController = navController,
+                userId = userId
             )
         }
     }

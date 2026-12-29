@@ -8,8 +8,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Message
+import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.RemoveRedEye
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,15 +27,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.dev.groomi.business.dto.dropdown.GroomerDropdownOption
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.Message
-import androidx.compose.material.icons.outlined.Call
-import androidx.compose.material.icons.outlined.Message
-import androidx.compose.material3.Icon
+import java.util.UUID
 
 @Composable
 fun TeamMemberCard(
     groomer: GroomerDropdownOption,
+    onEmployeeClick: (UUID) -> Unit,
     onCall: () -> Unit,
     onMessage: () -> Unit,
     modifier: Modifier = Modifier
@@ -80,20 +82,45 @@ fun TeamMemberCard(
                 )
             }
 
-            IconButton(onClick = onCall) {
-                Icon(
-                    imageVector = Icons.Outlined.Call,
-                    contentDescription = "Call ${groomer.groomerFirstName}",
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    onClick = { onEmployeeClick(groomer.groomerId) },
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.RemoveRedEye,
+                        contentDescription = "View ${groomer.groomerFirstName}",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
 
-            IconButton(onClick = onMessage) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.Message,
-                    contentDescription = "Message ${groomer.groomerFirstName}",
-                    tint = MaterialTheme.colorScheme.primary
-                )
+                IconButton(
+                    onClick = onCall,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Call,
+                        contentDescription = "Call ${groomer.groomerFirstName}",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
+
+                IconButton(
+                    onClick = onMessage,
+                    modifier = Modifier.size(40.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.Message,
+                        contentDescription = "Message ${groomer.groomerFirstName}",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(21.dp)
+                    )
+                }
             }
         }
     }

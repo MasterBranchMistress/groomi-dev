@@ -53,6 +53,7 @@ import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.ui.theme.Error
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,7 +80,8 @@ fun BusinessSummaryScreen(
     onDismissUpdateBusinessDialog: () -> Unit,
     onDismissDeleteBusinessDialog: () -> Unit,
     onDeleteBusiness: () -> Unit,
-    onUpdateBusiness: () -> Unit
+    onUpdateBusiness: () -> Unit,
+    onEmployeeClick: (UUID) -> Unit
 ) {
     SemestaNewsAppTheme(dashboardUiState.themePreference.isDarkTheme()) {
         Scaffold(
@@ -346,7 +348,10 @@ fun BusinessSummaryScreen(
                     }
                 }
                 item {
-                    BusinessTeamSection(uiState.memberList)
+                    BusinessTeamSection(
+                        uiState.memberList,
+                        onEmployeeClick = onEmployeeClick
+                    )
                 }
                 // Delete business
                 item {

@@ -20,6 +20,8 @@ import com.dev.groomi.dashboard.repository.DashboardRepository
 import com.dev.groomi.dashboard.repository.DashboardRepositoryInterface
 import com.dev.groomi.customers.repository.OwnerRepository
 import com.dev.groomi.customers.repository.OwnerRepositoryInterface
+import com.dev.groomi.employees.repository.EmployeeRepository
+import com.dev.groomi.employees.repository.EmployeeRepositoryInterface
 import com.dev.groomi.pets.repository.PetRepository
 import com.dev.groomi.pets.repository.PetsRepositoryInterface
 import com.dev.groomi.services.repository.ServiceRepository
@@ -98,4 +100,11 @@ abstract class RepositoryModule {
     abstract fun deleteAccountRepository(
         repository: AccountDeletionRepository
     ): AccountDeletionRepositoryInterface
+
+    @Binds
+    abstract fun employeeRepository(
+        repository: EmployeeRepository
+    ): EmployeeRepositoryInterface
+
+
 }

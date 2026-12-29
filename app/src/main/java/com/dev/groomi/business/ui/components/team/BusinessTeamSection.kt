@@ -11,10 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.business.dto.dropdown.GroomerDropdownOption
+import java.util.UUID
 
 @Composable
 fun BusinessTeamSection(
-    members: List<GroomerDropdownOption>
+    members: List<GroomerDropdownOption>,
+    onEmployeeClick: (UUID) -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -37,7 +39,8 @@ fun BusinessTeamSection(
                 TeamMemberCard(
                     groomer = member,
                     onCall = {},
-                    onMessage = {}
+                    onMessage = {},
+                    onEmployeeClick = onEmployeeClick,
                 )
             }
         }

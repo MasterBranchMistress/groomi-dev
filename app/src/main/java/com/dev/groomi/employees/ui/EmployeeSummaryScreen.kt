@@ -1,0 +1,117 @@
+package com.dev.groomi.employees.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.dev.groomi.dashboard.viewmodel.DashboardUiState
+import com.dev.groomi.employees.ui.components.employee_summary.EmployeeActionsSection
+import com.dev.groomi.employees.ui.components.employee_summary.EmployeeBusinessSection
+import com.dev.groomi.employees.ui.components.employee_summary.EmployeeProfileHeader
+import com.dev.groomi.employees.viewmodel.ReadEmployeeUiState
+import com.dev.groomi.shared.enums.isDarkTheme
+import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
+import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
+import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
+import java.util.UUID
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EmployeeSummaryScreen(
+    readEmployeeUiState: ReadEmployeeUiState,
+    dashboardUiState: DashboardUiState,
+    snackbarHostState: SnackbarHostState,
+    onBackClick: () -> Unit,
+    onEditEmployee: (UUID) -> Unit,
+    onViewSchedule: (UUID) -> Unit,
+) {
+    SemestaNewsAppTheme(
+        darkTheme = dashboardUiState.themePreference.isDarkTheme()
+    ) {
+        Scaffold(
+            snackbarHost = {
+                GroomiSnackbarHost(snackbarHostState)
+            },
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = {
+                        Text("Employee Details")
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBackClick) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back"
+                            )
+                        }
+                    }
+                )
+            }
+        ) { paddingValues ->
+
+            GroomiScreenBackground ()
+                EmployeeSummaryContent(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    uiState = readEmployeeUiState,
+                    onEditEmployee = {
+                        onEditEmployee(readEmployeeUiState.userId)
+                    },
+                    onViewSchedule = {
+                        onViewSchedule(readEmployeeUiState.userId)
+                    }
+                )
+
+        }
+    }
+}
+
+@Composable
+private fun EmployeeSummaryContent(
+    modifier: Modifier = Modifier,
+    uiState: ReadEmployeeUiState,
+    onEditEmployee: () -> Unit,
+    onViewSchedule: () -> Unit
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            horizontal = 20.dp,
+            vertical = 16.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        item {
+            EmployeeProfileHeader(
+                uiState = uiState
+            )
+        }
+
+        item {
+            EmployeeBusinessSection(
+                uiState = uiState
+            )
+        }
+
+        item {
+            EmployeeActionsSection(
+                onEditEmployee = onEditEmployee,
+                onViewSchedule = onViewSchedule,
+            )
+        }
+    }
+}

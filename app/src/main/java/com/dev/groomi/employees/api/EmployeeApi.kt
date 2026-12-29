@@ -1,0 +1,16 @@
+package com.dev.groomi.employees.api
+
+import com.dev.groomi.employees.dto.read.ReadEmployeeRequest
+import com.dev.groomi.employees.dto.read.ReadEmployeeResponse
+import com.dev.groomi.shared.network.ApiResponse
+import retrofit2.http.Body
+import retrofit2.http.POST
+
+interface EmployeeApi {
+
+    @POST("user/read-user")
+    suspend fun readEmployee(
+        @Body request: ReadEmployeeRequest
+    ): ApiResponse<ReadEmployeeResponse>
+}
+

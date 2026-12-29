@@ -15,6 +15,7 @@ import androidx.navigation.NavController
 import com.dev.groomi.business.viewmodel.DeleteBusinessViewModel
 import com.dev.groomi.business.viewmodel.UpdateBusinessViewModel
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
+import com.dev.groomi.shared.navigation.Screen
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -25,8 +26,8 @@ fun BusinessSummaryRoute(
 ) {
     val viewModel: ReadBusinessViewModel = hiltViewModel()
     val updateBusinessViewModel: UpdateBusinessViewModel = hiltViewModel()
-    val deleteBusinessViewModel: DeleteBusinessViewModel =  hiltViewModel()
-    val dashboardViewModel: DashboardViewModel =  hiltViewModel()
+    val deleteBusinessViewModel: DeleteBusinessViewModel = hiltViewModel()
+    val dashboardViewModel: DashboardViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsState()
     val updateBusinessUiState by updateBusinessViewModel.uiState.collectAsStateWithLifecycle()
     val deleteBusinessUiState by deleteBusinessViewModel.uiState.collectAsStateWithLifecycle()
@@ -90,6 +91,14 @@ fun BusinessSummaryRoute(
             }
         },
         dashboardUiState = dashboardUiState,
+        onEmployeeClick = { groomerId ->
+            navController.navigate(
+                Screen.Employee.route.replace(
+                    "{userId}",
+                    groomerId.toString()
+                )
+            )
+        },
     )
 }
 
