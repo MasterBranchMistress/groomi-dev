@@ -36,6 +36,7 @@ fun BusinessSummaryRoute(
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(businessId) {
+        dashboardViewModel.loadUserDashboard()
         viewModel.onLoadBusiness(businessId)
     }
     BusinessSummaryScreen(

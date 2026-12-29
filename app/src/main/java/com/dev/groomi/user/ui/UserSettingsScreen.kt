@@ -55,6 +55,9 @@ import com.dev.groomi.feature.viewmodel.UpdateUserUiState
 import com.dev.groomi.shared.enums.ThemePreference
 import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
+import com.dev.groomi.shared.ui.components.misc.ContactSupportScreen
+import com.dev.groomi.shared.ui.components.misc.FAQContent
+import com.dev.groomi.shared.ui.components.misc.TOSContent
 import com.dev.groomi.user.menu.MenuSettingId
 import com.dev.groomi.user.menu.SingleLineMenu
 import com.dev.groomi.user.menu.accountMenu
@@ -314,11 +317,29 @@ fun UserSettingsScreen(
 
                         items(othersMenu) { menu ->
                             SingleLineMenu(
-                                menu,
-                                isExpanded = false,
-                                onClick = {},
-                                content = {}
-                            )
+                                menu = menu,
+                                isExpanded = expandedMenu == menu.id,
+                                onClick = {
+                                    expandedMenu =
+                                        if (expandedMenu == menu.id) null
+                                        else menu.id
+                                }
+                            ){
+                                when(menu.id){
+                                    MenuSettingId.FAQ -> {
+                                        FAQContent()
+                                    }
+
+                                    MenuSettingId.TERMS_OF_SERVICE -> {
+                                        TOSContent()
+                                    }
+
+                                    MenuSettingId.CONTACT_SUPPORT -> {
+                                        ContactSupportScreen()
+                                    }
+                                    else -> {}
+                                }
+                            }
                         }
                     }
                 }
