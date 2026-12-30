@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.dev.groomi.R
+import com.dev.groomi.business.ui.components.modals.CreateBusinessDialog
 import com.dev.groomi.business.ui.components.modals.DeleteBusinessDialog
 import com.dev.groomi.business.ui.components.modals.UpdateBusinessDialog
 import com.dev.groomi.business.ui.components.team.BusinessTeamSection
@@ -49,6 +50,9 @@ import com.dev.groomi.business.viewmodel.BusinessUiState
 import com.dev.groomi.business.viewmodel.DeleteBusinessUiState
 import com.dev.groomi.business.viewmodel.UpdateBusinessUiState
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
+import com.dev.groomi.employees.ui.modals.CreateEmployeeDialog
+import com.dev.groomi.employees.viewmodel.CreateEmployeeUiState
+import com.dev.groomi.shared.enums.UserType
 import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.dev.groomi.ui.theme.Error
@@ -62,6 +66,7 @@ fun BusinessSummaryScreen(
     updateBusinessUiState: UpdateBusinessUiState,
     deleteBusinessUiState: DeleteBusinessUiState,
     dashboardUiState: DashboardUiState,
+    createEmployeeUiState: CreateEmployeeUiState,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onOpenUpdateBusinessDialog: () -> Unit,
@@ -79,9 +84,18 @@ fun BusinessSummaryScreen(
     onUpdateBusinessBusinessLogoChange: (String?) -> Unit,
     onDismissUpdateBusinessDialog: () -> Unit,
     onDismissDeleteBusinessDialog: () -> Unit,
+    onDismissCreateEmployeeDialog: () -> Unit,
+    onCreateEmployeeFirstNameChange: (String) -> Unit,
+    onCreateEmployeeLastNameChange: (String) -> Unit,
+    onCreateEmployeeEmailChange: (String) -> Unit,
+    onCreateEmployeePhoneNumberChange: (String?) -> Unit,
+    onCreateEmployeeBusinessLogoChange: (String?) -> Unit,
+    onCreateEmployeeBusinessIdChange: (UUID) -> Unit,
+    onCreateEmployee: () -> Unit,
     onDeleteBusiness: () -> Unit,
     onUpdateBusiness: () -> Unit,
-    onEmployeeClick: (UUID) -> Unit
+    onEmployeeClick: (UUID) -> Unit,
+    onCreateEmployeeUserTypeChange: (UserType) -> Unit
 ) {
     SemestaNewsAppTheme(dashboardUiState.themePreference.isDarkTheme()) {
         Scaffold(
@@ -398,6 +412,20 @@ fun BusinessSummaryScreen(
                 uiState = deleteBusinessUiState,
                 onDismiss = onDismissDeleteBusinessDialog,
                 onDelete = onDeleteBusiness
+            )
+        }
+        if(createEmployeeUiState.createEmployeeDialogIsOpen){
+            CreateEmployeeDialog(
+                uiState = createEmployeeUiState,
+                onDismiss = onDismissCreateEmployeeDialog,
+                onFirstNameChange = onCreateEmployeeFirstNameChange,
+                onLastNameChange = onCreateEmployeeLastNameChange,
+                onEmailChange = onCreateEmployeeEmailChange,
+                onPhoneNumberChange = onCreateEmployeePhoneNumberChange,
+                onSave = onCreateEmployee,
+                onPhotoUrlChange = onCreateEmployeeBusinessLogoChange,
+                onBusinessIdChange = onCreateEmployeeBusinessIdChange,
+                onUserTypeChange = onCreateEmployeeUserTypeChange,
             )
         }
     }

@@ -15,6 +15,7 @@ import androidx.navigation.NavController
 import com.dev.groomi.business.viewmodel.DeleteBusinessViewModel
 import com.dev.groomi.business.viewmodel.UpdateBusinessViewModel
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
+import com.dev.groomi.employees.viewmodel.CreateEmployeeViewModel
 import com.dev.groomi.shared.navigation.Screen
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -28,10 +29,12 @@ fun BusinessSummaryRoute(
     val updateBusinessViewModel: UpdateBusinessViewModel = hiltViewModel()
     val deleteBusinessViewModel: DeleteBusinessViewModel = hiltViewModel()
     val dashboardViewModel: DashboardViewModel = hiltViewModel()
+    val createEmployeeViewModel: CreateEmployeeViewModel =  hiltViewModel()
     val uiState by viewModel.uiState.collectAsState()
     val updateBusinessUiState by updateBusinessViewModel.uiState.collectAsStateWithLifecycle()
     val deleteBusinessUiState by deleteBusinessViewModel.uiState.collectAsStateWithLifecycle()
     val dashboardUiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
+    val createEmployeeUiState by createEmployeeViewModel.uiState.collectAsStateWithLifecycle()
 
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -56,7 +59,7 @@ fun BusinessSummaryRoute(
                 deleteBusinessViewModel.onOpenDeleteBusinessDialog()
             }
         },
-        onOpenAddEmployeeDialog = {},
+        onOpenAddEmployeeDialog = createEmployeeViewModel::onOpenCreateEmployeeDialog,
         updateBusinessUiState = updateBusinessUiState,
         onUpdateBusinessNameChange = updateBusinessViewModel::onUpdateBusinessNameChange,
         onUpdateBusinessEmailChange = updateBusinessViewModel::onUpdateBusinessEmailChange,
@@ -99,6 +102,26 @@ fun BusinessSummaryRoute(
                 )
             )
         },
+        createEmployeeUiState = createEmployeeUiState,
+        onDismissCreateEmployeeDialog = {
+            createEmployeeViewModel.onCloseCreateEmployeeDialog()
+            createEmployeeViewModel.onResetCreateEmployeeForm()
+        },
+        onCreateEmployeeFirstNameChange = createEmployeeViewModel::onCreateEmployeeFirstNameChange,
+        onCreateEmployeeLastNameChange = createEmployeeViewModel::onCreateEmployeeLastNameChange,
+        onCreateEmployeeEmailChange = createEmployeeViewModel::onCreateEmployeeEmailChange,
+        onCreateEmployeePhoneNumberChange = createEmployeeViewModel::onCreateEmployeePhoneNumberChange,
+        onCreateEmployeeBusinessLogoChange = createEmployeeViewModel::onCreateEmployeePhotoUrlChange,
+        onCreateEmployeeBusinessIdChange = createEmployeeViewModel::onCreateEmployeeBusinessIdChange,
+        onCreateEmployee = {
+            createEmployeeViewModel.onCreateEmployee(businessId)
+            createEmployeeViewModel.onResetCreateEmployeeForm()
+            createEmployeeViewModel.onCloseCreateEmployeeDialog()
+            scope.launch {
+                snackbarHostState.showSnackbar("Employee has been added. An email has been sent to reset their password.")
+            }
+        },
+        onCreateEmployeeUserTypeChange = createEmployeeViewModel::onCreateEmployeeUserTypeChange,
     )
 }
 

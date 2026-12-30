@@ -1,5 +1,7 @@
 package com.dev.groomi.employees.api
 
+import com.dev.groomi.employees.dto.create.CreateEmployeeRequest
+import com.dev.groomi.employees.dto.create.CreateEmployeeResponse
 import com.dev.groomi.employees.dto.read.ReadEmployeeRequest
 import com.dev.groomi.employees.dto.read.ReadEmployeeResponse
 import com.dev.groomi.shared.network.ApiResponse
@@ -12,5 +14,12 @@ interface EmployeeApi {
     suspend fun readEmployee(
         @Body request: ReadEmployeeRequest
     ): ApiResponse<ReadEmployeeResponse>
+
+    @POST("user/create-user")
+    suspend fun createEmployee(
+        @Body request: CreateEmployeeRequest
+    ): ApiResponse<CreateEmployeeResponse>
+
+
 }
 
