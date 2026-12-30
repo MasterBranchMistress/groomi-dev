@@ -4,6 +4,8 @@ import com.dev.groomi.appointment.repository.CreateAppointmentResult
 import com.dev.groomi.employees.dto.create.CreateEmployeeRequest
 import com.dev.groomi.employees.dto.create.CreateEmployeeResponse
 import com.dev.groomi.employees.dto.read.ReadEmployeeResponse
+import com.dev.groomi.employees.dto.update.UpdateEmployeeRequest
+import com.dev.groomi.employees.dto.update.UpdateEmployeeResponse
 import com.dev.groomi.shared.network.ApiResponse
 import java.util.UUID
 
@@ -18,6 +20,11 @@ sealed interface CreateEmployeeResult {
     data class Failure(val error: String): CreateEmployeeResult
 }
 
+sealed interface  UpdateEmployeeResult {
+    data class Success(val data: ApiResponse<UpdateEmployeeResponse>): UpdateEmployeeResult
+    data class Failure(val error: String): UpdateEmployeeResult
+}
+
 interface EmployeeRepositoryInterface {
     suspend fun onReadEmployee(
         userId: UUID,
@@ -27,5 +34,9 @@ interface EmployeeRepositoryInterface {
     suspend fun onCreateEmployee(
         request: CreateEmployeeRequest
     ): CreateEmployeeResult
+
+    suspend fun onUpdateEmployee(
+        request: UpdateEmployeeRequest,
+    ): UpdateEmployeeResult
 }
 

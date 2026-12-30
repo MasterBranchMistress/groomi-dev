@@ -9,6 +9,7 @@ import com.dev.groomi.employees.dto.create.CreateEmployeeRequest
 import com.dev.groomi.employees.dto.create.CreateEmployeeResponse
 import com.dev.groomi.employees.dto.read.ReadEmployeeRequest
 import com.dev.groomi.employees.dto.read.ReadEmployeeResponse
+import com.dev.groomi.employees.dto.update.UpdateEmployeeRequest
 import com.dev.groomi.shared.aws.api.AwsApi
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
@@ -35,6 +36,29 @@ class EmployeeRepository @Inject constructor(
             ReadEmployeeResult.Failure(error.message.toString())
         } catch (e: IOException){
             ReadEmployeeResult.Failure("Network unavailable. Please check internet connection and try again.")
+        }
+    }
+
+    override suspend fun onUpdateEmployee(
+        request: UpdateEmployeeRequest
+    ): UpdateEmployeeResult {
+        return try{
+            val request = UpdateEmployeeRequest(
+                request.employeeId,
+                request.firstName,
+                request.lastName,
+                request.email,
+                request.phoneNumber,
+                request.businessId,
+                request.userType,
+                tokenManager.getToken().toString()
+            )
+            val response = api.updateEmployee(request);
+            UpdateEmployeeResult.Success(response)
+        } catch (error: HttpException){
+            UpdateEmployeeResult.Failure(error.message.toString())
+        } catch (e: IOException){
+            UpdateEmployeeResult.Failure("Network unavailable. Please check internet connection and try again.")
         }
     }
 

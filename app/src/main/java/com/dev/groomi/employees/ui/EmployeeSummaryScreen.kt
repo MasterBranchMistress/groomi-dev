@@ -21,7 +21,11 @@ import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeActionsSection
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeBusinessSection
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeProfileHeader
+import com.dev.groomi.employees.ui.modals.UpdateEmployeeDialog
+import com.dev.groomi.employees.viewmodel.CreateEmployeeUiState
 import com.dev.groomi.employees.viewmodel.ReadEmployeeUiState
+import com.dev.groomi.employees.viewmodel.UpdateEmployeeUiState
+import com.dev.groomi.shared.enums.UserType
 import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
@@ -32,11 +36,20 @@ import java.util.UUID
 @Composable
 fun EmployeeSummaryScreen(
     readEmployeeUiState: ReadEmployeeUiState,
+    updateEmployeeUiState: UpdateEmployeeUiState,
     dashboardUiState: DashboardUiState,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onEditEmployee: (UUID) -> Unit,
     onViewSchedule: (UUID) -> Unit,
+    onDismissUpdateEmployeeDialog: () -> Unit,
+    onUpdateEmployeeFirstNameChange: (String) -> Unit,
+    onUpdateEmployeeLastNameChange: (String) -> Unit,
+    onUpdateEmployeeEmailChange: (String) -> Unit,
+    onUpdateEmployeePhoneNumberChange: (String?) -> Unit,
+    onUpdateEmployeeBusinessIdChange: (UUID) -> Unit,
+    onUpdateEmployeeUserTypeChange: (UserType) -> Unit,
+    onUpdateEmployee: () -> Unit
 ) {
     SemestaNewsAppTheme(
         darkTheme = dashboardUiState.themePreference.isDarkTheme()
@@ -75,7 +88,19 @@ fun EmployeeSummaryScreen(
                         onViewSchedule(readEmployeeUiState.userId)
                     }
                 )
-
+        }
+        if(updateEmployeeUiState.updateEmployeeDialogIsOpen){
+            UpdateEmployeeDialog(
+                uiState = updateEmployeeUiState,
+                onDismiss = onDismissUpdateEmployeeDialog,
+                onFirstNameChange = onUpdateEmployeeFirstNameChange,
+                onLastNameChange = onUpdateEmployeeLastNameChange,
+                onEmailChange = onUpdateEmployeeEmailChange,
+                onPhoneNumberChange = onUpdateEmployeePhoneNumberChange,
+                onBusinessIdChange = onUpdateEmployeeBusinessIdChange,
+                onUserTypeChange = onUpdateEmployeeUserTypeChange,
+                onSave = onUpdateEmployee
+            )
         }
     }
 }

@@ -4,6 +4,8 @@ import com.dev.groomi.employees.dto.create.CreateEmployeeRequest
 import com.dev.groomi.employees.dto.create.CreateEmployeeResponse
 import com.dev.groomi.employees.dto.read.ReadEmployeeRequest
 import com.dev.groomi.employees.dto.read.ReadEmployeeResponse
+import com.dev.groomi.employees.dto.update.UpdateEmployeeRequest
+import com.dev.groomi.employees.dto.update.UpdateEmployeeResponse
 import com.dev.groomi.shared.network.ApiResponse
 import retrofit2.http.Body
 import retrofit2.http.POST
@@ -19,6 +21,11 @@ interface EmployeeApi {
     suspend fun createEmployee(
         @Body request: CreateEmployeeRequest
     ): ApiResponse<CreateEmployeeResponse>
+
+    @POST("user/update-employee")
+    suspend fun updateEmployee(
+        @Body request: UpdateEmployeeRequest
+    ): ApiResponse<UpdateEmployeeResponse>
 
 
 }

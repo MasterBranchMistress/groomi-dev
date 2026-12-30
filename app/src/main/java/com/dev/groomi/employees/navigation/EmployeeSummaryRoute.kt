@@ -13,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.dev.groomi.employees.viewmodel.UpdateEmployeeViewModel
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 @Composable
@@ -21,7 +23,9 @@ fun EmployeeSummaryRoute(
     userId: UUID
 ) {
     val viewModel: ReadEmployeeViewModel = hiltViewModel()
-    val dashboardViewModel: DashboardViewModel =  hiltViewModel()
+    val updateEmployeeViewModel: UpdateEmployeeViewModel = hiltViewModel()
+    val dashboardViewModel: DashboardViewModel = hiltViewModel()
+    val updateEmployeeUiState by updateEmployeeViewModel.uiState.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsState()
     val dashboardUiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
 
@@ -29,6 +33,7 @@ fun EmployeeSummaryRoute(
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(userId) {
+        dashboardViewModel.loadUserDashboard()
         viewModel.onReadEmployee(userId)
     }
 
@@ -36,9 +41,32 @@ fun EmployeeSummaryRoute(
         readEmployeeUiState = uiState,
         snackbarHostState = snackbarHostState,
         dashboardUiState = dashboardUiState,
-        onBackClick = {navController.popBackStack()},
-        onEditEmployee = {},
+        onBackClick = { navController.popBackStack() },
+        onEditEmployee = {
+            updateEmployeeViewModel.onLoadUserInfo(userId)
+            dashboardUiState.businessGroupId?.let { businessGroupId ->
+                updateEmployeeViewModel.onLoadBusinesses(
+                    businessGroupId
+                )
+            }
+            updateEmployeeViewModel.onOpenUpdateEmployeeDialog()
+        },
         onViewSchedule = {},
+        updateEmployeeUiState = updateEmployeeUiState,
+        onDismissUpdateEmployeeDialog = updateEmployeeViewModel::onCloseUpdateEmployeeDialog,
+        onUpdateEmployeeFirstNameChange = updateEmployeeViewModel::onUpdateEmployeeFirstNameChange,
+        onUpdateEmployeeLastNameChange = updateEmployeeViewModel::onUpdateEmployeeLastNameChange,
+        onUpdateEmployeeEmailChange = updateEmployeeViewModel::onUpdateEmployeeEmailChange,
+        onUpdateEmployeePhoneNumberChange = updateEmployeeViewModel::onUpdateEmployeePhoneNumberChange,
+        onUpdateEmployeeBusinessIdChange = updateEmployeeViewModel::onUpdateEmployeeBusinessIdChange,
+        onUpdateEmployeeUserTypeChange = updateEmployeeViewModel::onUpdateEmployeeUserTypeChange,
+        onUpdateEmployee = {
+            updateEmployeeViewModel.onUpdateEmployee(updateEmployeeUiState.businessId)
+            updateEmployeeViewModel.onCloseUpdateEmployeeDialog()
+            scope.launch {
+                snackbarHostState.showSnackbar("User has been updated successfully.")
+            }
+        },
     )
 }
 
