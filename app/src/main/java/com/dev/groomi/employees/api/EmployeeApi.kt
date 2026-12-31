@@ -2,6 +2,8 @@ package com.dev.groomi.employees.api
 
 import com.dev.groomi.employees.dto.create.CreateEmployeeRequest
 import com.dev.groomi.employees.dto.create.CreateEmployeeResponse
+import com.dev.groomi.employees.dto.delete.DeleteEmployeeRequest
+import com.dev.groomi.employees.dto.delete.DeleteEmployeeResponse
 import com.dev.groomi.employees.dto.read.ReadEmployeeRequest
 import com.dev.groomi.employees.dto.read.ReadEmployeeResponse
 import com.dev.groomi.employees.dto.update.UpdateEmployeeRequest
@@ -26,6 +28,13 @@ interface EmployeeApi {
     suspend fun updateEmployee(
         @Body request: UpdateEmployeeRequest
     ): ApiResponse<UpdateEmployeeResponse>
+
+    @POST("user/delete-user")
+    suspend fun deleteEmployee(
+        @Body request: DeleteEmployeeRequest
+    ): ApiResponse<DeleteEmployeeResponse>
+
+
 
 
 }

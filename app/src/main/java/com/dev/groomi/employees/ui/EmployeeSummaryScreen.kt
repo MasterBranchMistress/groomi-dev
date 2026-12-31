@@ -21,8 +21,10 @@ import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeActionsSection
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeBusinessSection
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeProfileHeader
+import com.dev.groomi.employees.ui.modals.DeleteEmployeeDialog
 import com.dev.groomi.employees.ui.modals.UpdateEmployeeDialog
 import com.dev.groomi.employees.viewmodel.CreateEmployeeUiState
+import com.dev.groomi.employees.viewmodel.DeleteEmployeeUiState
 import com.dev.groomi.employees.viewmodel.ReadEmployeeUiState
 import com.dev.groomi.employees.viewmodel.UpdateEmployeeUiState
 import com.dev.groomi.shared.enums.UserType
@@ -38,6 +40,7 @@ fun EmployeeSummaryScreen(
     readEmployeeUiState: ReadEmployeeUiState,
     updateEmployeeUiState: UpdateEmployeeUiState,
     dashboardUiState: DashboardUiState,
+    deleteEmployeeUiState: DeleteEmployeeUiState,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onEditEmployee: (UUID) -> Unit,
@@ -48,8 +51,11 @@ fun EmployeeSummaryScreen(
     onUpdateEmployeeEmailChange: (String) -> Unit,
     onUpdateEmployeePhoneNumberChange: (String?) -> Unit,
     onUpdateEmployeeBusinessIdChange: (UUID) -> Unit,
+    onRemoveEmployee: (UUID) -> Unit,
     onUpdateEmployeeUserTypeChange: (UserType) -> Unit,
-    onUpdateEmployee: () -> Unit
+    onDismissDeleteEmployeeDialog: () -> Unit,
+    onUpdateEmployee: () -> Unit,
+    onDeleteEmployee: () -> Unit
 ) {
     SemestaNewsAppTheme(
         darkTheme = dashboardUiState.themePreference.isDarkTheme()
@@ -86,6 +92,9 @@ fun EmployeeSummaryScreen(
                     },
                     onViewSchedule = {
                         onViewSchedule(readEmployeeUiState.userId)
+                    },
+                    onRemoveEmployee = {
+                        onRemoveEmployee(readEmployeeUiState.userId)
                     }
                 )
         }
@@ -102,6 +111,13 @@ fun EmployeeSummaryScreen(
                 onSave = onUpdateEmployee
             )
         }
+        if(deleteEmployeeUiState.deleteEmployeeDialogIsOpen){
+            DeleteEmployeeDialog(
+                deleteEmployeeUiState = deleteEmployeeUiState,
+                onDismiss = onDismissDeleteEmployeeDialog,
+                onConfirmDelete = onDeleteEmployee
+            )
+        }
     }
 }
 
@@ -110,7 +126,8 @@ private fun EmployeeSummaryContent(
     modifier: Modifier = Modifier,
     uiState: ReadEmployeeUiState,
     onEditEmployee: () -> Unit,
-    onViewSchedule: () -> Unit
+    onViewSchedule: () -> Unit,
+    onRemoveEmployee: () -> Unit
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -136,6 +153,7 @@ private fun EmployeeSummaryContent(
             EmployeeActionsSection(
                 onEditEmployee = onEditEmployee,
                 onViewSchedule = onViewSchedule,
+                onRemoveEmployee = onRemoveEmployee,
             )
         }
     }

@@ -7,6 +7,7 @@ import com.dev.groomi.appointment.repository.CreateAppointmentResult
 import com.dev.groomi.employees.api.EmployeeApi
 import com.dev.groomi.employees.dto.create.CreateEmployeeRequest
 import com.dev.groomi.employees.dto.create.CreateEmployeeResponse
+import com.dev.groomi.employees.dto.delete.DeleteEmployeeRequest
 import com.dev.groomi.employees.dto.read.ReadEmployeeRequest
 import com.dev.groomi.employees.dto.read.ReadEmployeeResponse
 import com.dev.groomi.employees.dto.update.UpdateEmployeeRequest
@@ -60,6 +61,23 @@ class EmployeeRepository @Inject constructor(
         } catch (e: IOException){
             UpdateEmployeeResult.Failure("Network unavailable. Please check internet connection and try again.")
         }
+    }
+
+    override suspend fun onDeleteEmployee(request: DeleteEmployeeRequest): DeleteEmployeeResult {
+        return try{
+            val request = DeleteEmployeeRequest(
+                request.userId,
+                tokenManager.getToken().toString()
+            )
+            val response =  api.deleteEmployee(request)
+            DeleteEmployeeResult.Success(response)
+        } catch (error: HttpException){
+            DeleteEmployeeResult.Failure(error.message.toString())
+        } catch (e: IOException){
+            DeleteEmployeeResult.Failure("Network unavailable. Please check internet connection and try again.")
+        }
+
+
     }
 
     override suspend fun onCreateEmployee(request: CreateEmployeeRequest): CreateEmployeeResult {

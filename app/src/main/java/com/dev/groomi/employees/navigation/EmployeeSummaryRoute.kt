@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.dev.groomi.employees.viewmodel.DeleteEmployeeViewModel
 import com.dev.groomi.employees.viewmodel.UpdateEmployeeViewModel
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -25,9 +26,11 @@ fun EmployeeSummaryRoute(
     val viewModel: ReadEmployeeViewModel = hiltViewModel()
     val updateEmployeeViewModel: UpdateEmployeeViewModel = hiltViewModel()
     val dashboardViewModel: DashboardViewModel = hiltViewModel()
+    val deleteEmployeeViewModel: DeleteEmployeeViewModel =  hiltViewModel()
     val updateEmployeeUiState by updateEmployeeViewModel.uiState.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsState()
     val dashboardUiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
+    val deleteEmployeeUiState by deleteEmployeeViewModel.uiState.collectAsStateWithLifecycle()
 
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -65,6 +68,19 @@ fun EmployeeSummaryRoute(
             updateEmployeeViewModel.onCloseUpdateEmployeeDialog()
             scope.launch {
                 snackbarHostState.showSnackbar("User has been updated successfully.")
+            }
+        },
+        onRemoveEmployee = {
+            deleteEmployeeViewModel.onLoadUser(userId)
+            deleteEmployeeViewModel.onOpenDeleteEmployeeDialog()
+        },
+        deleteEmployeeUiState = deleteEmployeeUiState,
+        onDismissDeleteEmployeeDialog = deleteEmployeeViewModel::onCloseDeleteEmployeeDialog,
+        onDeleteEmployee = {
+            deleteEmployeeViewModel.onDeleteEmployee(userId)
+            deleteEmployeeViewModel.onCloseDeleteEmployeeDialog()
+            scope.launch {
+                snackbarHostState.showSnackbar("Employee has been removed from this business")
             }
         },
     )
