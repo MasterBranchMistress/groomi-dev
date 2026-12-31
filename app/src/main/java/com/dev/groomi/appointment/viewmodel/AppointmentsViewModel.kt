@@ -141,9 +141,6 @@ class AppointmentsViewModel @Inject constructor(
         }
     }
 
-
-
-
     @RequiresApi(Build.VERSION_CODES.O)
     fun onSelectFilterChange(selectedFilter: String) {
         _appointmentsUiState.update {

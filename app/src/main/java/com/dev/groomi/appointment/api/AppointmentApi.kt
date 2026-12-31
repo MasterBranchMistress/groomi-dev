@@ -6,6 +6,8 @@ import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsRequest
 import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsResponse
 import com.dev.groomi.appointment.dto.read.ReadAppointmentRequest
 import com.dev.groomi.appointment.dto.read.ReadAppointmentResponse
+import com.dev.groomi.appointment.dto.read.ReadEmployeeAppointmentsRequest
+import com.dev.groomi.appointment.dto.read.ReadEmployeeAppointmentsResponse
 import com.dev.groomi.appointment.dto.update.UpdateAppointmentRequest
 import com.dev.groomi.appointment.dto.update.UpdateAppointmentResponse
 import com.dev.groomi.shared.network.ApiResponse
@@ -33,6 +35,10 @@ interface AppointmentApi {
         @Body request: ReadAppointmentRequest
     ): ApiResponse<ReadAppointmentResponse>
 
+    @POST("appointments/read-employee-schedule")
+    suspend fun readEmployeeSchedule(
+        @Body request: ReadEmployeeAppointmentsRequest
+    ): ApiResponse<ReadEmployeeAppointmentsResponse>
 
 
 }

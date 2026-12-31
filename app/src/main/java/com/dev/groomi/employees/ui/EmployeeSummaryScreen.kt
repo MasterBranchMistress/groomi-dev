@@ -1,5 +1,7 @@
 package com.dev.groomi.employees.ui
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,11 +19,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.dev.groomi.appointment.viewmodel.ReadEmployeeScheduleUiState
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeActionsSection
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeBusinessSection
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeProfileHeader
 import com.dev.groomi.employees.ui.modals.DeleteEmployeeDialog
+import com.dev.groomi.employees.ui.modals.ReadEmployeeScheduleDialog
 import com.dev.groomi.employees.ui.modals.UpdateEmployeeDialog
 import com.dev.groomi.employees.viewmodel.CreateEmployeeUiState
 import com.dev.groomi.employees.viewmodel.DeleteEmployeeUiState
@@ -34,6 +38,7 @@ import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
 import java.util.UUID
 
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmployeeSummaryScreen(
@@ -41,6 +46,7 @@ fun EmployeeSummaryScreen(
     updateEmployeeUiState: UpdateEmployeeUiState,
     dashboardUiState: DashboardUiState,
     deleteEmployeeUiState: DeleteEmployeeUiState,
+    employeeScheduleUiState: ReadEmployeeScheduleUiState,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onEditEmployee: (UUID) -> Unit,
@@ -54,6 +60,7 @@ fun EmployeeSummaryScreen(
     onRemoveEmployee: (UUID) -> Unit,
     onUpdateEmployeeUserTypeChange: (UserType) -> Unit,
     onDismissDeleteEmployeeDialog: () -> Unit,
+    onDismissViewEmployeeScheduleDialog: () -> Unit,
     onUpdateEmployee: () -> Unit,
     onDeleteEmployee: () -> Unit
 ) {
@@ -116,6 +123,12 @@ fun EmployeeSummaryScreen(
                 deleteEmployeeUiState = deleteEmployeeUiState,
                 onDismiss = onDismissDeleteEmployeeDialog,
                 onConfirmDelete = onDeleteEmployee
+            )
+        }
+        if(employeeScheduleUiState.viewScheduleDialogIsOpen){
+            ReadEmployeeScheduleDialog(
+                uiState = employeeScheduleUiState,
+                onDismiss = onDismissViewEmployeeScheduleDialog
             )
         }
     }

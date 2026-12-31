@@ -1,5 +1,7 @@
 package com.dev.groomi.employees.navigation
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
 import com.dev.groomi.employees.ui.EmployeeSummaryScreen
@@ -13,11 +15,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.dev.groomi.appointment.viewmodel.ReadEmployeeScheduleViewModel
 import com.dev.groomi.employees.viewmodel.DeleteEmployeeViewModel
 import com.dev.groomi.employees.viewmodel.UpdateEmployeeViewModel
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun EmployeeSummaryRoute(
     navController: NavController,
@@ -27,10 +31,12 @@ fun EmployeeSummaryRoute(
     val updateEmployeeViewModel: UpdateEmployeeViewModel = hiltViewModel()
     val dashboardViewModel: DashboardViewModel = hiltViewModel()
     val deleteEmployeeViewModel: DeleteEmployeeViewModel =  hiltViewModel()
+    val readEmployeeScheduleViewModel: ReadEmployeeScheduleViewModel =  hiltViewModel()
     val updateEmployeeUiState by updateEmployeeViewModel.uiState.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsState()
     val dashboardUiState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
     val deleteEmployeeUiState by deleteEmployeeViewModel.uiState.collectAsStateWithLifecycle()
+    val employeeScheduleUiState by readEmployeeScheduleViewModel.uiState.collectAsStateWithLifecycle()
 
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -54,7 +60,7 @@ fun EmployeeSummaryRoute(
             }
             updateEmployeeViewModel.onOpenUpdateEmployeeDialog()
         },
-        onViewSchedule = {},
+        onViewSchedule = {readEmployeeScheduleViewModel.onOpenEmployeeScheduleDialog(userId)},
         updateEmployeeUiState = updateEmployeeUiState,
         onDismissUpdateEmployeeDialog = updateEmployeeViewModel::onCloseUpdateEmployeeDialog,
         onUpdateEmployeeFirstNameChange = updateEmployeeViewModel::onUpdateEmployeeFirstNameChange,
@@ -83,6 +89,8 @@ fun EmployeeSummaryRoute(
                 snackbarHostState.showSnackbar("Employee has been removed from this business")
             }
         },
+        employeeScheduleUiState = employeeScheduleUiState,
+        onDismissViewEmployeeScheduleDialog = readEmployeeScheduleViewModel::onCloseEmployeeScheduleDialog,
     )
 }
 

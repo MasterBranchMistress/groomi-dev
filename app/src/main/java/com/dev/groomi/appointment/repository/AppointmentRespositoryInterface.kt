@@ -5,6 +5,8 @@ import com.dev.groomi.appointment.dto.create.CreateAppointmentResponse
 import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsResponse
 import com.dev.groomi.appointment.dto.read.ReadAppointmentRequest
 import com.dev.groomi.appointment.dto.read.ReadAppointmentResponse
+import com.dev.groomi.appointment.dto.read.ReadEmployeeAppointmentsRequest
+import com.dev.groomi.appointment.dto.read.ReadEmployeeAppointmentsResponse
 import com.dev.groomi.appointment.dto.update.UpdateAppointmentRequest
 import com.dev.groomi.appointment.dto.update.UpdateAppointmentResponse
 import com.dev.groomi.shared.network.ApiResponse
@@ -43,6 +45,13 @@ sealed interface ReadAppointmentResult {
     data class Failure(val error: String) : ReadAppointmentResult
 }
 
+sealed interface ReadEmployeeScheduleResult {
+    data class Success(
+        val data: ApiResponse<ReadEmployeeAppointmentsResponse>
+    ): ReadEmployeeScheduleResult
+    data class  Failure(val error: String): ReadEmployeeScheduleResult
+}
+
 
 
 
@@ -62,6 +71,10 @@ interface AppointmentRepositoryInterface {
     suspend fun readAppointment(
         appointmentId: UUID?,
     ): ReadAppointmentResult
+
+    suspend fun readEmployeeSchedule(
+        employeeId: UUID
+    ): ReadEmployeeScheduleResult
 
 }
 

@@ -7,6 +7,8 @@ import com.dev.groomi.appointment.api.AppointmentApi
 import com.dev.groomi.appointment.dto.create.CreateAppointmentRequest
 import com.dev.groomi.appointment.dto.read.ReadAllAppointmentsRequest
 import com.dev.groomi.appointment.dto.read.ReadAppointmentRequest
+import com.dev.groomi.appointment.dto.read.ReadEmployeeAppointmentsRequest
+import com.dev.groomi.appointment.dto.read.ReadEmployeeAppointmentsResponse
 import com.dev.groomi.appointment.dto.update.UpdateAppointmentRequest
 import com.dev.groomi.shared.local.auth.TokenManager
 import com.dev.groomi.shared.utils.parseErrorMessage
@@ -120,6 +122,22 @@ class AppointmentRepository @Inject constructor(
             ReadAppointmentResult.Failure(parseErrorMessage(error))
         } catch (error: IOException) {
             ReadAppointmentResult.Failure(
+                "Network Unavailable. Check your internet connection and try again."
+            )
+        }
+    }
+
+    override suspend fun readEmployeeSchedule(employeeId: UUID): ReadEmployeeScheduleResult {
+        return try{
+            val request = ReadEmployeeAppointmentsRequest(employeeId, tokenManager.getToken().toString())
+            val response =  api.readEmployeeSchedule(request)
+            ReadEmployeeScheduleResult.Success(response)
+        } catch (
+            error: HttpException
+        ) {
+            ReadEmployeeScheduleResult.Failure(parseErrorMessage(error))
+        } catch (error: IOException) {
+            ReadEmployeeScheduleResult.Failure(
                 "Network Unavailable. Check your internet connection and try again."
             )
         }
