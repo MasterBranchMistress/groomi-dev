@@ -91,8 +91,6 @@ class UpdateAppointmentViewModel @Inject constructor(
             )) {
                 is ReadAppointmentResult.Success -> {
                     val appointment = result.data.data
-                    val startDateTime = appointment.appointmentDate.toLocalDateTimeOrNull()
-                    val endDateTime = appointment.endDate.toLocalDateTimeOrNull()
                     val selectedServiceIds = appointment.serviceIds.map {
                         it.serviceId
                     }
@@ -172,11 +170,16 @@ class UpdateAppointmentViewModel @Inject constructor(
                             businessId = appointment.business.id,
                             customerId = appointment.customer.id,
                             assignedGroomerId = appointment.assignedGroomer,
-                            chosenAppointmentDate = startDateTime?.toLocalDate()?.toString() ?: "",
-                            chosenAppointmentTime = startDateTime?.toLocalTime()?.toString() ?: "",
-                            calculatedEndTime = endDateTime?.let {
-                                "${it.toDisplayDate()} @ ${it.toDisplayTime()}"
-                            } ?: "",
+                            chosenAppointmentDate = appointment.appointmentDate.toLocalDateTimeOrNull()
+                                ?.toLocalDate()
+                                .toString(),
+                            chosenAppointmentTime = appointment.appointmentDate.toLocalDateTimeOrNull()
+                                ?.toLocalTime()
+                                .toString(),
+                            calculatedEndTime = appointment.endDate.toLocalDateTimeOrNull()
+                                ?.toDisplayDate()
+                                ?: (("No Date Available") + " " + appointment.endDate.toLocalDateTimeOrNull()
+                                    ?.toDisplayTime()),
                             totalDurationMinutes = appointment.serviceIds.sumOf { service ->
                                 service.duration
                             },

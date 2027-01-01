@@ -38,23 +38,20 @@ import com.dev.groomi.shared.utils.toDisplayTime
 import com.dev.groomi.shared.utils.toLocalDateTimeOrNull
 import com.dev.groomi.ui.theme.Amethyst
 import java.time.LocalDateTime
+import java.util.UUID
 
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AppointmentCardFull(
     appointment: ReadAppointmentResponse,
-    onOpenUpdateDialog: () -> Unit,
+    onOpenUpdateDialog: (UUID) -> Unit,
     onDelete: () -> Unit
 ) {
 
     val totalDuration = appointment.serviceIds.sumOf {
         it.duration
     }
-    val canBeEdited = appointment.appointmentDate
-        .toLocalDateTimeOrNull()
-        ?.isAfter(LocalDateTime.now()) == true
-
     val appointmentDateTime = appointment.appointmentDate
         .toLocalDateTimeOrNull()
 
@@ -181,7 +178,7 @@ fun AppointmentCardFull(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (canBeStarted || canBeEdited) {
+            if (canBeStarted) {
                 HorizontalDivider()
             }
             // Actions
@@ -206,18 +203,20 @@ fun AppointmentCardFull(
                             Text("Start Appointment")
                         }
                     }
-                    if (canBeEdited) {
-                        OutlinedButton(
-                            onClick = onOpenUpdateDialog,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Edit,
-                                contentDescription = null
-                            )
-                            Text("Edit Appointment")
-                        }
+
+                    OutlinedButton(
+                        onClick = {
+                            onOpenUpdateDialog(appointment.id)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = null
+                        )
+                        Text("Edit Appointment")
                     }
+
                 }
             }
         }

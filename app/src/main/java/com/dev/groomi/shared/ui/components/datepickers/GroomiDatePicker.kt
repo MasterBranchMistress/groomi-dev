@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.dev.groomi.R
+import com.dev.groomi.shared.utils.toLocalDateTimeOrNull
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -76,7 +77,7 @@ fun GroomiDatePicker(
 
     if (isDatePickerOpen) {
         GroomiDatePickerModal(
-            initialDate = LocalDate.now(),
+            initialDate = value.toLocalDateTimeOrNull()?.toLocalDate(),
             onDateSelected = {
                 onDateSelected(it)
                 isDatePickerOpen = false

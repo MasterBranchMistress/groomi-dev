@@ -61,6 +61,7 @@ fun EmployeeSummaryScreen(
     onUpdateEmployeeUserTypeChange: (UserType) -> Unit,
     onDismissDeleteEmployeeDialog: () -> Unit,
     onDismissViewEmployeeScheduleDialog: () -> Unit,
+    onOpenUpdateAppointmentDialog: (UUID) -> Unit,
     onUpdateEmployee: () -> Unit,
     onDeleteEmployee: () -> Unit
 ) {
@@ -128,7 +129,8 @@ fun EmployeeSummaryScreen(
         if(employeeScheduleUiState.viewScheduleDialogIsOpen){
             ReadEmployeeScheduleDialog(
                 uiState = employeeScheduleUiState,
-                onDismiss = onDismissViewEmployeeScheduleDialog
+                onDismiss = onDismissViewEmployeeScheduleDialog,
+                onOpenUpdateAppointmentDialog = onOpenUpdateAppointmentDialog
             )
         }
     }

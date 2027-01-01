@@ -41,12 +41,14 @@ import com.dev.groomi.shared.ui.components.datepickers.EmployeeCalendar
 import com.dev.groomi.shared.utils.toLocalDateTimeOrNull
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun ReadEmployeeScheduleDialog(
     uiState: ReadEmployeeScheduleUiState,
+    onOpenUpdateAppointmentDialog: (UUID) -> Unit,
     onDismiss: () -> Unit
 ) {
     val appointments = uiState.appointments.orEmpty()
@@ -262,7 +264,7 @@ fun ReadEmployeeScheduleDialog(
                                 selectedAppointments.forEach { appointment ->
                                     AppointmentCardFull(
                                         appointment = appointment,
-                                        onOpenUpdateDialog = {},
+                                        onOpenUpdateDialog = { onOpenUpdateAppointmentDialog(appointment.id) },
                                         onDelete = {}
                                     )
                                 }

@@ -24,6 +24,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.dev.groomi.shared.utils.toLocalDateTimeOrNull
 import java.time.LocalTime
 import java.util.Calendar
 
@@ -59,8 +60,9 @@ fun GroomiTimePicker(
 
     if (isDialogOpen) {
         GroomiTimePickerDialog(
+            initialTime = value.toLocalDateTimeOrNull()?.toLocalTime(),
             onConfirm = { time ->
-                onValueChange(LocalTime.parse(time))
+                onValueChange(LocalTime.parse(time.toString()))
                 isDialogOpen = false
             },
             onDismiss = {
@@ -70,17 +72,21 @@ fun GroomiTimePicker(
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GroomiTimePickerDialog(
-    onConfirm: (String) -> Unit,
+    initialTime: LocalTime?,
+    onConfirm: (LocalTime) -> Unit,
     onDismiss: () -> Unit
 ) {
     val currentTime = Calendar.getInstance()
 
     val timePickerState = rememberTimePickerState(
-        initialHour = currentTime.get(Calendar.HOUR_OF_DAY),
-        initialMinute = currentTime.get(Calendar.MINUTE),
+        initialHour = initialTime?.hour
+            ?: currentTime.get(Calendar.HOUR_OF_DAY),
+        initialMinute = initialTime?.minute
+            ?: currentTime.get(Calendar.MINUTE),
         is24Hour = false
     )
 
@@ -113,7 +119,7 @@ fun GroomiTimePickerDialog(
                     TextButton(
                         onClick = {
                             onConfirm(
-                                "%02d:%02d".format(
+                                LocalTime.of(
                                     timePickerState.hour,
                                     timePickerState.minute
                                 )
