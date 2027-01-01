@@ -7,6 +7,7 @@ import com.dev.groomi.business.api.BusinessApi
 import com.dev.groomi.dashboard.api.DashboardApi
 import com.dev.groomi.customers.api.OwnerApi
 import com.dev.groomi.employees.api.EmployeeApi
+import com.dev.groomi.notifications.api.NotificationApi
 import com.dev.groomi.pets.api.PetApi
 import com.dev.groomi.services.api.ServiceApi
 import com.dev.groomi.shared.aws.api.AwsApi
@@ -124,6 +125,13 @@ object NetworkModule {
     fun employeeApi(
         retrofit: Retrofit
     ): EmployeeApi = retrofit.create(EmployeeApi::class.java)
+
+    @Provides
+    @Singleton
+    fun notificationApi(
+        retrofit: Retrofit
+    ): NotificationApi = retrofit.create(NotificationApi::class.java)
+
 
 
 }

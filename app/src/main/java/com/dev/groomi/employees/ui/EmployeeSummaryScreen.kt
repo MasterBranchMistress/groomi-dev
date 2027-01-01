@@ -19,7 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.ReadEmployeeScheduleUiState
+import com.dev.groomi.appointment.viewmodel.UpdateAppointmentUiState
+import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeActionsSection
 import com.dev.groomi.employees.ui.components.employee_summary.EmployeeBusinessSection
@@ -36,6 +39,9 @@ import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
 import com.dev.groomi.shared.ui.components.feedback.GroomiSnackbarHost
 import com.semestalabs.semestauikit.ui.templates.newsapp.ui.theme.SemestaNewsAppTheme
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import java.util.UUID
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -47,6 +53,8 @@ fun EmployeeSummaryScreen(
     dashboardUiState: DashboardUiState,
     deleteEmployeeUiState: DeleteEmployeeUiState,
     employeeScheduleUiState: ReadEmployeeScheduleUiState,
+    updateAppointmentUiState: UpdateAppointmentUiState,
+    appointmentsUiState: AppointmentsUiState,
     snackbarHostState: SnackbarHostState,
     onBackClick: () -> Unit,
     onEditEmployee: (UUID) -> Unit,
@@ -63,6 +71,15 @@ fun EmployeeSummaryScreen(
     onDismissViewEmployeeScheduleDialog: () -> Unit,
     onOpenUpdateAppointmentDialog: (UUID) -> Unit,
     onUpdateEmployee: () -> Unit,
+    onUpdateAppointment: () -> Unit,
+    onAppointmentStatusChange: (AppointmentStatus) -> Unit,
+    onDismissUpdateAppointmentDialog: () -> Unit,
+    onServiceSelected: (List<UUID>) -> Unit,
+    onAppointmentDateChange: (LocalDate?) -> Unit,
+    onAppointmentTimeChange: (LocalTime?) -> Unit,
+    onCancellationReasonChange: (String) -> Unit,
+    onAppointmentNotesChange: (String) -> Unit,
+    onGroomerSelected: (UUID?) -> Unit,
     onDeleteEmployee: () -> Unit
 ) {
     SemestaNewsAppTheme(
@@ -130,7 +147,18 @@ fun EmployeeSummaryScreen(
             ReadEmployeeScheduleDialog(
                 uiState = employeeScheduleUiState,
                 onDismiss = onDismissViewEmployeeScheduleDialog,
-                onOpenUpdateAppointmentDialog = onOpenUpdateAppointmentDialog
+                onOpenUpdateAppointmentDialog = onOpenUpdateAppointmentDialog,
+                updateAppointmentUiState = updateAppointmentUiState,
+                onUpdateAppointment = onUpdateAppointment,
+                onServiceSelected = onServiceSelected,
+                onGroomerSelected = onGroomerSelected,
+                onAppointmentDateChange = onAppointmentDateChange,
+                onAppointmentTimeChange = onAppointmentTimeChange,
+                onAppointmentStatusChange = onAppointmentStatusChange,
+                onCancellationReasonChange = onCancellationReasonChange,
+                onAppointmentNotesChange = onAppointmentNotesChange,
+                onDismissUpdateAppointmentDialog = onDismissUpdateAppointmentDialog,
+                appointmentsUiState = appointmentsUiState
             )
         }
     }

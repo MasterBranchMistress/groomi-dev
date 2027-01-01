@@ -17,6 +17,8 @@ import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 import com.dev.groomi.dashboard.ui.schedule.ScheduleScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardUiState
 import com.dev.groomi.feature.viewmodel.UpdateUserUiState
+import com.dev.groomi.notifications.ui.modals.NotificationsDialog
+import com.dev.groomi.notifications.viewmodel.ReadNotificationsUiState
 import com.dev.groomi.shared.enums.ThemePreference
 import com.dev.groomi.shared.enums.isDarkTheme
 import com.dev.groomi.shared.ui.components.background.GroomiScreenBackground
@@ -40,6 +42,8 @@ fun DashboardScreen(
     deleteAccountUiState: DeleteAccountUiState,
     changePasswordUiState: ChangePasswordUiState,
     updateUserUiState: UpdateUserUiState,
+    readNotificationUiState: ReadNotificationsUiState,
+    onOpenNotificationsDialog: () -> Unit,
     onAppointmentClick: (String) -> Unit,
     onViewSchedule: () -> Unit,
     onViewServices: () -> Unit,
@@ -83,6 +87,7 @@ fun DashboardScreen(
     onOpenDeleteAccountDialog: () -> Unit,
     onOpenChangePasswordDialog: () -> Unit,
     onDismissDeleteAccountDialog: () -> Unit,
+    onDismissNotificationDialog: () -> Unit,
     onDeleteAccount: () -> Unit,
     onUpdatePassword: () -> Unit,
     onDismissChangePasswordDialog: () -> Unit,
@@ -176,8 +181,17 @@ fun DashboardScreen(
                     onOpenChangePasswordDialog = onOpenChangePasswordDialog,
                     onThemeSelected = onThemeSelected
                 )
-            }
+            },
+            readNotificationsUiState = readNotificationUiState,
+            onOpenNotificationsDialog = onOpenNotificationsDialog
         )
+
+        if(readNotificationUiState.notificationsDialogIsOpen){
+            NotificationsDialog(
+                uiState = readNotificationUiState,
+                onDismiss = onDismissNotificationDialog
+            )
+        }
     }
 }
 
@@ -245,7 +259,10 @@ private fun HomeScreenPreview() {
         onCurrentPasswordChange = {},
         onConfirmPasswordChange = {},
         onNewPasswordChange = {},
-        onThemeSelected = {}
+        onThemeSelected = {},
+        readNotificationUiState = ReadNotificationsUiState(),
+        onOpenNotificationsDialog = {},
+        onDismissNotificationDialog = {}
     )
 }
 

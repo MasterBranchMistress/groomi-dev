@@ -36,10 +36,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.dev.groomi.appointment.ui.components.AppointmentCardFull
+import com.dev.groomi.appointment.ui.modals.UpdateAppointmentDialog
+import com.dev.groomi.appointment.viewmodel.AppointmentsUiState
 import com.dev.groomi.appointment.viewmodel.ReadEmployeeScheduleUiState
+import com.dev.groomi.appointment.viewmodel.UpdateAppointmentUiState
+import com.dev.groomi.dashboard.dto.dashboard_summary.AppointmentStatus
 import com.dev.groomi.shared.ui.components.datepickers.EmployeeCalendar
 import com.dev.groomi.shared.utils.toLocalDateTimeOrNull
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
@@ -48,6 +53,17 @@ import java.util.UUID
 @Composable
 fun ReadEmployeeScheduleDialog(
     uiState: ReadEmployeeScheduleUiState,
+    updateAppointmentUiState: UpdateAppointmentUiState,
+    appointmentsUiState: AppointmentsUiState,
+    onUpdateAppointment: () -> Unit,
+    onServiceSelected: (List<UUID>) -> Unit,
+    onGroomerSelected: (UUID?) -> Unit,
+    onAppointmentDateChange: (LocalDate?) -> Unit,
+    onAppointmentTimeChange: (LocalTime?) -> Unit,
+    onAppointmentStatusChange: (AppointmentStatus) -> Unit,
+    onCancellationReasonChange: (String) -> Unit,
+    onAppointmentNotesChange: (String) -> Unit,
+    onDismissUpdateAppointmentDialog: () -> Unit,
     onOpenUpdateAppointmentDialog: (UUID) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -71,6 +87,21 @@ fun ReadEmployeeScheduleDialog(
                 appointment.appointmentDate.toLocalDateTimeOrNull()?.toLocalDate() == selectedDate
             }
             .sortedBy { it.appointmentDate }
+    }
+
+    if(appointmentsUiState.updateAppointmentDialogIsOpen){
+        UpdateAppointmentDialog(
+            uiState = updateAppointmentUiState,
+            onDismiss = onDismissUpdateAppointmentDialog,
+            onUpdateAppointment = onUpdateAppointment,
+            onServiceSelected = onServiceSelected,
+            onGroomerSelected = onGroomerSelected,
+            onAppointmentDateChange = onAppointmentDateChange,
+            onAppointmentTimeChange = onAppointmentTimeChange,
+            onStatusChange = onAppointmentStatusChange,
+            onCancellationReasonChange = onCancellationReasonChange,
+            onNotesChange = onAppointmentNotesChange
+        )
     }
 
     BasicAlertDialog(

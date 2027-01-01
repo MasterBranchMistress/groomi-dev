@@ -1,15 +1,12 @@
 package com.dev.groomi.appointment.viewmodel
 
-import com.dev.groomi.appointment.dto.read.ReadEmployeeAppointmentsRequest
-import com.dev.groomi.appointment.dto.read.ReadEmployeeAppointmentsResponse
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.dev.groomi.appointment.repository.AppointmentRepositoryInterface
 import com.dev.groomi.appointment.repository.ReadEmployeeScheduleResult
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dev.groomi.appointment.dto.read.ReadAppointmentResponse
-import com.dev.groomi.dashboard.repository.DashboardRepository
-import com.dev.groomi.dashboard.repository.DashboardRepositoryInterface
-import com.dev.groomi.employees.repository.EmployeeRepository
 import com.dev.groomi.employees.repository.EmployeeRepositoryInterface
 import com.dev.groomi.employees.repository.ReadEmployeeResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,6 +25,7 @@ data class ReadEmployeeScheduleUiState(
     val error: String? = "",
     val appointments: List<ReadAppointmentResponse>? = emptyList(),
     val viewScheduleDialogIsOpen: Boolean = false,
+    val editAppointmentDialogIsOpen: Boolean =  false,
     val groomerToken: String = ""
 )
 
@@ -40,6 +38,7 @@ class ReadEmployeeScheduleViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ReadEmployeeScheduleUiState())
     val uiState: StateFlow<ReadEmployeeScheduleUiState> = _uiState.asStateFlow()
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun initializeEmployee(employeeId: UUID){
         setLoadingState(true)
         viewModelScope.launch {
@@ -92,6 +91,7 @@ class ReadEmployeeScheduleViewModel @Inject constructor(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun onOpenEmployeeScheduleDialog(employeeId: UUID){
         initializeEmployee(employeeId)
         onLoadEmployeeSchedule(employeeId)
@@ -108,6 +108,23 @@ class ReadEmployeeScheduleViewModel @Inject constructor(
             )
         }
     }
+
+    fun onOpenEditAppointmentDialog(){
+        _uiState.update{
+            it.copy(
+                editAppointmentDialogIsOpen = true
+            )
+        }
+    }
+
+    fun onCloseEditAppointmentDialog(){
+        _uiState.update{
+            it.copy(
+                editAppointmentDialogIsOpen = false
+            )
+        }
+    }
+
 
 
 

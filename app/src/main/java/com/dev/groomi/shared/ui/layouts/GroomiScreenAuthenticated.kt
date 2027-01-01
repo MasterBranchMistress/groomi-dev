@@ -1,18 +1,34 @@
 package com.dev.groomi.shared.ui.layouts
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.People
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.ui.unit.dp
+import com.dev.groomi.notifications.viewmodel.ReadNotificationsUiState
 
 enum class GroomiDestination(
     val title: String,
@@ -30,11 +46,14 @@ fun GroomiMainScreen(
     dashboardContent: @Composable () -> Unit,
     scheduleContent: @Composable () -> Unit,
     customersContent: @Composable () -> Unit,
-    accountContent: @Composable () -> Unit
+    accountContent: @Composable () -> Unit,
+    readNotificationsUiState: ReadNotificationsUiState,
+    onOpenNotificationsDialog: () -> Unit
 ) {
     var selectedTab by rememberSaveable {
         mutableStateOf(GroomiDestination.DASHBOARD)
     }
+    val unreadCount = readNotificationsUiState.notifications.count { !it.isRead }
 
     Scaffold(
         topBar = {
@@ -45,11 +64,25 @@ fun GroomiMainScreen(
                 actions = {
                     when (selectedTab) {
                         GroomiDestination.DASHBOARD -> {
-                            IconButton(onClick = {}) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Notifications,
-                                    contentDescription = "Notifications"
-                                )
+                            BadgedBox(
+                                badge = {
+                                    if (unreadCount > 0) {
+                                        Badge(
+                                            modifier = Modifier.offset(x = (-12).dp, y = 12.dp).size(13.dp)
+                                        ) {
+                                            Text(
+                                                text = if (unreadCount > 99) "99+" else unreadCount.toString()
+                                            )
+                                        }
+                                    }
+                                }
+                            ) {
+                                IconButton(onClick = onOpenNotificationsDialog) {
+                                    Icon(
+                                        imageVector = Icons.Default.Notifications,
+                                        contentDescription = "Notifications"
+                                    )
+                                }
                             }
                         }
 

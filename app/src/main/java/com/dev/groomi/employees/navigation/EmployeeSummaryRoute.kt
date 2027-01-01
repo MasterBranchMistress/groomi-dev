@@ -98,10 +98,39 @@ fun EmployeeSummaryRoute(
         },
         employeeScheduleUiState = employeeScheduleUiState,
         onDismissViewEmployeeScheduleDialog = readEmployeeScheduleViewModel::onCloseEmployeeScheduleDialog,
-        onOpenUpdateAppointmentDialog = {appointmentId ->
+        onOpenUpdateAppointmentDialog = { appointmentId ->
             updateAppointmentViewModel.initialize(appointmentId, dashboardUiState.businessId)
             appointmentsViewModel.onOpenUpdateDialog()
         },
+        updateAppointmentUiState = updateAppointmentUiState,
+        onUpdateAppointment = {
+            updateAppointmentViewModel.onUpdateAppointment(
+                onSuccess = {
+                    appointmentsViewModel.onCloseUpdateDialog()
+                    scope.launch {
+                        snackbarHostState.showSnackbar(
+                            "Appointment Updated Successfully"
+                        )
+                    }
+                },
+                onFailure = {
+                    scope.launch {
+                        snackbarHostState.showSnackbar(
+                            "Something went wrong. Cannot update Appointment at this time."
+                        )
+                    }
+                }
+            )
+        },
+        onAppointmentStatusChange = updateAppointmentViewModel::onStatusChange,
+        onDismissUpdateAppointmentDialog = appointmentsViewModel::onCloseUpdateDialog,
+        onServiceSelected = updateAppointmentViewModel::onServiceIdsChange,
+        onAppointmentDateChange = updateAppointmentViewModel::onAppointmentDateChange,
+        onAppointmentTimeChange = updateAppointmentViewModel::onAppointmentTimeChange,
+        onCancellationReasonChange = updateAppointmentViewModel::onCancellationReasonChange,
+        onAppointmentNotesChange = updateAppointmentViewModel::onNotesChange,
+        onGroomerSelected = updateAppointmentViewModel::onAssignedGroomerIdChange,
+        appointmentsUiState = appointmentsUiState,
     )
 }
 

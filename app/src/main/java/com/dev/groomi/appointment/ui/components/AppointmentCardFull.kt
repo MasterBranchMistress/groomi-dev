@@ -214,6 +214,7 @@ fun AppointmentCardFull(
                             imageVector = Icons.Outlined.Edit,
                             contentDescription = null
                         )
+                        Spacer(Modifier.size(4.dp))
                         Text("Edit Appointment")
                     }
 

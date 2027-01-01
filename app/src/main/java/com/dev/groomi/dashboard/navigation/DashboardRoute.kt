@@ -20,6 +20,7 @@ import com.dev.groomi.customers.viewmodel.AllOwnersViewModel
 import com.dev.groomi.dashboard.ui.DashboardScreen
 import com.dev.groomi.dashboard.viewmodel.DashboardViewModel
 import com.dev.groomi.feature.viewmodel.UpdateUserViewModel
+import com.dev.groomi.notifications.viewmodel.ReadNotificationsViewModel
 import com.dev.groomi.shared.navigation.Screen
 import com.dev.groomi.user.viewmodel.ChangePasswordViewModel
 import kotlinx.coroutines.launch
@@ -36,7 +37,8 @@ fun DashboardRoute(
     allBusinessesViewModel: AllBusinessesViewModel = hiltViewModel(),
     createBusinessViewModel: CreateBusinessViewModel =  hiltViewModel(),
     deleteAccountViewModel: DeleteAccountViewModel =  hiltViewModel(),
-    changePasswordViewModel: ChangePasswordViewModel = hiltViewModel()
+    changePasswordViewModel: ChangePasswordViewModel = hiltViewModel(),
+    readNotificationsViewModel: ReadNotificationsViewModel =  hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val customersUiState by customerViewModel.uiState.collectAsStateWithLifecycle()
@@ -47,6 +49,7 @@ fun DashboardRoute(
     val createBusinessUiState by createBusinessViewModel.uiState.collectAsStateWithLifecycle()
     val deleteAccountUiState by deleteAccountViewModel.uiState.collectAsStateWithLifecycle()
     val changePasswordUiState by changePasswordViewModel.uiState.collectAsStateWithLifecycle()
+    val readNotificationsUiState by readNotificationsViewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.loadUserDashboard()
@@ -197,9 +200,12 @@ fun DashboardRoute(
         onCurrentPasswordChange = changePasswordViewModel::onCurrentPasswordChange,
         onConfirmPasswordChange = changePasswordViewModel::onConfirmPasswordChange,
         onNewPasswordChange = changePasswordViewModel::onNewPasswordChange,
-        onThemeSelected = {theme ->
+        onThemeSelected = { theme ->
             viewModel.onSwitchTheme(theme)
             viewModel.updateAppTheme()
-        }
+        },
+        readNotificationUiState = readNotificationsUiState,
+        onOpenNotificationsDialog = readNotificationsViewModel::onOpenNotificationsDialog,
+        onDismissNotificationDialog = readNotificationsViewModel::onCloseNotificationsDialog
     )
 }
