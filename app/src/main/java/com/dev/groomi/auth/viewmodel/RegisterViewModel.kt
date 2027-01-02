@@ -18,6 +18,7 @@ import javax.inject.Inject
 
 data class RegisterUiState(val firstName: String="",
                            val lastName: String="",
+                           val photoUrl: String? = "https://images.unsplash.com/vector-1754829494850-95549a50701f?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
                            val email: String="",
                            val phoneNumber:String="",
                            val password: String="",
@@ -89,6 +90,7 @@ class RegisterViewModel @Inject constructor(private val repository: RegisterRepo
                             val registerResult = repository.register(firstName = uiState.value.firstName,
                                 lastName = uiState.value.lastName,
                                 email = uiState.value.email,
+                                photoUrl = uiState.value.photoUrl,
                                 phoneNumber = uiState.value.phoneNumber,
                                 password = uiState.value.password,
                                 confirmPassword = uiState.value.confirmPassword)

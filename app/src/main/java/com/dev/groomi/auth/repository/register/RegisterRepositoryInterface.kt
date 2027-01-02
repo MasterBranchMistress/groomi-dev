@@ -4,6 +4,7 @@ interface RegisterRepositoryInterface {
     suspend fun register(
         firstName: String,
         lastName: String,
+        photoUrl: String?,
         phoneNumber: String,
         email: String,
         password: String,

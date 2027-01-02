@@ -13,6 +13,7 @@ class RegisterRepository @Inject constructor(private val api: AuthenticationApi)
     override suspend fun register(
         firstName: String,
         lastName: String,
+        photoUrl: String?,
         phoneNumber: String,
         email: String,
         password: String,
@@ -23,6 +24,7 @@ class RegisterRepository @Inject constructor(private val api: AuthenticationApi)
                 RegisterRequest(
                     firstName=firstName,
                     lastName=lastName,
+                    photoUrl = photoUrl,
                     email=email,
                     phoneNumber=phoneNumber,
                     password=password

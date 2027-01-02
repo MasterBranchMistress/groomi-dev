@@ -1,5 +1,7 @@
 package com.dev.groomi.notifications.api
 
+import com.dev.groomi.notifications.dto.MarkAsReadRequest
+import com.dev.groomi.notifications.dto.MarkAsReadResponse
 import com.dev.groomi.notifications.dto.ReadNotificationResponse
 import com.dev.groomi.notifications.dto.ReadNotificationsRequest
 import com.dev.groomi.notifications.dto.ReadNotificationsResponse
@@ -13,5 +15,12 @@ interface NotificationApi {
     suspend fun readNotifications(
         @Body request: ReadNotificationsRequest
     ): ApiResponse<ReadNotificationsResponse>
+
+    @POST("notifications/mark-as-read")
+    suspend fun markAsRead(
+        @Body request: MarkAsReadRequest
+    ): ApiResponse<MarkAsReadResponse>
+
+
 }
 

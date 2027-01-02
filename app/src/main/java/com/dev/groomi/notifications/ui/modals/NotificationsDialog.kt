@@ -28,11 +28,13 @@ import androidx.compose.ui.window.DialogProperties
 import com.dev.groomi.notifications.enums.NotificationType
 import com.dev.groomi.notifications.ui.components.NotificationItem
 import com.dev.groomi.notifications.viewmodel.ReadNotificationsUiState
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationsDialog(
     uiState: ReadNotificationsUiState,
+    onMarkAsRead: (UUID) -> Unit,
     onDismiss: () -> Unit
 ) {
     BasicAlertDialog(
@@ -140,17 +142,32 @@ fun NotificationsDialog(
                                     NotificationItem(
                                         notification = notification,
                                         actionLabel = when (notification.notificationType) {
-                                            NotificationType.NEW_MESSAGE -> "View Message"
-                                            NotificationType.NEW_APPOINTMENT -> "View Request"
-                                            NotificationType.UPDATE_APPOINTMENT -> "View Change Request"
-                                            NotificationType.CANCEL_APPOINTMENT -> "View Appointment"
-                                            NotificationType.CUSTOMER_UPDATE -> "View Customer"
-                                            NotificationType.TEAM_UPDATE -> "View Update"
+                                            NotificationType.NEW_APPOINTMENT,
+                                            NotificationType.UPDATE_APPOINTMENT,
+                                            NotificationType.CANCEL_APPOINTMENT,
+                                            NotificationType.APPOINTMENT_REMINDER,
+                                            NotificationType.APPOINTMENT_COMPLETED,
+                                            NotificationType.NEW_ASSIGNMENT,
+                                            NotificationType.ASSIGNMENT_ACCEPTED,
+                                            NotificationType.ASSIGNMENT_DECLINED,
+                                            NotificationType.ASSIGNMENT_REMOVED -> "View Appointment"
+
+                                            NotificationType.WELCOME,
+                                            NotificationType.EMPLOYEE_ADDED,
+                                            NotificationType.EMPLOYEE_REMOVED,
+                                            NotificationType.ROLE_UPDATED,
                                             NotificationType.BUSINESS_UPDATE -> "View Update"
+
+                                            NotificationType.ACCOUNT_SECURITY -> "View Account"
+
+                                            NotificationType.SYSTEM_UPDATE -> "View Update"
+
+                                            else -> "View"
                                         },
                                         onAction = {
                                             // Handle notification action
-                                        }
+                                        },
+                                        onMarkAsRead = {onMarkAsRead(notification.id)},
                                     )
                                 }
                             }

@@ -95,6 +95,7 @@ fun DashboardScreen(
     onConfirmPasswordChange: (String) -> Unit,
     onNewPasswordChange: (String) -> Unit,
     onThemeSelected: (ThemePreference) -> Unit,
+    onMarkAsRead: (UUID) -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
     SemestaNewsAppTheme(darkTheme = dashboardUiState.themePreference.isDarkTheme()) {
@@ -189,7 +190,8 @@ fun DashboardScreen(
         if(readNotificationUiState.notificationsDialogIsOpen){
             NotificationsDialog(
                 uiState = readNotificationUiState,
-                onDismiss = onDismissNotificationDialog
+                onDismiss = onDismissNotificationDialog,
+                onMarkAsRead = onMarkAsRead
             )
         }
     }
@@ -262,7 +264,8 @@ private fun HomeScreenPreview() {
         onThemeSelected = {},
         readNotificationUiState = ReadNotificationsUiState(),
         onOpenNotificationsDialog = {},
-        onDismissNotificationDialog = {}
+        onDismissNotificationDialog = {},
+        onMarkAsRead = {}
     )
 }
 

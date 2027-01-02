@@ -206,6 +206,7 @@ fun DashboardRoute(
         },
         readNotificationUiState = readNotificationsUiState,
         onOpenNotificationsDialog = readNotificationsViewModel::onOpenNotificationsDialog,
-        onDismissNotificationDialog = readNotificationsViewModel::onCloseNotificationsDialog
+        onDismissNotificationDialog = readNotificationsViewModel::onCloseNotificationsDialog,
+        onMarkAsRead = readNotificationsViewModel::onMarkAsRead
     )
 }
